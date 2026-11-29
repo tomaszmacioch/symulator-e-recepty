@@ -1,0 +1,46 @@
+# Symulator e-recepty – wersja dla Windows
+
+Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny interfejs HTML
+(`aplikacja/web`), ten sam później dla Androida i iOS.
+
+| Element | Gdzie |
+| --- | --- |
+| Powłoka (okno, dane, mostek, podgląd ChPL) | `SymulatorERecepty/*.cs` |
+| Mostek JS (`window.SymulatorBridge`) | `SymulatorERecepty/Web/mostek-windows.js` |
+| Interfejs (wbudowywany w exe) | `../web/index.html`, `../web/administracja.html`, `../../wspolne/pacjent.js` |
+| Instalator | `instalator/SymulatorERecepty.iss` (Inno Setup) |
+
+## Jak działa
+
+- Interfejs jest wbudowany w program i otwierany pod adresem `https://symulator-e-recepty.example/`
+  (domena zarezerwowana – nigdy nie trafia do internetu, obsługuje ją sam program).
+- Dane (`symulator_leki.json`, `pacjenci.json`) program pobiera z repozytorium GitHub i trzyma
+  w `%LOCALAPPDATA%\SymulatorERecepty\dane`. Później działa **offline**. Przy każdym uruchomieniu
+  (i z menu „Aktualizuj dane”) sprawdza, czy są nowe wersje – bazę leków pobiera tylko wtedy,
+  gdy się zmieniła (nagłówek ETag), więc zwykle trwa to ułamek sekundy.
+- Z siecią: „Informacje o leku” otwiera ChPL w oknie podglądu.
+- **Administracja pacjentów:** w programie skrót **Ctrl+Shift+A** (wymaga sieci i logowania kodem
+  z poczty właściciela – patrz `serwer/README.md`).
+
+## Budowanie (Visual Studio 2026)
+
+1. Otwórz `aplikacja/windows/SymulatorERecepty.sln`.
+2. Uruchom (F5) – Visual Studio pobierze pakiet Microsoft.Web.WebView2. W wersji Debug działa F12
+   (narzędzia deweloperskie).
+3. Jeden plik exe (z wbudowanym .NET, nie trzeba niczego doinstalowywać):
+   Terminal w folderze `aplikacja/windows`:
+   ```
+   dotnet publish SymulatorERecepty\SymulatorERecepty.csproj -p:PublishProfile=JedenPlik
+   ```
+   Wynik: `SymulatorERecepty\bin\Publikacja\jeden-plik\SymulatorERecepty.exe`.
+4. Instalator: otwórz `instalator/SymulatorERecepty.iss` w Inno Setup 6 → Build → Compile.
+   Wynik: `instalator\wynik\SymulatorERecepty-0.1-instalator.exe` (instaluje się bez uprawnień
+   administratora, skrót w menu Start, odinstalowanie usuwa też pobrane dane).
+
+Po zmianie plików w `aplikacja/web` lub `wspolne` wystarczy zbudować program ponownie – są
+wbudowywane automatycznie.
+
+## Podgląd interfejsu bez budowania
+
+Otwórz `aplikacja/web/index.html` w Chrome – dane zostaną pobrane z GitHuba (wymaga internetu).
+Testy automatyczne: `node testy/serwer_atrapa.js 8765`, potem `python testy/test_interfejs.py`.

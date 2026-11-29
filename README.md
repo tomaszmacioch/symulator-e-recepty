@@ -23,6 +23,8 @@ Wersja 1 obejmuje recepty na **leki gotowe**. Moduł leków recepturowych to kol
 | `pacjenci.json` | fikcyjni pacjenci (schemat `symulator-pacjenci/1`); zmieniany wyłącznie przez serwer administracji po zatwierdzeniu kodem e-mail |
 | `wspolne/pacjent.js` | słowniki i walidacja pacjenta (PESEL, adres, oddział NFZ, uprawnienia) – wspólne dla programu i serwera |
 | `serwer/` | serwer administracji pacjentów (Google Apps Script) – instrukcja wdrożenia w `serwer/README.md` |
+| `aplikacja/web/index.html` | interfejs symulatora (wspólny dla Windows, Androida i iOS) |
+| `aplikacja/windows/` | program dla Windows (WinForms + WebView2, .NET 10) i instalator – instrukcja w `aplikacja/windows/README-Windows.md` |
 | `aplikacja/web/administracja.html` | panel administratora (logowanie kodem, lista, formularz pacjenta, zatwierdzanie zmian) |
 | `testy/` | testy modelu pacjenta i serwera (Node.js) |
 

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Symulator e-recepty dla Windows: WinForms + WebView2, .NET 10 — ta sama budowa co RefundLek. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>SymulatorERecepty</RootNamespace>
+    <AssemblyName>SymulatorERecepty</AssemblyName>
+
+    <Product>Symulator e-recepty</Product>
+    <Description>Symulator e-recepty – program szkoleniowy do nauki wystawiania recept elektronicznych</Description>
+    <Company>TomMacMed</Company>
+    <Copyright>© Tomasz Macioch</Copyright>
+    <Version>0.1.0</Version>
+    <InformationalVersion>0.1</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <SatelliteResourceLanguages>pl</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+
+  <!-- Interfejs wbudowany w program. Pliki leżą poza projektem (aplikacja/web, wspolne),
+       bo są wspólne dla Windows, Androida, iOS i serwera — tu tylko się do nich odwołujemy. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\web\index.html" LogicalName="SymulatorERecepty.Web.index.html" Link="Web\index.html" />
+    <EmbeddedResource Include="..\..\web\administracja.html" LogicalName="SymulatorERecepty.Web.administracja.html" Link="Web\administracja.html" />
+    <EmbeddedResource Include="..\..\..\wspolne\pacjent.js" LogicalName="SymulatorERecepty.Web.pacjent.js" Link="Web\pacjent.js" />
+    <EmbeddedResource Include="Web\mostek-windows.js" LogicalName="SymulatorERecepty.Web.mostek-windows.js" />
+  </ItemGroup>
+
+</Project>

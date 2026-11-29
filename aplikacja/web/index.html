@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symulator e-recepty</title>
+<!--
+  Symulator e-recepty – interfejs wspólny dla wszystkich platform (Windows: WebView2, później Android i iOS).
+  Program szkoleniowy: nie łączy się z żadnym systemem publicznym, działa na fikcyjnych danych.
+  Dane: symulator_leki.json i pacjenci.json – z pamięci programu (window.SymulatorBridge),
+  a poza programem (podgląd w przeglądarce) z repozytorium.
+  Wersja szkieletowa 0.1: wybór pacjenta, karta pacjenta, nagłówek recepty, wyszukiwanie leku po nazwie
+  i wybór opakowania, lista pakietów (pusta). Dalsze części formularza – kolejne etapy.
+-->
+<style>
+  :root {
+    --tekst: #1b1f24; --szary: #5d6670; --jasny: #8a939c; --ramka: #c9d0d6; --linia: #e3e7ea;
+    --tlo: #f5f6f7; --karta: #fff; --link: #0b62a4; --przycisk: #07589a; --przycisk-ciemny: #054777;
+    --blad: #c4161c; --blad-tlo: #fdf1f1; --sukces: #1f7a3a; --ref: #1d8a3f; --naglowek-blok: #12436f;
+    --info-tlo: #eaf3fb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 16px/1.45 "Segoe UI", "Fira Sans", Roboto, Arial, sans-serif; color: var(--tekst); background: var(--tlo); }
+  a { color: var(--link); }
+  button { font: inherit; cursor: pointer; }
+  .ukryte { display: none !important; }
+
+  /* ---------- nagłówek ---------- */
+  header.gora { position: sticky; top: 0; z-index: 30; height: 78px; background: #fff; border-bottom: 1px solid var(--ramka); display: flex; align-items: center; }
+  .gora .blok { width: 165px; height: 100%; background: var(--naglowek-blok); display: flex; align-items: center; justify-content: center; color: #fff; }
+  .gora .blok svg { width: 46px; height: 46px; }
+  .gora .nazwa { font: 24px/1 Georgia, "Times New Roman", serif; margin-left: 16px; }
+  .gora .etykieta { margin-left: 14px; font-size: 12px; color: #fff; background: #6b7785; border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+  .gora .odstep { flex: 1; }
+  .gora .hamburger { background: none; border: none; color: var(--przycisk); padding: 14px 26px; }
+  .gora .hamburger svg { width: 30px; height: 30px; }
+  @media (max-width: 640px) { .gora .blok { width: 78px; } .gora .nazwa { font-size: 19px; } .gora .etykieta { display: none; } }
+
+  /* ---------- menu ---------- */
+  #menu { position: fixed; top: 78px; left: 0; bottom: 0; width: min(420px, 100vw); background: #fff; z-index: 25; border-right: 1px solid var(--ramka); overflow-y: auto; box-shadow: 4px 0 16px rgba(0,0,0,.08); }
+  #zaslonaMenu { position: fixed; inset: 78px 0 0 0; background: rgba(20,30,45,.25); z-index: 24; }
+  .menu-uzytkownik { padding: 18px 16px; border-bottom: 1px solid var(--ramka); font-size: 14px; color: var(--szary); }
+  .menu-uzytkownik b { color: var(--tekst); display: block; }
+  .menu-uzytkownik .imie { color: var(--link); font-weight: 600; font-size: 16px; text-decoration: underline; margin-bottom: 10px; display: block; }
+  .menu-pozycja { display: flex; align-items: center; gap: 12px; padding: 9px 16px; font-weight: 600; color: var(--tekst); text-decoration: none; border-left: 3px solid transparent; font-size: 15px; }
+  .menu-pozycja:hover { background: #f1f5f9; }
+  .menu-pozycja.aktywna { background: #eef3fa; color: var(--link); border-left-color: var(--link); }
+  .menu-pozycja.pod { font-weight: normal; padding-left: 48px; }
+  .menu-pozycja.wyl { color: #a3aab2; cursor: default; }
+  .menu-sekcja { border-top: 1px solid var(--linia); margin-top: 8px; padding-top: 8px; }
+
+  /* ---------- treść ---------- */
+  main { max-width: 1060px; margin: 0 auto; padding: 20px 18px 40px; }
+  .data { color: var(--szary); font-size: 14px; }
+  h1 { font-size: 22px; margin: 2px 0 18px; }
+  .karta { background: var(--karta); border: 1px solid var(--ramka); margin-bottom: 18px; }
+  .karta-naglowek { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--ramka); font-weight: 700; }
+  .karta-naglowek svg { width: 30px; height: 30px; }
+  .karta-link { display: block; padding: 15px 24px; border-bottom: 1px solid var(--linia); color: var(--link); text-decoration: none; font-weight: 500; }
+  .karta-link:last-child { border-bottom: none; }
+  .karta-link:hover { background: #f6f9fc; }
+  .karta-link.wyl { color: #9aa3ab; cursor: default; }
+  .karta-tresc { padding: 18px 22px; }
+  .pacjent-karta .nazwisko { font-weight: 700; }
+  .pacjent-karta .opis { color: var(--szary); }
+  .pacjent-karta .pole-etykieta { color: var(--szary); font-size: 14px; margin-top: 18px; }
+  .kropka { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-left: 8px; vertical-align: middle; }
+  .stopka-karty { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+
+  /* ---------- formularze ---------- */
+  .sekcja { border-top: 1px solid var(--ramka); padding-top: 18px; margin-top: 22px; }
+  .pole { margin-bottom: 16px; max-width: 690px; }
+  .pole > label, .etykieta-pola { display: block; font-weight: 600; margin-bottom: 6px; }
+  .wym::after { content: "*"; color: var(--blad); margin-left: 3px; }
+  input[type=text], input[type=date], input[type=email], input[type=tel], select {
+    width: 100%; height: 42px; padding: 6px 12px; border: 1px solid #8e99a4; border-radius: 3px; font: inherit; background: #fff; color: var(--tekst); }
+  input:focus, select:focus { outline: 2px solid #8fb7df; outline-offset: 0; border-color: var(--przycisk); }
+  input[readonly] { background: #f3f4f5; }
+  .pole.blad input, .pole.blad select, .pole.blad .combo { border-color: var(--blad); background: var(--blad-tlo); }
+  .blad-tekst { color: var(--blad); font-size: 14px; margin-top: 4px; }
+  .radio, .check { display: flex; align-items: center; gap: 9px; margin: 6px 0; cursor: pointer; }
+  .radio input, .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--przycisk); }
+  .radio.wyl, .check.wyl { color: #9aa3ab; cursor: default; }
+  .wiersz-radio { display: flex; gap: 26px; flex-wrap: wrap; }
+  .info-ikona { display: inline-flex; width: 22px; height: 22px; border: 2px solid var(--przycisk); border-radius: 50%; color: var(--przycisk); font: 700 13px/18px Georgia, serif; justify-content: center; margin-left: 8px; cursor: help; vertical-align: middle; }
+  .dwa { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; max-width: 690px; }
+  .trzy { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 14px; max-width: 690px; }
+  @media (max-width: 640px) { .dwa, .trzy { grid-template-columns: 1fr; } }
+  .z-ikona { position: relative; }
+  .z-ikona svg { position: absolute; right: 12px; top: 11px; width: 20px; height: 20px; color: var(--szary); pointer-events: none; }
+  .przyciski { display: flex; gap: 14px; justify-content: flex-end; flex-wrap: wrap; margin-top: 26px; }
+  .btn { padding: 9px 22px; border-radius: 2px; font-weight: 700; border: 1px solid var(--przycisk); }
+  .btn.pelny { background: var(--przycisk); color: #fff; }
+  .btn.pelny:hover { background: var(--przycisk-ciemny); }
+  .btn.obrys { background: #fff; color: var(--przycisk); }
+  .btn.obrys:hover { background: #eef4fa; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .legenda { color: var(--szary); font-size: 14px; margin-top: 14px; }
+  .uwaga-szara { color: #9aa3ab; font-weight: 700; display: flex; align-items: center; gap: 8px; margin: 12px 0 16px; }
+  .uwaga-szara.ok { color: var(--sukces); }
+  .uwaga-szara.zle { color: var(--blad); }
+  .ramka-info { background: var(--info-tlo); border: 1px solid #b9d3ec; padding: 10px 14px; font-size: 15px; margin: 10px 0 16px; max-width: 690px; }
+  .w-przygotowaniu { border: 1px dashed #9fb0c0; background: #fafbfc; color: var(--szary); padding: 14px 16px; margin: 16px 0; max-width: 690px; font-size: 15px; }
+
+  /* lek */
+  .lek-naglowek { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; margin: 6px 0 12px; }
+  .lek-naglowek .strz { color: var(--przycisk); }
+  h3.podtytul { font-size: 18px; margin: 18px 0 12px; }
+  .combo { position: relative; display: flex; border: 1px solid #8e99a4; border-radius: 3px; background: #fff; height: 44px; }
+  .combo input { border: none !important; height: 42px; flex: 1; outline: none !important; background: transparent !important; }
+  .combo .wybrany { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+  .combo .x { border: none; background: none; color: var(--blad); font-size: 20px; padding: 0 10px; }
+  .combo .strzalka { width: 42px; border: none; background: var(--przycisk); color: #fff; }
+  .lista-podpowiedzi { position: absolute; left: 0; right: 0; top: 46px; background: #fff; border: 1px solid var(--ramka); box-shadow: 0 6px 18px rgba(0,0,0,.14); max-height: 330px; overflow-y: auto; z-index: 10; }
+  .lista-podpowiedzi div { display: flex; align-items: center; gap: 8px; padding: 10px 18px; cursor: pointer; }
+  .lista-podpowiedzi div:hover, .lista-podpowiedzi div.akt { background: #eef4fa; }
+  .lista-podpowiedzi .nazwa { flex: 1; }
+  .lista-podpowiedzi .postac { color: var(--jasny); font-size: 13px; }
+  .lista-podpowiedzi .pusto { color: var(--szary); cursor: default; display: block; }
+  .ref { display: inline-block; background: var(--ref); color: #fff; font-size: 13px; font-weight: 600; border-radius: 11px; padding: 0 9px; line-height: 21px; }
+  .flaga { display: inline-block; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1px solid #ccd; background: linear-gradient(#fff 50%, #dc143c 50%); vertical-align: middle; }
+  .info-leku { margin: 6px 0 14px; max-width: 690px; }
+  .info-leku .wiersz { margin: 8px 0; }
+  .info-leku .etk { font-weight: 600; }
+
+  /* multiselect uprawnień */
+  .multi { position: relative; }
+  .multi-pole { min-height: 42px; border: 1px solid #8e99a4; border-radius: 3px; background: #fff; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 5px 40px 5px 10px; cursor: pointer; position: relative; }
+  .multi-pole .placeholder { color: var(--jasny); }
+  .multi-pole .chip { background: #e4edf6; border-radius: 12px; padding: 1px 6px 1px 10px; font-size: 14px; }
+  .multi-pole .chip button { border: none; background: none; padding: 0 4px; color: var(--szary); }
+  .multi-pole svg { position: absolute; right: 12px; top: 11px; width: 20px; height: 20px; color: var(--przycisk); }
+  .multi-lista { position: absolute; left: 0; right: 0; top: calc(100% + 2px); background: #fff; border: 1px solid var(--ramka); box-shadow: 0 6px 18px rgba(0,0,0,.14); z-index: 10; max-height: 320px; overflow-y: auto; }
+  .multi-lista .check { padding: 6px 12px; margin: 0; }
+  .multi-lista input[type=text] { margin: 8px 12px; width: calc(100% - 24px); }
+
+  /* tabela */
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--linia); font-size: 15px; }
+  th { font-weight: 600; font-size: 14px; color: var(--szary); }
+  .pusta { text-align: center; color: var(--szary); padding: 26px; }
+
+  /* tosty, okna, wczytywanie */
+  #tosty { position: fixed; top: 92px; left: 50%; transform: translateX(-50%); width: min(620px, 94vw); z-index: 50; display: flex; flex-direction: column; gap: 10px; }
+  .tost { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.3); border-radius: 3px; position: relative; overflow: hidden; }
+  .tost.blad { background: #b30d13; }
+  .tost.sukces { background: #217a3d; }
+  .tost.info { background: #1d4f7c; }
+  .tost .tresc { flex: 1; }
+  .tost button { background: none; border: none; color: #fff; font-size: 22px; line-height: 1; }
+  .tost .pasek { position: absolute; left: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.45); animation: pasek linear forwards; }
+  @keyframes pasek { from { width: 100%; } to { width: 0; } }
+  .zaslona { position: fixed; inset: 0; background: rgba(15,25,40,.45); z-index: 40; display: flex; align-items: center; justify-content: center; }
+  .okno { background: #fff; width: min(760px, 94vw); max-height: 88vh; overflow-y: auto; padding: 24px 26px; position: relative; }
+  .okno h2 { margin: 0 0 14px; font-size: 20px; }
+  .okno .zamknij { position: absolute; right: 12px; top: 10px; border: none; background: none; color: var(--przycisk); font-size: 28px; }
+  #wczytywanie { position: fixed; inset: 0; background: rgba(255,255,255,.7); z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--szary); }
+  .kropki { display: flex; gap: 10px; }
+  .kropki span { width: 14px; height: 14px; border-radius: 50%; background: #d4141b; animation: kropka 1s infinite ease-in-out; }
+  .kropki span:nth-child(2) { animation-delay: .15s; } .kropki span:nth-child(3) { animation-delay: .3s; }
+  @keyframes kropka { 0%, 80%, 100% { transform: scale(.5); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }
+
+  footer.dol { border-top: 1px solid var(--ramka); background: #fff; padding: 16px 18px; color: var(--szary); font-size: 13px; text-align: center; }
+  footer.dol .stan { margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header class="gora">
+  <div class="blok" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 38V10h11a8 8 0 0 1 0 16H11"/><path d="M20 26l14 14"/><path d="M34 26L22 40"/>
+    </svg>
+  </div>
+  <span class="nazwa">Symulator e-recepty</span>
+  <span class="etykieta">środowisko szkoleniowe</span>
+  <span class="odstep"></span>
+  <button class="hamburger" id="btnMenu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+</header>
+
+<div id="zaslonaMenu" class="ukryte"></div>
+<nav id="menu" class="ukryte">
+  <div class="menu-uzytkownik">
+    <span class="imie">👤 lek. Jan Testowy</span>
+    <b>Rola</b>Lekarz
+    <b>Podmiot leczniczy</b>Przychodnia Szkoleniowa POZ<br>NPWZ lekarza: 1234567
+    <b>Jednostka (kod: 01)</b>Przychodnia Szkoleniowa POZ
+  </div>
+  <a class="menu-pozycja" data-widok="glowna" href="#">▦ Strona główna</a>
+  <a class="menu-pozycja" data-widok="pacjent" href="#">⚕ Dane pacjenta</a>
+  <a class="menu-pozycja" data-widok="nowa" href="#">💊 Recepty – Stwórz nową</a>
+  <a class="menu-pozycja pod" data-widok="lista" href="#">Wyświetl listę</a>
+  <div class="menu-sekcja">
+    <a class="menu-pozycja" id="menuAktualizuj" href="#">⟳ Aktualizuj dane</a>
+    <a class="menu-pozycja" id="menuOProgramie" href="#">ⓘ O programie</a>
+  </div>
+</nav>
+
+<div id="tosty"></div>
+
+<main>
+  <!-- ===================== STRONA GŁÓWNA ===================== -->
+  <section id="widokGlowna" class="ukryte">
+    <div class="data" data-dzis></div>
+    <h1>Witaj w symulatorze, Jan!</h1>
+
+    <div class="karta">
+      <div class="karta-naglowek">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3v6a4 4 0 0 0 8 0V3"/><path d="M9 13v3a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="12" r="2"/></svg>
+        Dane pacjenta
+      </div>
+      <div id="glownaBezPacjenta">
+        <a class="karta-link" href="#" data-idz="pacjent">Wprowadź dane pacjenta</a>
+      </div>
+      <div id="glownaPacjent" class="karta-tresc pacjent-karta ukryte"></div>
+    </div>
+
+    <div class="karta">
+      <div class="karta-naglowek">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="11" height="10" rx="5"/><circle cx="17" cy="15" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Recepty
+      </div>
+      <a class="karta-link" href="#" data-idz="nowa">Stwórz nową</a>
+      <a class="karta-link wyl" href="#" title="Niedostępne w symulatorze">Wyszukaj</a>
+      <a class="karta-link" href="#" data-idz="lista">Wyświetl listę</a>
+    </div>
+  </section>
+
+  <!-- ===================== WPROWADŹ DANE PACJENTA ===================== -->
+  <section id="widokPacjent" class="ukryte">
+    <div class="data" data-dzis></div>
+    <h1>Wprowadź dane pacjenta</h1>
+    <div class="karta"><div class="karta-tresc">
+      <div class="etykieta-pola">Rodzaj wizyty</div>
+      <label class="radio"><input type="radio" name="wizyta" value="nierefundowana"> Wizyta nierefundowana</label>
+      <label class="radio"><input type="radio" name="wizyta" value="refundowana" checked> Wizyta refundowana</label>
+      <div class="pole" id="poleUmowa" style="margin-top:14px">
+        <label for="umowa" class="wym">Umowa refundacyjna</label>
+        <select id="umowa"><option value="123456">123456</option></select>
+      </div>
+
+      <div class="sekcja">
+        <div class="etykieta-pola wym">Dane pacjenta</div>
+        <label class="check wyl" title="Niedostępne w symulatorze"><input type="checkbox" disabled> <b>Pacjent jest dzieckiem i nie posiada numeru PESEL</b></label>
+        <label class="check"><input type="checkbox" id="bezdomny"> <b>Pacjent jest osobą bezdomną lub jest osobą o niemożliwym do ustalenia miejscu zamieszkania</b></label>
+        <div style="margin-top:12px">
+          <label class="radio"><input type="radio" name="identyfikator" checked> Numer PESEL</label>
+          <label class="radio wyl" title="Niedostępne w symulatorze"><input type="radio" name="identyfikator" disabled> Inny identyfikator</label>
+        </div>
+        <div class="pole" id="polePesel" style="margin-top:14px">
+          <label for="pesel" class="wym">PESEL pacjenta</label>
+          <div class="z-ikona">
+            <input type="text" id="pesel" maxlength="11" inputmode="numeric" autocomplete="off">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          </div>
+          <div class="pomocnik"><a href="#" id="lnkListaPacjentow">Lista pacjentów szkoleniowych</a></div>
+          <div id="kartaPesel" class="ukryte" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="sekcja" id="sekcjaAdres">
+        <div class="etykieta-pola"><span id="adresTytul" class="wym">Aktualny adres pobytu na terenie Polski</span></div>
+        <div class="pole"><label for="woj">Województwo</label><select id="woj"></select></div>
+        <div class="pole" style="max-width:220px"><label for="kod">Kod pocztowy</label><input type="text" id="kod" maxlength="6" placeholder="__-___"></div>
+        <div class="pole"><label for="miejsc">Miejscowość</label><input type="text" id="miejsc"></div>
+        <div class="trzy">
+          <div class="pole"><label for="ulica">Ulica</label><input type="text" id="ulica"></div>
+          <div class="pole"><label for="nrdomu">Numer budynku</label><input type="text" id="nrdomu"></div>
+          <div class="pole"><label for="nrlok">Numer lokalu</label><input type="text" id="nrlok"></div>
+        </div>
+      </div>
+
+      <div class="sekcja">
+        <div class="etykieta-pola">Dane kontaktowe <span class="info-ikona" title="Dane kontaktowe pacjenta albo jego opiekuna / przedstawiciela ustawowego">i</span></div>
+        <div class="wiersz-radio">
+          <label class="radio" id="lblKontaktPacjent"><input type="radio" name="kontakt" value="pacjent" checked> Dane pacjenta</label>
+          <label class="radio"><input type="radio" name="kontakt" value="opiekun"> Dane opiekuna/przedstawiciela ustawowego</label>
+        </div>
+        <div class="dwa" style="margin-top:12px">
+          <div class="pole"><label for="tel">Numer telefonu</label><input type="tel" id="tel" placeholder="+48 12 345 67 89"></div>
+          <div class="pole"><label for="email">Adres e-mail</label><input type="email" id="email"></div>
+        </div>
+      </div>
+
+      <div class="legenda">* - pole wymagane</div>
+      <div class="przyciski"><button class="btn pelny" id="btnZapiszPacjenta">Zapisz dane pacjenta</button></div>
+    </div></div>
+  </section>
+
+  <!-- ===================== WYSTAW NOWĄ RECEPTĘ ===================== -->
+  <section id="widokNowa" class="ukryte">
+    <div class="data" data-dzis></div>
+    <h1>Wystaw nową receptę</h1>
+    <div class="karta"><div class="karta-tresc">
+      <label class="check"><input type="checkbox" id="refundacja" checked> Refundacja <span class="info-ikona" title="Zaznaczenie pola „Refundacja” pozwala wystawić receptę na lek refundowany.">i</span></label>
+      <div id="blokRefundacja">
+        <div class="pole" style="margin-top:12px">
+          <label for="daneRefundacji" class="wym">Dane refundacji <span class="info-ikona" title="Dane refundacji składają się z numeru REGON, opisu oraz numeru umowy.">i</span></label>
+          <select id="daneRefundacji"><option value="">Wybierz z listy</option><option value="123456">000000000 – Przychodnia Szkoleniowa POZ – 123456</option></select>
+        </div>
+        <div class="uwaga-szara" id="uprawnieniaNfz">👤 Nie określono uprawnień do świadczeń NFZ</div>
+        <div class="pole">
+          <label for="oddzial" class="wym">Oddział NFZ pacjenta <span class="info-ikona" title="Oddział NFZ będący płatnikiem pacjenta, domyślnie uzupełniany na podstawie województwa wybranego podczas wprowadzania danych pacjenta.">i</span></label>
+          <select id="oddzial"></select>
+        </div>
+        <div class="pole">
+          <label class="etykieta-pola">Uprawnienia dodatkowe <span class="info-ikona" title="Uprawnienia dodatkowe pacjenta do bezpłatnych leków lub leków z obniżoną odpłatnością.">i</span></label>
+          <div class="multi" id="multiUprawnienia"></div>
+        </div>
+      </div>
+      <div class="sekcja">
+        <button class="btn obrys" disabled title="Niedostępne w symulatorze">Wyszukaj recepty pacjenta</button>
+        <span class="info-ikona" title="W symulatorze wyszukiwanie recept pacjenta jest nieaktywne.">i</span>
+        <label class="check" style="margin-top:14px"><input type="checkbox" id="przewlekle"> Pacjent przewlekle chory <span class="info-ikona" title="Zaznaczenie tego pola umożliwi automatyczne utworzenie recept na ten sam lek na przyszłe okresy. Wystawianie recept cyklicznych jest możliwe tylko dla pojedynczych leków.">i</span></label>
+      </div>
+
+      <div class="sekcja">
+        <div class="lek-naglowek"><span class="strz">⌃</span> Lek 1</div>
+        <div class="pole" style="max-width:300px">
+          <label for="dataOd" class="wym">Data realizacji od</label>
+          <input type="date" id="dataOd">
+        </div>
+        <div class="etykieta-pola wym">Rodzaj leku</div>
+        <div class="wiersz-radio">
+          <label class="radio"><input type="radio" name="rodzajLeku" checked> Gotowy</label>
+          <label class="radio wyl" title="Lek recepturowy – kolejny etap budowy symulatora"><input type="radio" name="rodzajLeku" disabled> Recepturowy</label>
+        </div>
+
+        <div class="sekcja">
+          <h3 class="podtytul">Szukaj leku</h3>
+          <div class="etykieta-pola wym">Sposób wyszukiwania leku</div>
+          <div class="wiersz-radio">
+            <label class="radio"><input type="radio" name="sposob" value="nazwa" checked> Nazwa leku</label>
+            <label class="radio"><input type="radio" name="sposob" value="substancja"> Substancja czynna</label>
+            <label class="radio" id="lblWskazanie"><input type="radio" name="sposob" value="wskazanie"> Wskazanie</label>
+          </div>
+          <div id="sposobInny" class="w-przygotowaniu ukryte">Wyszukiwanie po substancji czynnej i po wskazaniu – w przygotowaniu. Na razie wybierz „Nazwa leku”.</div>
+          <div class="pole" id="poleNazwaLeku" style="margin-top:14px">
+            <label class="wym" for="nazwaLeku">Nazwa leku</label>
+            <div class="combo" id="comboLek">
+              <input type="text" id="nazwaLeku" placeholder="Wpisz min. 2 znaki" autocomplete="off">
+              <div class="wybrany ukryte" id="lekWybrany"></div>
+              <button class="x ukryte" id="btnWyczyscLek" title="Wyczyść">✕</button>
+              <button class="strzalka" id="btnStrzalkaLek" tabindex="-1">⌄</button>
+              <div class="lista-podpowiedzi ukryte" id="podpowiedzi"></div>
+            </div>
+          </div>
+          <div class="pole ukryte" id="poleOpakowanie">
+            <label class="wym" for="opakowanie">Opakowanie</label>
+            <select id="opakowanie"></select>
+          </div>
+          <div class="info-leku ukryte" id="infoLeku"></div>
+          <div class="w-przygotowaniu ukryte" id="dalszaCzesc">
+            Dalsza część formularza – odpłatność (Podstawowa / Wskazanie / Automatyczne), opcje recepty,
+            dawkowanie, liczba opakowań i informacje dla pacjenta – w przygotowaniu.
+          </div>
+        </div>
+      </div>
+
+      <div class="legenda">* - pole wymagane<br>** - jedna z sekcji: dawkowanie lub opis słowny dawkowania jest wymagana</div>
+      <div class="przyciski">
+        <button class="btn obrys" data-idz="lista">Przejdź do listy pakietów recept</button>
+        <button class="btn pelny" id="btnWystaw">Wystaw receptę</button>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ===================== LISTA PAKIETÓW ===================== -->
+  <section id="widokLista" class="ukryte">
+    <div class="data" data-dzis></div>
+    <h1>Lista pakietów recept</h1>
+    <div class="karta"><div class="karta-tresc">
+      <div class="przyciski" style="justify-content:space-between;margin-top:0">
+        <button class="btn obrys" data-idz="nowa">Nowa recepta</button>
+        <span style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn pelny" disabled>Podpisz i wyślij wybrane</button>
+          <button class="btn pelny" disabled>Podpisz i wyślij wszystkie</button>
+        </span>
+      </div>
+      <p style="text-align:center;color:var(--szary);font-size:14px">Wszystkich pozycji <b>0</b></p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th></th><th>Data wystawienia</th><th>Liczba recept</th><th>Rodzaj</th><th>Status</th><th>PIN</th><th>Akcje</th></tr></thead>
+          <tbody><tr><td colspan="7" class="pusta">Brak elementów na liście</td></tr></tbody>
+        </table>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<footer class="dol">
+  Symulator e-recepty – program szkoleniowy. Nie jest systemem do wystawiania prawdziwych recept; wszystkie dane pacjentów są fikcyjne.
+  <div class="stan" id="stanDanych"></div>
+</footer>
+
+<!-- Okno: lista pacjentów szkoleniowych -->
+<div id="oknoPacjenci" class="zaslona ukryte">
+  <div class="okno">
+    <button class="zamknij" data-zamknij="oknoPacjenci">×</button>
+    <h2>Pacjenci szkoleniowi</h2>
+    <p style="color:var(--szary);font-size:14px;margin-top:0">Fikcyjni pacjenci symulatora. Kliknij pacjenta, aby wpisać jego numer PESEL.</p>
+    <table><thead><tr><th>Imię i nazwisko</th><th>PESEL</th><th>Wiek, płeć</th><th>Opis</th></tr></thead><tbody id="tabPacjenci"></tbody></table>
+  </div>
+</div>
+
+<!-- Okno: o programie -->
+<div id="oknoOProgramie" class="zaslona ukryte">
+  <div class="okno">
+    <button class="zamknij" data-zamknij="oknoOProgramie">×</button>
+    <h2>Symulator e-recepty</h2>
+    <div id="oProgramieTresc"></div>
+  </div>
+</div>
+
+<div id="wczytywanie" class="ukryte"><div class="kropki"><span></span><span></span><span></span></div><div id="wczytywanieTekst"></div></div>
+
+<script src="../../wspolne/pacjent.js"></script>
+<script>
+'use strict';
+/* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz, uprawnieniaAutomatyczne */
+
+var WERSJA_INTERFEJSU = '0.1';
+var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
+var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+
+var stan = {
+  leki: null, metaLeki: null, pacjenci: [], metaPacjenci: null,
+  wizyta: null,          // {pacjent, rodzaj, umowa, adres, kontakt}
+  lek: null, opakowanie: null, uprawnienia: []
+};
+
+// ------------------------------------------------------------------ narzędzia
+function $(id) { return document.getElementById(id); }
+function pokaz(el, tak) { (typeof el === 'string' ? $(el) : el).classList.toggle('ukryte', !tak); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function dwa(n) { return (n < 10 ? '0' : '') + n; }
+function dzisISO() { var d = new Date(); return d.getFullYear() + '-' + dwa(d.getMonth() + 1) + '-' + dwa(d.getDate()); }
+function lat(n) { var d = n % 10, s = n % 100; return n + (n === 1 ? ' rok' : (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? ' lata' : ' lat'); }
+function porownaj(a, b) { return a.localeCompare(b, 'pl', { numeric: true, sensitivity: 'base' }); }
+
+function tost(tekst, rodzaj, czas) {
+  var d = document.createElement('div');
+  czas = czas || (rodzaj === 'blad' ? 9000 : 5000);
+  d.className = 'tost ' + (rodzaj || 'info');
+  d.innerHTML = '<span>' + (rodzaj === 'blad' ? '⚠' : rodzaj === 'sukces' ? '✓' : 'ⓘ') + '</span><div class="tresc"></div><button aria-label="Zamknij">×</button><div class="pasek" style="animation-duration:' + czas + 'ms"></div>';
+  d.querySelector('.tresc').textContent = tekst;
+  d.querySelector('button').onclick = function () { d.remove(); };
+  $('tosty').appendChild(d);
+  setTimeout(function () { d.remove(); }, czas);
+}
+function wczytywanie(tekst) { pokaz('wczytywanie', !!tekst); $('wczytywanieTekst').textContent = tekst || ''; }
+
+// ------------------------------------------------------------------ dane
+function adresyDanych(plik) {
+  if (window.SymulatorBridge) return [window.SymulatorBridge.adresDanych(plik)];
+  var a = [];
+  if (/^https?:$/.test(location.protocol)) a.push('../../' + plik);   // podgląd z repozytorium
+  a.push(BAZA_URL + plik);
+  return a;
+}
+function pobierzJson(plik) {
+  var adresy = adresyDanych(plik);
+  function proba(i) {
+    if (i >= adresy.length) return Promise.reject(new Error('Brak danych: ' + plik));
+    return fetch(adresy[i], { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).catch(function () { return proba(i + 1); });
+  }
+  return proba(0);
+}
+
+function zaladujDane(komunikat) {
+  wczytywanie(komunikat || 'Wczytywanie bazy leków i pacjentów…');
+  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json')]).then(function (w) {
+    przygotujLeki(w[0]);
+    stan.pacjenci = (w[1].pacjenci || []).slice();
+    stan.metaPacjenci = w[1].meta || {};
+    if (stan.wizyta) {   // odśwież dane bieżącego pacjenta po aktualizacji bazy
+      var p = znajdzPacjenta(stan.wizyta.pacjent.pesel);
+      if (p) stan.wizyta.pacjent = p;
+    }
+    pokazStanDanych();
+    wczytywanie('');
+    return true;
+  }).catch(function () {
+    wczytywanie('');
+    $('stanDanych').textContent = 'Brak danych – połącz się z internetem, program pobierze bazę leków i pacjentów.';
+    tost('Nie udało się wczytać bazy leków i pacjentów. Połącz się z internetem – program pobierze dane automatycznie.', 'blad', 12000);
+    return false;
+  });
+}
+
+function przygotujLeki(dane) {
+  stan.metaLeki = dane.meta || {};
+  var produkty = (dane.produkty || []).filter(function (p) { return p.wazne !== false && p.op && p.op.length; });
+  var licznik = {};
+  produkty.forEach(function (p) {
+    p._nazwa = p.n + (p.m ? ', ' + p.m : '');
+    p._szukaj = p._nazwa.toLowerCase();
+    p._n = p.n.toLowerCase();
+    p._pl = p.op.some(function (o) { return o.r && o.r.pl; });
+    licznik[p._szukaj] = (licznik[p._szukaj] || 0) + 1;
+  });
+  produkty.forEach(function (p) { p._dubel = licznik[p._szukaj] > 1; });
+  produkty.sort(function (a, b) { return porownaj(a._nazwa, b._nazwa) || porownaj(a.f || '', b.f || ''); });
+  stan.leki = produkty;
+}
+
+function pokazStanDanych() {
+  var m = stan.metaLeki || {}, mp = stan.metaPacjenci || {};
+  $('stanDanych').textContent = 'Baza leków: obwieszczenie MZ ' + (m.data_obwieszczenia || '—') + ', RPL ' + (m.plik_rpl || '—') +
+    ' · pacjenci szkoleniowi: ' + stan.pacjenci.length + ' (wersja ' + (mp.wersja || 0) + ')';
+}
+
+// Wołane przez program (mostek), gdy sprawdzi aktualizację danych.
+window.appSetStatus = function (tekst) {
+  if (!stan.leki && /aktualne|Brak połączenia — używam/.test(tekst)) return;
+  if (/Brak połączenia i brak|Nie udało/.test(tekst)) tost(tekst, 'blad', 10000);
+  else if (!/aktualne/.test(tekst)) tost(tekst, 'info');
+};
+window.appReloadFromBridge = function (tekst) {
+  zaladujDane('Wczytywanie nowej wersji danych…').then(function (ok) { if (ok) { tost(tekst, 'sukces'); odswiezWidok(); } });
+};
+
+// ------------------------------------------------------------------ nawigacja
+var WIDOKI = { glowna: 'widokGlowna', pacjent: 'widokPacjent', nowa: 'widokNowa', lista: 'widokLista' };
+var biezacy = 'glowna';
+
+function idz(widok) {
+  if (widok === 'nowa' && !stan.wizyta) {
+    tost('Aby wystawić receptę, najpierw wprowadź dane pacjenta.', 'info');
+    widok = 'pacjent';
+  }
+  biezacy = widok;
+  Object.keys(WIDOKI).forEach(function (k) { pokaz(WIDOKI[k], k === widok); });
+  Array.prototype.forEach.call(document.querySelectorAll('.menu-pozycja[data-widok]'), function (a) { a.classList.toggle('aktywna', a.getAttribute('data-widok') === widok); });
+  zamknijMenu();
+  if (widok === 'glowna') rysujGlowna();
+  if (widok === 'pacjent') przygotujFormularzPacjenta();
+  if (widok === 'nowa') przygotujRecepte();
+  window.scrollTo(0, 0);
+}
+function odswiezWidok() { if (biezacy === 'glowna') rysujGlowna(); }
+
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('[data-idz]');
+  if (a) { e.preventDefault(); idz(a.getAttribute('data-idz')); return; }
+  var m = e.target.closest('.menu-pozycja[data-widok]');
+  if (m) { e.preventDefault(); idz(m.getAttribute('data-widok')); return; }
+  var z = e.target.closest('[data-zamknij]');
+  if (z) pokaz(z.getAttribute('data-zamknij'), false);
+  // composedPath – ścieżka z chwili kliknięcia (element mógł już zostać przerysowany)
+  var sciezka = e.composedPath ? e.composedPath() : [];
+  var w = function (id) { return sciezka.some(function (n) { return n.id === id; }); };
+  if (!w('comboLek')) pokaz('podpowiedzi', false);
+  if (!w('multiUprawnienia')) zamknijMulti();
+});
+
+function zamknijMenu() { pokaz('menu', false); pokaz('zaslonaMenu', false); }
+$('btnMenu').onclick = function () { var otw = $('menu').classList.contains('ukryte'); pokaz('menu', otw); pokaz('zaslonaMenu', otw); };
+$('zaslonaMenu').onclick = zamknijMenu;
+$('menuAktualizuj').onclick = function (e) {
+  e.preventDefault(); zamknijMenu();
+  if (window.SymulatorBridge) { tost('Sprawdzam, czy są nowe dane…', 'info', 3000); window.SymulatorBridge.refresh(); }
+  else zaladujDane().then(function (ok) { if (ok) tost('Dane wczytane ponownie.', 'sukces'); });
+};
+$('menuOProgramie').onclick = function (e) {
+  e.preventDefault(); zamknijMenu();
+  var m = stan.metaLeki || {}, mp = stan.metaPacjenci || {};
+  $('oProgramieTresc').innerHTML =
+    '<p>Program szkoleniowy do nauki wystawiania recept elektronicznych. Odwzorowuje formularz recepty systemu gabinetowego, ' +
+    'ale nie łączy się z żadnym systemem publicznym i działa na fikcyjnych danych.</p>' +
+    '<table><tbody>' +
+    '<tr><th>Wersja</th><td>' + esc(WERSJA_INTERFEJSU) + (window.SymulatorBridge ? ' (' + esc(window.SymulatorBridge.platforma) + ')' : ' (podgląd w przeglądarce)') + '</td></tr>' +
+    '<tr><th>Obwieszczenie MZ</th><td>' + esc(m.data_obwieszczenia || '—') + '</td></tr>' +
+    '<tr><th>Rejestr Produktów Leczniczych</th><td>' + esc(m.plik_rpl || '—') + '</td></tr>' +
+    '<tr><th>Baza leków wygenerowana</th><td>' + esc(m.wygenerowano || '—') + ' · produktów: ' + esc(m.liczba_produktow || '—') + '</td></tr>' +
+    '<tr><th>Pacjenci szkoleniowi</th><td>' + stan.pacjenci.length + ' (wersja ' + esc(mp.wersja || 0) + ')</td></tr>' +
+    '</tbody></table>';
+  pokaz('oknoOProgramie', true);
+};
+// Ukryty dostęp do administracji pacjentów (Ctrl+Shift+A).
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); location.href = 'administracja.html'; }
+  if (e.key === 'Escape') { zamknijMenu(); pokaz('oknoPacjenci', false); pokaz('oknoOProgramie', false); }
+});
+
+// ------------------------------------------------------------------ strona główna
+function rysujGlowna() {
+  var w = stan.wizyta;
+  pokaz('glownaBezPacjenta', !w);
+  pokaz('glownaPacjent', !!w);
+  if (!w) return;
+  var p = w.pacjent, info = peselInfo(p.pesel), d = info.data.split('-');
+  var aktywne = p.ikp === 'aktywne';
+  $('glownaPacjent').innerHTML =
+    '<div class="nazwisko">' + esc(p.imie + ' ' + p.nazwisko) + '</div>' +
+    '<div class="opis">' + lat(wiekNaDzien(info.data)) + ', ' + (p.plec === 'K' ? 'kobieta' : 'mężczyzna') + '</div>' +
+    '<div class="pole-etykieta">Konto w IKP ⟳</div><div>' + (aktywne ? 'Aktywne' : 'Nieaktywne') +
+      '<span class="kropka" style="background:' + (aktywne ? '#1f8a3b' : '#d14b12') + '"></span></div>' +
+    '<div class="pole-etykieta">PESEL</div><div>' + esc(p.pesel) + '</div>' +
+    '<div class="pole-etykieta">Data urodzenia</div><div>' + d[0] + '.' + d[1] + '.' + d[2] + '</div>' +
+    '<div class="stopka-karty"><a href="#" data-idz="pacjent">Edytuj dane pacjenta</a>' +
+    '<button class="btn obrys" id="btnZakoncz">Zakończ obsługę pacjenta</button></div>';
+  $('btnZakoncz').onclick = function () { stan.wizyta = null; tost('Zakończono obsługę pacjenta.', 'info'); rysujGlowna(); };
+}
+
+// ------------------------------------------------------------------ dane pacjenta
+WOJEWODZTWA.forEach(function (w) { $('woj').insertAdjacentHTML('beforeend', '<option value="' + w[0] + '">' + w[0].toUpperCase() + '</option>'); });
+$('woj').insertAdjacentHTML('afterbegin', '<option value=""></option>');
+
+function znajdzPacjenta(pesel) { return stan.pacjenci.filter(function (p) { return p.pesel === pesel; })[0] || null; }
+
+function przygotujFormularzPacjenta() {
+  var w = stan.wizyta;
+  $('pesel').value = w ? w.pacjent.pesel : '';
+  sprawdzPesel(!!w);
+}
+
+function radio(nazwa) { var r = document.querySelector('input[name=' + nazwa + ']:checked'); return r ? r.value : ''; }
+Array.prototype.forEach.call(document.querySelectorAll('input[name=wizyta]'), function (r) {
+  r.onchange = function () { pokaz('poleUmowa', radio('wizyta') === 'refundowana'); };
+});
+$('bezdomny').onchange = function () { $('adresTytul').classList.toggle('wym', !this.checked); };
+
+$('pesel').addEventListener('input', function () {
+  this.value = this.value.replace(/\D/g, '');
+  sprawdzPesel(false);
+});
+$('kod').addEventListener('input', function () {
+  var c = this.value.replace(/\D/g, '').substr(0, 5); this.value = c.length > 2 ? c.substr(0, 2) + '-' + c.substr(2) : c;
+});
+
+function ustawBlad(poleId, tekst) {
+  var pole = $(poleId), stary = pole.querySelector('.blad-tekst');
+  if (stary) stary.remove();
+  pole.classList.toggle('blad', !!tekst);
+  if (tekst) pole.insertAdjacentHTML('beforeend', '<div class="blad-tekst">' + esc(tekst) + '</div>');
+}
+
+/** Po 11 cyfrach: odszukanie pacjenta w bazie fikcyjnych pacjentów i wypełnienie adresu (jak dane z rejestru). */
+function sprawdzPesel(zachowajKontakt) {
+  var v = $('pesel').value, karta = $('kartaPesel');
+  ustawBlad('polePesel', '');
+  pokaz(karta, false);
+  if (v.length < 11) return null;
+  var info = peselInfo(v);
+  if (!info.ok) { ustawBlad('polePesel', info.blad); return null; }
+  var p = znajdzPacjenta(v);
+  if (!p) { ustawBlad('polePesel', 'Nie znaleziono pacjenta o tym numerze PESEL wśród pacjentów szkoleniowych symulatora.'); return null; }
+  var wiek = wiekNaDzien(info.data);
+  var d = info.data.split('-');
+  karta.innerHTML = '<b>' + esc(p.imie + ' ' + p.nazwisko) + '</b><br><span style="color:var(--szary)">ur. ' + d[2] + '.' + d[1] + '.' + d[0] + '<br>' +
+    lat(wiek) + ', ' + (p.plec === 'K' ? 'kobieta' : 'mężczyzna') + '</span>';
+  pokaz(karta, true);
+  var a = p.adres || {};
+  $('bezdomny').checked = !!p.bezdomny; $('adresTytul').classList.toggle('wym', !p.bezdomny);
+  $('woj').value = a.wojewodztwo || ''; $('kod').value = a.kod_pocztowy || ''; $('miejsc').value = a.miejscowosc || '';
+  $('ulica').value = a.ulica || ''; $('nrdomu').value = a.nr_domu || ''; $('nrlok').value = a.nr_lokalu || '';
+  var dziecko = wiek < 18;
+  var lbl = $('lblKontaktPacjent');
+  lbl.classList.toggle('wyl', dziecko); lbl.querySelector('input').disabled = dziecko;
+  document.querySelector('input[name=kontakt][value=' + (dziecko ? 'opiekun' : 'pacjent') + ']').checked = true;
+  if (!zachowajKontakt) { $('tel').value = (p.kontakt || {}).telefon || ''; $('email').value = (p.kontakt || {}).email || ''; }
+  return p;
+}
+
+$('lnkListaPacjentow').onclick = function (e) {
+  e.preventDefault();
+  $('tabPacjenci').innerHTML = stan.pacjenci.map(function (p) {
+    var info = peselInfo(p.pesel);
+    return '<tr style="cursor:pointer" data-pesel="' + esc(p.pesel) + '"><td><b>' + esc(p.imie + ' ' + p.nazwisko) + '</b></td><td>' + esc(p.pesel) + '</td><td>' +
+      (info.ok ? lat(wiekNaDzien(info.data)) : '?') + ', ' + (p.plec === 'K' ? 'K' : 'M') + '</td><td style="color:var(--szary);font-size:14px">' + esc(p.notatka || '') + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="pusta">Brak pacjentów szkoleniowych</td></tr>';
+  pokaz('oknoPacjenci', true);
+};
+$('tabPacjenci').onclick = function (e) {
+  var tr = e.target.closest('tr[data-pesel]');
+  if (!tr) return;
+  $('pesel').value = tr.getAttribute('data-pesel');
+  pokaz('oknoPacjenci', false);
+  sprawdzPesel(false);
+};
+
+$('btnZapiszPacjenta').onclick = function () {
+  var p = sprawdzPesel(true);
+  if (!p) { if (!$('pesel').value) ustawBlad('polePesel', 'To pole jest wymagane'); $('polePesel').scrollIntoView({ block: 'center' }); return; }
+  wczytywanie('Zapisywanie danych pacjenta…');
+  setTimeout(function () {
+    wczytywanie('');
+    stan.wizyta = {
+      pacjent: p, rodzaj: radio('wizyta'), umowa: $('umowa').value,
+      adres: { wojewodztwo: $('woj').value, kod_pocztowy: $('kod').value, miejscowosc: $('miejsc').value, ulica: $('ulica').value, nr_domu: $('nrdomu').value, nr_lokalu: $('nrlok').value },
+      kontakt: { rodzaj: radio('kontakt'), telefon: $('tel').value, email: $('email').value }
+    };
+    stan.lek = null; stan.opakowanie = null; stan.uprawnienia = [];
+    idz('glowna');
+    if (p.ewus === 'brak_potwierdzenia')
+      tost('Dla pacjenta ' + p.imie + ' ' + p.nazwisko + ' nie było możliwości sprawdzenia uprawnienia do świadczeń NFZ.', 'blad', 10000);
+    else if (p.ewus === 'brak_uprawnien')
+      tost('Pacjent ' + p.imie + ' ' + p.nazwisko + ' nie posiada uprawnień do świadczeń NFZ (eWUŚ).', 'blad', 10000);
+  }, 900);
+};
+
+// ------------------------------------------------------------------ nowa recepta – nagłówek
+WOJEWODZTWA.forEach(function (w) { $('oddzial').insertAdjacentHTML('beforeend', '<option value="' + w[1] + '">' + esc(w[2]) + ' Oddział NFZ</option>'); });
+$('oddzial').insertAdjacentHTML('afterbegin', '<option value="">Wybierz z listy</option>');
+
+function przygotujRecepte() {
+  var p = stan.wizyta.pacjent;
+  var odd = oddzialNfz((stan.wizyta.adres || {}).wojewodztwo || (p.adres || {}).wojewodztwo);
+  $('oddzial').value = odd ? odd.kod : '';
+  $('dataOd').value = $('dataOd').value || dzisISO();
+  var u = $('uprawnieniaNfz');
+  u.className = 'uwaga-szara' + (p.ewus === 'potwierdzone' ? ' ok' : p.ewus === 'brak_uprawnien' ? ' zle' : '');
+  u.textContent = p.ewus === 'potwierdzone' ? '👤 Potwierdzono uprawnienia do świadczeń NFZ'
+    : p.ewus === 'brak_uprawnien' ? '👤 Brak uprawnień do świadczeń NFZ' : '👤 Nie określono uprawnień do świadczeń NFZ';
+  rysujMulti();
+  odswiezRefundacje();
+}
+
+$('refundacja').onchange = odswiezRefundacje;
+function odswiezRefundacje() {
+  var r = $('refundacja').checked;
+  pokaz('blokRefundacja', r);
+  pokaz('lblWskazanie', r);
+  if (!r && radio('sposob') === 'wskazanie') { document.querySelector('input[name=sposob][value=nazwa]').checked = true; odswiezSposob(); }
+}
+
+/** Kody uprawnień dodatkowych dostępne dla pacjenta (S tylko 65+, DZ/DN tylko poniżej 18 lat). */
+function dostepneUprawnienia() {
+  var info = peselInfo(stan.wizyta.pacjent.pesel), wiek = info.ok ? wiekNaDzien(info.data) : 30;
+  return Object.keys(UPRAWNIENIA).filter(function (k) {
+    if (k === 'S') return wiek >= 65;
+    if (k === 'DZ' || k === 'DN') return wiek < 18;
+    return true;
+  });
+}
+var multiOtwarte = false;
+function rysujMulti() {
+  var kody = dostepneUprawnienia();
+  stan.uprawnienia = stan.uprawnienia.filter(function (k) { return kody.indexOf(k) >= 0; });
+  var chipy = stan.uprawnienia.map(function (k) { return '<span class="chip">' + k + '<button data-usun-upr="' + k + '" title="Usuń">×</button></span>'; }).join('');
+  var html = '<div class="multi-pole" id="multiPole">' + (chipy || '<span class="placeholder">Wybierz z listy</span>') +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>';
+  if (multiOtwarte) {
+    html += '<div class="multi-lista"><label class="check"><input type="checkbox" data-wszystkie ' + (stan.uprawnienia.length === kody.length ? 'checked' : '') + '> wszystkie</label>' +
+      kody.map(function (k) {
+        return '<label class="check" title="' + esc(UPRAWNIENIA[k]) + '"><input type="checkbox" value="' + k + '" ' + (stan.uprawnienia.indexOf(k) >= 0 ? 'checked' : '') + '> ' + k + '</label>';
+      }).join('') + '</div>';
+  }
+  $('multiUprawnienia').innerHTML = html;
+}
+function zamknijMulti() { if (multiOtwarte) { multiOtwarte = false; rysujMulti(); } }
+$('multiUprawnienia').addEventListener('click', function (e) {
+  var usun = e.target.getAttribute('data-usun-upr');
+  if (usun) { e.stopPropagation(); stan.uprawnienia = stan.uprawnienia.filter(function (k) { return k !== usun; }); rysujMulti(); return; }
+  if (e.target.closest('#multiPole')) { multiOtwarte = !multiOtwarte; rysujMulti(); }
+});
+$('multiUprawnienia').addEventListener('change', function (e) {
+  if (e.target.hasAttribute('data-wszystkie')) stan.uprawnienia = e.target.checked ? dostepneUprawnienia() : [];
+  else {
+    var k = e.target.value;
+    stan.uprawnienia = e.target.checked ? stan.uprawnienia.concat([k]) : stan.uprawnienia.filter(function (x) { return x !== k; });
+  }
+  rysujMulti();
+});
+
+// ------------------------------------------------------------------ nowa recepta – lek
+Array.prototype.forEach.call(document.querySelectorAll('input[name=sposob]'), function (r) { r.onchange = odswiezSposob; });
+function odswiezSposob() {
+  var s = radio('sposob');
+  pokaz('sposobInny', s !== 'nazwa');
+  pokaz('poleNazwaLeku', s === 'nazwa');
+  if (s !== 'nazwa') { pokaz('poleOpakowanie', false); pokaz('infoLeku', false); pokaz('dalszaCzesc', false); }
+  else if (stan.lek) wybierzLek(stan.lek);
+}
+
+var wyniki = [], aktywny = -1;
+$('nazwaLeku').addEventListener('input', function () { szukajLeku(this.value); });
+$('nazwaLeku').addEventListener('focus', function () { if (this.value.length >= 2) szukajLeku(this.value); });
+$('nazwaLeku').addEventListener('keydown', function (e) {
+  if ($('podpowiedzi').classList.contains('ukryte')) return;
+  if (e.key === 'ArrowDown') { aktywny = Math.min(aktywny + 1, wyniki.length - 1); podswietl(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { aktywny = Math.max(aktywny - 1, 0); podswietl(); e.preventDefault(); }
+  if (e.key === 'Enter' && aktywny >= 0) { wybierzLek(wyniki[aktywny]); e.preventDefault(); }
+  if (e.key === 'Escape') pokaz('podpowiedzi', false);
+});
+$('btnStrzalkaLek').onclick = function () { if (!stan.lek) $('nazwaLeku').focus(); };
+
+/** Podpowiedzi nazw: najpierw nazwy zaczynające się od wpisanego tekstu, potem zawierające go;
+    przy recepcie refundowanej najpierw leki refundowane (REF), w grupie – alfabetycznie. */
+function szukajLeku(tekst) {
+  var q = tekst.trim().toLowerCase();
+  var lista = $('podpowiedzi');
+  if (q.length < 2 || !stan.leki) { pokaz(lista, false); return; }
+  var poczatek = [], zawiera = [];
+  for (var i = 0; i < stan.leki.length && poczatek.length < 200; i++) {
+    var p = stan.leki[i];
+    if (p._n.indexOf(q) === 0 || p._szukaj.indexOf(q) === 0) poczatek.push(p);
+    else if (poczatek.length < 20 && zawiera.length < 50 && p._szukaj.indexOf(q) > 0) zawiera.push(p);
+  }
+  var ref = $('refundacja').checked;
+  var sortuj = function (a, b) { return (ref ? (b.ref ? 1 : 0) - (a.ref ? 1 : 0) : 0) || porownaj(a._nazwa, b._nazwa); };
+  wyniki = poczatek.sort(sortuj).concat(poczatek.length < 20 ? zawiera.sort(sortuj) : []).slice(0, 60);
+  aktywny = -1;
+  lista.innerHTML = wyniki.length ? wyniki.map(function (p, i) {
+    return '<div data-i="' + i + '"><span class="nazwa">' + esc(p._nazwa) + (p._dubel ? ' <span class="postac">' + esc(p.f) + '</span>' : '') + '</span>' +
+      (p._pl ? '<span class="flaga" title="Produkt polski"></span>' : '') + (p.ref ? '<span class="ref">REF</span>' : '') + '</div>';
+  }).join('') : '<div class="pusto">Brak elementów na liście</div>';
+  pokaz(lista, true);
+}
+function podswietl() {
+  Array.prototype.forEach.call($('podpowiedzi').children, function (d, i) { d.classList.toggle('akt', i === aktywny); if (i === aktywny) d.scrollIntoView({ block: 'nearest' }); });
+}
+$('podpowiedzi').addEventListener('mousedown', function (e) {
+  var d = e.target.closest('[data-i]');
+  if (d) { e.preventDefault(); wybierzLek(wyniki[Number(d.getAttribute('data-i'))]); }
+});
+
+function wybierzLek(p) {
+  stan.lek = p; stan.opakowanie = null;
+  pokaz('podpowiedzi', false);
+  pokaz('nazwaLeku', false); pokaz('lekWybrany', true); pokaz('btnWyczyscLek', true);
+  $('lekWybrany').innerHTML = esc(p._nazwa) + (p._pl ? ' <span class="flaga"></span>' : '') + (p.ref ? ' <span class="ref">REF</span>' : '');
+  // Opakowania: refundowane najpierw (jak w gabinecie), dalej w kolejności z rejestru.
+  var op = p.op.slice().sort(function (a, b) { return (b.r ? 1 : 0) - (a.r ? 1 : 0); });
+  $('opakowanie').innerHTML = '<option value="">Wybierz z listy</option>' + op.map(function (o) {
+    return '<option value="' + esc(o.g) + '">' + esc(o.o) + (o.r && o.r.pl ? '  · PL' : '') + (o.r ? '  · REF' : '') + '</option>';
+  }).join('');
+  pokaz('poleOpakowanie', true);
+  pokaz('infoLeku', false); pokaz('dalszaCzesc', false);
+}
+$('btnWyczyscLek').onclick = function () {
+  stan.lek = null; stan.opakowanie = null;
+  $('nazwaLeku').value = '';
+  pokaz('nazwaLeku', true); pokaz('lekWybrany', false); pokaz('btnWyczyscLek', false);
+  pokaz('poleOpakowanie', false); pokaz('infoLeku', false); pokaz('dalszaCzesc', false);
+  $('nazwaLeku').focus();
+};
+$('opakowanie').onchange = function () {
+  var g = this.value, p = stan.lek;
+  stan.opakowanie = g ? p.op.filter(function (o) { return o.g === g; })[0] : null;
+  pokaz('infoLeku', !!stan.opakowanie); pokaz('dalszaCzesc', !!stan.opakowanie);
+  if (!stan.opakowanie) return;
+  var o = stan.opakowanie;
+  var html = '<div class="wiersz"><button class="btn obrys" id="btnInfoLeku"' + (p.chpl ? '' : ' disabled') + '>Informacje o leku</button>' +
+    '<span class="info-ikona" title="Charakterystyka Produktu Leczniczego – wymaga połączenia z internetem">i</span></div>' +
+    '<div class="wiersz"><span class="etk">Producent:</span> ' + esc(p.pod || '—') + '</div>' +
+    '<div class="wiersz"><span class="etk">Legenda:</span> <span class="ref">REF</span> – refundacja, <span class="flaga"></span> – produkt polski</div>';
+  if (o.k === 'Rpw')
+    html += '<div class="ramka-info">Kategoria dostępności <b>Rpw</b> – lek zawiera środek odurzający lub substancję psychotropową. ' +
+      'Pola łącznej dawki substancji czynnej zostaną dodane automatycznie (kolejny etap budowy symulatora).</div>';
+  $('infoLeku').innerHTML = html;
+  $('btnInfoLeku').onclick = function () {
+    if (window.SymulatorBridge) window.SymulatorBridge.openChplViewer(p.chpl);
+    else window.open(p.chpl, '_blank', 'noopener');
+  };
+};
+
+$('btnWystaw').onclick = function () {
+  if ($('refundacja').checked && !$('daneRefundacji').value) { tost('Wybierz dane refundacji.', 'blad'); return; }
+  if (!stan.opakowanie) { tost('Wybierz lek i opakowanie.', 'blad'); return; }
+  tost('Wystawianie recepty – kolejny etap budowy symulatora.', 'info');
+};
+
+// ------------------------------------------------------------------ start
+Array.prototype.forEach.call(document.querySelectorAll('[data-dzis]'), function (el) {
+  var d = new Date(); el.textContent = DNI[d.getDay()] + ', ' + dwa(d.getDate()) + '.' + dwa(d.getMonth() + 1) + '.' + d.getFullYear();
+});
+idz('glowna');
+zaladujDane();
+</script>
+</body>
+</html>

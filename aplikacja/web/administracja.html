@@ -84,6 +84,7 @@
   <h1>Symulator e-recepty · Administracja pacjentów</h1>
   <span class="etykieta">środowisko szkoleniowe</span>
   <span class="odstep"></span>
+  <a href="index.html" class="pomoc" style="color:var(--glowny)">← Powrót do symulatora</a>
   <span id="zalogowany" class="pomoc"></span>
   <button id="btnWyloguj" class="obrys ukryte">Wyloguj</button>
 </header>
@@ -590,7 +591,8 @@ function zatwierdz() {
   api('zatwierdz', { id: stan.zmiana.id, kod: kod }).then(function (w) {
     stan.baza = w.baza;
     pokaz('oknoKod', false);
-    tost('Zmiana zatwierdzona i zapisana w bazie pacjentów. Programy pobiorą nową wersję przy najbliższym odświeżeniu danych.', 'sukces');
+    tost('Zmiana zatwierdzona i zapisana w bazie pacjentów. Programy pobiorą nową wersję przy najbliższym odświeżeniu danych (zwykle do 5 minut).', 'sukces');
+    if (window.SymulatorBridge) setTimeout(function () { window.SymulatorBridge.refresh(); }, 1000);
     return wczytajBaze();
   }).catch(function (e) {
     $('kodZmiany').value = '';
