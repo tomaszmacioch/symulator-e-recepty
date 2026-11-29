@@ -1,0 +1,67 @@
+# Symulator e-recepty — narzędzie konwersji danych
+
+`konwersja_symulator.py` tworzy bazę leków symulatora (`symulator_leki.json`) z tych samych plików
+źródłowych co RefundLek:
+
+| Plik | Skąd | Co z niego bierzemy |
+| --- | --- | --- |
+| Załącznik do obwieszczenia MZ (XLSX) | gov.pl, co kwartał | arkusze A1 (refundacja), D1 (DZ, do 18 r.ż.), D2 (S, 65+, z uwagami), E (C, ciąża), G1/G2 (produkt polski) |
+| Eksport Rejestru Produktów Leczniczych (XML, schemat v6.0.0) | rejestry.ezdrowie.gov.pl | produkty, opakowania z GTIN, kategoria dostępności, moc, postać, podmiot, substancje, ATC, drogi podania, linki ChPL i ulotki |
+| `brakujace_chpl.xlsx` (opcjonalnie) | narzędzia RefundLek | ręcznie uzupełnione linki ChPL (np. leki rejestrowane centralnie w EMA) |
+
+## Uruchomienie
+
+```
+pip install pandas openpyxl
+python konwersja_symulator.py 84W_zalacznik_do_obwieszczenia.xlsx --rpl rpl_20261128.xml ^
+    symulator_leki.json --chpl-uzupelnienie brakujace_chpl.xlsx --data-obwieszczenia "16 września 2026"
+```
+
+Wynikowy `symulator_leki.json` zastępuje plik w katalogu głównym repozytorium. Aplikacja pobiera go spod adresu
+`https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/symulator_leki.json`
+i przy następnym uruchomieniu z dostępem do sieci odświeży swoją kopię (tak jak RefundLek).
+
+## Struktura `symulator_leki.json` (schemat `symulator-leki/1`)
+
+```
+meta: { schemat, wygenerowano, plik_obwieszczenia, data_obwieszczenia, zrodlo, plik_rpl,
+        liczba_produktow, liczba_opakowan, liczba_opakowan_refundowanych }
+produkty: [
+  { id        identyfikator produktu w RPL (albo "A1-<GTIN>" dla pozycji spoza RPL)
+    n         nazwa produktu            np. "MST Continus"
+    s         nazwa powszechnie stosowana (substancja)   "Morphini sulfas"
+    m         moc                       "10 mg"
+    f         postać farmaceutyczna     "Tabletki powlekane o zmodyfikowanym uwalnianiu"
+    pod       podmiot odpowiedzialny    "Mundipharma A/S"
+    atc, dp   kody ATC, drogi podania
+    sc        substancje czynne [{n, il, j, ilp, jp, inny}] — do „łącznej dawki substancji”
+    chpl, ul  linki do ChPL i ulotki (przycisk „Informacje o leku”)
+    wazne     czy pozwolenie jest ważne
+    k         kategorie dostępności opakowań produktu (Rp, Rpz, Rpw, OTC, Lz) — Rpw = środek odurzający
+    ref       czy produkt ma choć jedno opakowanie refundowane (zielony wiersz w tabeli wyników)
+    op: [
+      { g   GTIN
+        k   kategoria dostępności opakowania
+        o   opis opakowania           "60 tabl."
+        il, j  liczba jednostek i jednostka ("60", "tabl.") — do liczenia sugerowanej liczby opakowań
+        r   (tylko opakowania z A1 — plakietka REF)
+          { cd cena detaliczna (= „100% (pełnopłatne)”), lim limit finansowania,
+            gl / gln numer i nazwa grupy limitowej (zamienniki), od / okres decyzji,
+            d1 / d2 / e  wykazy D1 (DZ), D2 (S), E (C); d2u uwagi do D2,
+            pl  "G1" / "G2" — produkt polski (flaga PL),
+            poz: [ { p poziom odpłatności ("ryczałt", "30%", "50%", "bezpłatny do limitu", "100%"),
+                     q dopłata pacjenta (cena przy tym poziomie),
+                     w: [ { t treść wskazania, poza (pozarejestracyjne),
+                            wiek "dorosli" / "dzieci" / "" (wstępnie, z treści),
+                            icd kody ICD-10 znalezione w treści } ] } ] } } ] } ]
+```
+
+## Ograniczenia (świadome, „kadłubkowe”)
+
+- Wskazania „We wszystkich zarejestrowanych wskazaniach…” nie są rozwijane do listy z ChPL
+  (gabinet CeZ robi to z własnej bazy) — pokazujemy treść z obwieszczenia.
+- Ograniczenia wieku i kody ICD-10 są wyciągane z treści wskazań heurystycznie — do weryfikacji.
+- Powiązania ICD-10 → wskazania i ankiety refundacyjne trybu „Automatyczne” będą osobnym plikiem
+  (projekt użytkownika); bez nich symulator pokazuje komunikat o braku ankiety, jak w podręczniku CeZ.
+- Leki nierefundowane nie mają ceny (RPL jej nie zawiera) — tak samo jak w gabinecie
+  („Sugerowana cena podawana jest tylko dla leków refundowanych”).

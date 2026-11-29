@@ -1,0 +1,26 @@
+# Pliki źródłowe danych (duże, pobierane z gov.pl / rejestru) – nie trzymamy ich w repozytorium
+rpl_*.xml
+*zalacznik_do_obwieszczenia*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+publish/
+
+# Android
+.gradle/
+local.properties
+build/
+*.apk
+*.aab
+
+# System
+Thumbs.db
+.DS_Store
