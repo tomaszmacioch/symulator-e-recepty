@@ -487,6 +487,13 @@ function zaladujDane(komunikat) {
     wczytywanie('');
     return true;
   }).catch(function () {
+    if (window.SymulatorBridge && !stan.leki) {
+      // Pierwsze uruchomienie programu: danych jeszcze nie ma – program właśnie je pobiera
+      // i zawoła appReloadFromBridge (albo appSetStatus z informacją o błędzie).
+      stan.czekamNaDane = true;
+      wczytywanie('Pobieranie bazy leków i pacjentów (pierwsze uruchomienie, ok. 16 MB)…');
+      return false;
+    }
     wczytywanie('');
     $('stanDanych').textContent = 'Brak danych – połącz się z internetem, program pobierze bazę leków i pacjentów.';
     tost('Nie udało się wczytać bazy leków i pacjentów. Połącz się z internetem – program pobierze dane automatycznie.', 'blad', 12000);
@@ -518,11 +525,19 @@ function pokazStanDanych() {
 
 // Wołane przez program (mostek), gdy sprawdzi aktualizację danych.
 window.appSetStatus = function (tekst) {
+  if (stan.czekamNaDane) {
+    stan.czekamNaDane = false;
+    wczytywanie('');
+    $('stanDanych').textContent = 'Brak danych – połącz się z internetem i wybierz z menu „Aktualizuj dane”.';
+    tost(tekst, 'blad', 15000);
+    return;
+  }
   if (!stan.leki && /aktualne|Brak połączenia — używam/.test(tekst)) return;
   if (/Brak połączenia i brak|Nie udało/.test(tekst)) tost(tekst, 'blad', 10000);
   else if (!/aktualne/.test(tekst)) tost(tekst, 'info');
 };
 window.appReloadFromBridge = function (tekst) {
+  stan.czekamNaDane = false;
   zaladujDane('Wczytywanie nowej wersji danych…').then(function (ok) { if (ok) { tost(tekst, 'sukces'); odswiezWidok(); } });
 };
 
