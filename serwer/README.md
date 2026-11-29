@@ -75,6 +75,8 @@ Wykonaj jako: **Ja**, Kto ma dostęp: **Każdy** → Wdróż. Skopiuj adres koń
 „Każdy” oznacza tylko, że program może się z serwerem połączyć bez konta Google — bez kodu
 z Twojej skrzynki nikt niczego nie zmieni.
 
+**Wdrożony adres (29.11.2026):** `https://script.google.com/macros/s/AKfycbx-Jbqum57lnS00Y6iAFZUHp94xJqfMbdQu5sJ5bxZn8_ta_jX0ssxibo1DDjQSKDTgFQ/exec` – wbudowany w panel (`SERWER_WBUDOWANY`).
+
 **9. Adres serwera:** wpisz go w panelu administratora przy pierwszym uruchomieniu (zostanie
 zapamiętany); docelowo zostanie wbudowany w program.
 
