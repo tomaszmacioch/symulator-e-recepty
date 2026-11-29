@@ -36,9 +36,11 @@ Skopiuj token (pokazuje się tylko raz).
 **2. Ustawienia domeny (konsola administratora Google Workspace, admin.google.com):**
 - Aplikacje → Google Workspace → **Dysk i Dokumenty** → Ustawienia udostępniania: udostępnianie poza
   organizację musi być **włączone** – bez tego przy publikacji (krok 8) nie będzie opcji „Każdy”.
-- Bezpieczeństwo → Dostęp do danych i kontrola → **Ustawienia interfejsów API** (Kontrola dostępu do
-  aplikacji): jeśli niezweryfikowane aplikacje są blokowane, zezwól na własne skrypty Apps Script
-  użytkowników domeny – inaczej Google nie pozwoli zatwierdzić uprawnień w kroku 6.
+- Bezpieczeństwo → Dostęp do danych i kontrola → **Dostęp do interfejsów API**: zwykle nic nie trzeba
+  zmieniać. Ważne, by w „Przeglądzie” było „Usługi Google z ograniczonym dostępem: 0” (Gmail, Arkusze
+  i Dysk nie są ograniczone). Skrypt utworzony na koncie w domenie jest aplikacją wewnętrzną – jeśli
+  w sekcji „Ustawienia” jest opcja zaufania wewnętrznym aplikacjom należącym do domeny, ma być włączona.
+  Jeśli w kroku 6 Google pokaże „administrator zablokował dostęp”, wróć tutaj.
 - Zmiany w konsoli mogą zacząć działać dopiero po kilkunastu minutach.
 
 **3. Arkusz i projekt skryptu:** na koncie tomasz.macioch@tommacmed.com utwórz arkusz Google
