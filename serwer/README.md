@@ -1,6 +1,7 @@
 # Serwer administracji pacjentów (Google Apps Script)
 
-Mały serwer na koncie Google właściciela. Zabezpiecza zmiany w bazie fikcyjnych pacjentów
+Mały serwer na firmowym koncie Google Workspace właściciela (tomasz.macioch@tommacmed.com) –
+z tego konta wychodzą e-maile z kodami (limit 1500 odbiorców dziennie) i na nie przychodzą kody zatwierdzeń. Zabezpiecza zmiany w bazie fikcyjnych pacjentów
 (`pacjenci.json` w tym repozytorium):
 
 1. **Logowanie:** administrator podaje adres e-mail i dostaje na niego 8-cyfrowy kod (ważny 10 min).
@@ -32,39 +33,47 @@ Generate new token. Repository access: *Only select repositories* → `symulator
 Permissions → Repository permissions → **Contents: Read and write**. Ważność np. 1 rok.
 Skopiuj token (pokazuje się tylko raz).
 
-**2. Arkusz i projekt skryptu:** na koncie tomasz.macioch@gmail.com utwórz arkusz Google
+**2. Ustawienia domeny (konsola administratora Google Workspace, admin.google.com):**
+- Aplikacje → Google Workspace → **Dysk i Dokumenty** → Ustawienia udostępniania: udostępnianie poza
+  organizację musi być **włączone** – bez tego przy publikacji (krok 8) nie będzie opcji „Każdy”.
+- Bezpieczeństwo → Dostęp do danych i kontrola → **Ustawienia interfejsów API** (Kontrola dostępu do
+  aplikacji): jeśli niezweryfikowane aplikacje są blokowane, zezwól na własne skrypty Apps Script
+  użytkowników domeny – inaczej Google nie pozwoli zatwierdzić uprawnień w kroku 6.
+- Zmiany w konsoli mogą zacząć działać dopiero po kilkunastu minutach.
+
+**3. Arkusz i projekt skryptu:** na koncie tomasz.macioch@tommacmed.com utwórz arkusz Google
 „Symulator e-recepty – administracja”, potem Rozszerzenia → **Apps Script**.
 
-**3. Kod:** w edytorze Apps Script:
+**4. Kod:** w edytorze Apps Script:
 - zastąp zawartość `Kod.gs` plikiem `serwer/Kod.gs`;
 - „+” → Skrypt → nazwa `Pacjent` → wklej `wspolne/pacjent.js`;
 - Ustawienia projektu (koło zębate) → zaznacz „Pokaż plik manifestu appsscript.json w edytorze” →
   wróć do edytora i zastąp `appsscript.json` plikiem `serwer/appsscript.json`.
 
-**4. Właściwości skryptu:** Ustawienia projektu → Właściwości skryptu → dodaj:
+**5. Właściwości skryptu:** Ustawienia projektu → Właściwości skryptu → dodaj:
 
 | Właściwość | Wartość |
 | --- | --- |
 | `GITHUB_TOKEN` | token z kroku 1 |
-| `WLASCICIEL` | `tomasz.macioch@gmail.com` (domyślnie, można pominąć) |
+| `WLASCICIEL` | `tomasz.macioch@tommacmed.com` (domyślnie, można pominąć) |
 | `GITHUB_REPO`, `GITHUB_GALAZ`, `PLIK_PACJENTOW` | opcjonalnie; domyślnie `tomaszmacioch/symulator-e-recepty`, `main`, `pacjenci.json` |
 | `ADMINI` | na przyszłość: lista dodatkowych adresów, np. `["ktos@example.com"]` |
 
-**5. Pierwsze uruchomienie:** w edytorze wybierz funkcję `przygotuj` → Uruchom. Google poprosi
+**6. Pierwsze uruchomienie:** w edytorze wybierz funkcję `przygotuj` → Uruchom. Google poprosi
 o zgodę na wysyłanie poczty, dostęp do arkusza i połączenia zewnętrzne. Ponieważ to Twój własny
-skrypt, przy ostrzeżeniu „Aplikacja niezweryfikowana” wybierz Zaawansowane → Przejdź do projektu.
+skrypt, przy ewentualnym ostrzeżeniu „Aplikacja niezweryfikowana” wybierz Zaawansowane → Przejdź do projektu.
 W dzienniku wykonania powinno być `HTTP 200` i uprawnienie `push: true`; w arkuszu pojawią się
 karty „Zmiany” i „Dziennik”.
 
-**6. Sprzątanie:** Wyzwalacze (ikona zegara) → Dodaj wyzwalacz → funkcja `sprzataj`, źródło:
+**7. Sprzątanie:** Wyzwalacze (ikona zegara) → Dodaj wyzwalacz → funkcja `sprzataj`, źródło:
 według czasu, codziennie.
 
-**7. Publikacja:** Wdróż → Nowe wdrożenie → typ **Aplikacja internetowa** →
+**8. Publikacja:** Wdróż → Nowe wdrożenie → typ **Aplikacja internetowa** →
 Wykonaj jako: **Ja**, Kto ma dostęp: **Każdy** → Wdróż. Skopiuj adres kończący się na `/exec`.
 „Każdy” oznacza tylko, że program może się z serwerem połączyć bez konta Google — bez kodu
 z Twojej skrzynki nikt niczego nie zmieni.
 
-**8. Adres serwera:** wpisz go w panelu administratora przy pierwszym uruchomieniu (zostanie
+**9. Adres serwera:** wpisz go w panelu administratora przy pierwszym uruchomieniu (zostanie
 zapamiętany); docelowo zostanie wbudowany w program.
 
 ## Aktualizacja kodu serwera

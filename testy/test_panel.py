@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.add_init_script("try{localStorage.setItem('adm_serwer','%s')}catch(e){}" % GAS)
     pg.goto(BASE+'/aplikacja/web/administracja.html')
     pg.wait_for_selector('#widokLogowanie:not(.ukryte)')
-    assert pg.input_value('#email')=='tomasz.macioch@gmail.com'
+    assert pg.input_value('#email')=='tomasz.macioch@tommacmed.com'
     pg.screenshot(path='zrzut_01_logowanie.png')
     pg.click('#btnWyslijKod'); pg.wait_for_selector('#krokKod:not(.ukryte)')
     pg.fill('#kodLogowania', kod())

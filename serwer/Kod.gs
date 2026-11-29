@@ -63,7 +63,7 @@ function konfig_() {
   var p = PropertiesService.getScriptProperties();
   var admini = [];
   try { admini = JSON.parse(p.getProperty('ADMINI') || '[]'); } catch (e) { admini = []; }
-  var wl = (p.getProperty('WLASCICIEL') || 'tomasz.macioch@gmail.com').trim().toLowerCase();
+  var wl = (p.getProperty('WLASCICIEL') || 'tomasz.macioch@tommacmed.com').trim().toLowerCase();
   return {
     githubToken: p.getProperty('GITHUB_TOKEN') || '',
     repo: p.getProperty('GITHUB_REPO') || 'tomaszmacioch/symulator-e-recepty',

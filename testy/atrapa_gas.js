@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
-const WLASCICIEL = 'tomasz.macioch@gmail.com';
+const WLASCICIEL = 'tomasz.macioch@tommacmed.com';
 
 function srodowisko() {
   const wlasciwosci = new Map([['GITHUB_TOKEN', 'test-token'], ['WLASCICIEL', WLASCICIEL]]);

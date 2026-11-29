@@ -12,7 +12,7 @@ let s = srodowisko();
 PACJENT.pesel = s.ctx.generujPesel('1970-02-03', 'K', 5);
 let r = s.wywolaj('logowanie_start', { email: 'obcy@example.com' });
 assert.ok(r.ok && r.wyslano); assert.strictEqual(s.poczta.length, 0, 'adres spoza listy nie dostaje kodu');
-r = s.wywolaj('logowanie_start', { email: 'Tomasz.Macioch@gmail.com' });
+r = s.wywolaj('logowanie_start', { email: 'Tomasz.Macioch@TomMacMed.com' });
 assert.ok(r.ok); assert.strictEqual(s.poczta.length, 1); assert.strictEqual(s.poczta[0].to, WLASCICIEL);
 const kodLog = s.ostatniKod();
 assert.ok(/^\d{8}$/.test(kodLog));
