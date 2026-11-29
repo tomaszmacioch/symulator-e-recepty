@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symulator e-recepty – administracja pacjentów</title>
+<!--
+  Panel administratora fikcyjnych pacjentów. W programie będzie widokiem „Administracja”
+  (dostępnym tylko z siecią); na razie działa też jako osobna strona otwierana z repozytorium.
+  Wymaga: ../../wspolne/pacjent.js (słowniki i walidacja wspólne z serwerem).
+-->
+<style>
+  :root {
+    --tlo: #f3f5f8; --karta: #fff; --ramka: #d6dbe3; --tekst: #1d2433; --szary: #5f6b7d;
+    --glowny: #1b4f91; --glowny-ciemny: #143d70; --blad: #c0262d; --blad-tlo: #fdf0f0;
+    --sukces: #2b7a3d; --sukces-tlo: #edf7ef; --uwaga: #b45f06; --uwaga-tlo: #fff6e8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", Roboto, Arial, sans-serif; color: var(--tekst); background: var(--tlo); }
+  header { background: #fff; border-bottom: 1px solid var(--ramka); padding: 10px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .etykieta { font-size: 12px; color: #fff; background: #6b7a90; border-radius: 10px; padding: 2px 10px; }
+  header .odstep { flex: 1; }
+  main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+  .karta { background: var(--karta); border: 1px solid var(--ramka); border-radius: 6px; padding: 20px 24px; margin-bottom: 20px; }
+  .karta h2 { font-size: 16px; margin: 0 0 14px; }
+  .karta h3 { font-size: 14px; margin: 18px 0 10px; color: var(--glowny); border-bottom: 1px solid var(--ramka); padding-bottom: 4px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  input[type=text], input[type=email], input[type=date], input[type=url], select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid #aeb7c4; border-radius: 4px; font: inherit; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #9cc0ec; border-color: var(--glowny); }
+  textarea { min-height: 70px; resize: vertical; }
+  .pole { margin-bottom: 12px; }
+  .pole.blad input, .pole.blad select, .pole.blad textarea { border-color: var(--blad); background: var(--blad-tlo); }
+  .komunikat-pola { color: var(--blad); font-size: 12px; margin-top: 3px; }
+  .siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 16px; }
+  .siatka.w3 { grid-template-columns: 2fr 1fr 1fr; }
+  .wiersz { display: flex; gap: 8px; align-items: flex-end; }
+  .wiersz > .pole { flex: 1; }
+  .pomoc { color: var(--szary); font-size: 12px; }
+  .wymagane::after { content: " *"; color: var(--blad); }
+  button { font: inherit; border-radius: 4px; padding: 7px 16px; cursor: pointer; border: 1px solid var(--glowny); }
+  button.pelny { background: var(--glowny); color: #fff; }
+  button.pelny:hover { background: var(--glowny-ciemny); }
+  button.obrys { background: #fff; color: var(--glowny); }
+  button.obrys:hover { background: #eef3fa; }
+  button.niebezp { border-color: var(--blad); color: var(--blad); background: #fff; }
+  button.link { border: none; background: none; color: var(--glowny); padding: 2px 4px; text-decoration: underline; }
+  button:disabled { opacity: .5; cursor: default; }
+  .przyciski { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e8ee; vertical-align: top; }
+  th { font-size: 12px; color: var(--szary); font-weight: 600; background: #f8f9fb; }
+  tr:hover td { background: #f8fafd; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 9px; background: #e7edf6; color: var(--glowny); margin: 1px 2px 1px 0; }
+  .chip.auto { background: #e9f3ea; color: var(--sukces); }
+  .chip.czerw { background: var(--blad-tlo); color: var(--blad); }
+  .chip.pom { background: var(--uwaga-tlo); color: var(--uwaga); }
+  .pasek { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .pasek input { max-width: 300px; }
+  .info { background: #eef4fb; border: 1px solid #c8daf0; border-radius: 4px; padding: 8px 12px; font-size: 13px; margin: 6px 0 12px; }
+  .info.uwaga { background: var(--uwaga-tlo); border-color: #f1d3a6; }
+  .checkboxy { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; }
+  .checkboxy label, label.ch { font-weight: normal; display: flex; gap: 8px; align-items: flex-start; }
+  .checkboxy input, label.ch input { margin-top: 3px; }
+  .zaslona { position: fixed; inset: 0; background: rgba(20, 30, 50, .45); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .okno { background: #fff; border-radius: 6px; width: min(520px, 94vw); padding: 22px 24px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .okno h2 { margin: 0 0 12px; font-size: 16px; }
+  .okno .zamknij { position: absolute; right: 10px; top: 8px; border: none; background: none; font-size: 22px; color: var(--glowny); padding: 2px 8px; }
+  input.kod { font-size: 24px; letter-spacing: 6px; text-align: center; font-family: Consolas, monospace; }
+  #tosty { position: fixed; top: 64px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 20; max-width: 420px; }
+  .tost { padding: 10px 14px; border-radius: 4px; box-shadow: 0 3px 12px rgba(0,0,0,.15); border-left: 4px solid; background: #fff; }
+  .tost.blad { border-color: var(--blad); background: var(--blad-tlo); }
+  .tost.sukces { border-color: var(--sukces); background: var(--sukces-tlo); }
+  .tost.info { border-color: var(--glowny); }
+  .ukryte { display: none !important; }
+  .wczytywanie { opacity: .55; pointer-events: none; }
+  details summary { cursor: pointer; color: var(--glowny); }
+  .pusta { color: var(--szary); text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Symulator e-recepty · Administracja pacjentów</h1>
+  <span class="etykieta">środowisko szkoleniowe</span>
+  <span class="odstep"></span>
+  <span id="zalogowany" class="pomoc"></span>
+  <button id="btnWyloguj" class="obrys ukryte">Wyloguj</button>
+</header>
+
+<main>
+  <!-- Ustawienia serwera (tylko gdy adres nie jest wbudowany) -->
+  <section id="widokSerwer" class="karta ukryte">
+    <h2>Adres serwera administracji</h2>
+    <p class="pomoc">Adres aplikacji internetowej Google Apps Script (kończy się na <code>/exec</code>). Podaje się go raz – zostanie zapamiętany na tym komputerze.</p>
+    <div class="pole"><label for="adresSerwera" class="wymagane">Adres serwera</label>
+      <input type="url" id="adresSerwera" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="przyciski"><button class="pelny" id="btnZapiszSerwer">Zapisz</button></div>
+  </section>
+
+  <!-- Logowanie -->
+  <section id="widokLogowanie" class="karta ukryte" style="max-width:460px;margin:40px auto">
+    <h2>Logowanie administratora</h2>
+    <div id="krokEmail">
+      <div class="pole"><label for="email" class="wymagane">Adres e-mail</label>
+        <input type="email" id="email" autocomplete="email"></div>
+      <p class="pomoc">Na ten adres wyślemy 8-cyfrowy kod logowania (ważny 10 minut).</p>
+      <div class="przyciski"><button class="pelny" id="btnWyslijKod">Wyślij kod</button></div>
+    </div>
+    <div id="krokKod" class="ukryte">
+      <p>Kod wysłano na <b id="emailKod"></b>.</p>
+      <div class="pole"><label for="kodLogowania" class="wymagane">Kod logowania</label>
+        <input type="text" id="kodLogowania" class="kod" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></div>
+      <div class="przyciski">
+        <button class="link" id="btnInnyEmail">Zmień adres</button>
+        <button class="obrys" id="btnPonownieKod">Wyślij ponownie</button>
+        <button class="pelny" id="btnZaloguj">Zaloguj</button>
+      </div>
+    </div>
+    <p class="pomoc" style="margin-top:18px"><button class="link" id="btnZmienSerwer">Zmień adres serwera</button></p>
+  </section>
+
+  <!-- Oczekujące zmiany -->
+  <section id="widokOczekujace" class="karta ukryte">
+    <h2>Zmiany oczekujące na zatwierdzenie</h2>
+    <table><thead><tr><th>Zgłoszono</th><th>Zmiana</th><th>Status</th><th></th></tr></thead><tbody id="tabOczekujace"></tbody></table>
+  </section>
+
+  <!-- Lista pacjentów -->
+  <section id="widokLista" class="karta ukryte">
+    <div class="pasek">
+      <h2 style="margin:0">Fikcyjni pacjenci</h2>
+      <span class="pomoc" id="licznik"></span>
+      <span style="flex:1"></span>
+      <input type="text" id="szukaj" placeholder="Szukaj: nazwisko, PESEL, miejscowość">
+      <button class="obrys" id="btnOdswiez" title="Pobierz aktualną bazę z serwera">Odśwież</button>
+      <button class="pelny" id="btnDodaj">Dodaj pacjenta</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Imię i nazwisko</th><th>PESEL</th><th>Wiek, płeć</th><th>Adres / oddział NFZ</th><th>IKP / eWUŚ</th><th>Uprawnienia</th><th>Akcje</th></tr></thead>
+        <tbody id="tabPacjenci"></tbody>
+      </table>
+    </div>
+    <p class="pomoc" id="wersjaBazy"></p>
+  </section>
+
+  <!-- Formularz pacjenta -->
+  <section id="widokFormularz" class="karta ukryte">
+    <h2 id="tytulFormularza">Nowy pacjent</h2>
+    <div class="info">Każda zmiana wymaga zatwierdzenia 8-cyfrowym kodem wysłanym na adres e-mail właściciela aplikacji. Do tego czasu baza pacjentów się nie zmienia.</div>
+
+    <h3>Dane osobowe</h3>
+    <div class="siatka">
+      <div class="pole" data-pole="imie"><label for="f_imie" class="wymagane">Imię</label><input type="text" id="f_imie" maxlength="60"></div>
+      <div class="pole" data-pole="nazwisko"><label for="f_nazwisko" class="wymagane">Nazwisko</label><input type="text" id="f_nazwisko" maxlength="60"></div>
+      <div class="pole" data-pole="data_urodzenia"><label for="f_data">Data urodzenia</label><input type="date" id="f_data"></div>
+      <div class="pole" data-pole="plec"><label for="f_plec">Płeć</label>
+        <select id="f_plec"><option value="">—</option><option value="K">kobieta</option><option value="M">mężczyzna</option></select></div>
+    </div>
+    <div class="wiersz">
+      <div class="pole" data-pole="pesel"><label for="f_pesel" class="wymagane">PESEL</label><input type="text" id="f_pesel" maxlength="11" inputmode="numeric"></div>
+      <div class="pole" style="flex:0 0 auto"><button class="obrys" id="btnGenerujPesel" type="button">Wygeneruj PESEL z daty i płci</button></div>
+    </div>
+    <div class="pomoc" id="infoPesel"></div>
+
+    <h3>Adres</h3>
+    <label class="ch"><input type="checkbox" id="f_bezdomny"> Pacjent jest osobą bezdomną lub o niemożliwym do ustalenia miejscu zamieszkania</label>
+    <div class="siatka" style="margin-top:10px">
+      <div class="pole" data-pole="adres.wojewodztwo"><label for="f_woj" class="wymagane">Województwo</label><select id="f_woj"></select></div>
+      <div class="pole" data-pole="adres.kod_pocztowy"><label for="f_kod" class="wymagane adr">Kod pocztowy</label><input type="text" id="f_kod" maxlength="6" placeholder="00-000"></div>
+      <div class="pole" data-pole="adres.miejscowosc"><label for="f_miejsc" class="wymagane adr">Miejscowość</label><input type="text" id="f_miejsc"></div>
+    </div>
+    <div class="siatka w3">
+      <div class="pole" data-pole="adres.ulica"><label for="f_ulica">Ulica</label><input type="text" id="f_ulica"></div>
+      <div class="pole" data-pole="adres.nr_domu"><label for="f_nrdomu" class="wymagane adr">Numer budynku</label><input type="text" id="f_nrdomu"></div>
+      <div class="pole" data-pole="adres.nr_lokalu"><label for="f_nrlok">Numer lokalu</label><input type="text" id="f_nrlok"></div>
+    </div>
+    <div class="pomoc" id="infoOddzial"></div>
+
+    <h3>Konto IKP, ubezpieczenie, ciąża</h3>
+    <div class="siatka">
+      <div class="pole" data-pole="ikp"><label for="f_ikp">Konto w IKP</label>
+        <select id="f_ikp"><option value="aktywne">Aktywne</option><option value="nieaktywne">Nieaktywne</option></select></div>
+      <div class="pole" data-pole="ewus"><label for="f_ewus">Weryfikacja eWUŚ</label><select id="f_ewus"></select></div>
+    </div>
+    <div class="pole" data-pole="ciaza"><label class="ch"><input type="checkbox" id="f_ciaza"> Pacjentka w ciąży</label></div>
+
+    <h3>Uprawnienia dodatkowe</h3>
+    <div class="pomoc" style="margin-bottom:8px">Automatycznie (z wieku i ciąży): <span id="upAuto">—</span>. Poniżej zaznacz uprawnienia potwierdzone dokumentami (scenariusz szkoleniowy).</div>
+    <div class="pole" data-pole="uprawnienia"><div class="checkboxy" id="f_uprawnienia"></div></div>
+
+    <h3>Dane kontaktowe</h3>
+    <div class="siatka">
+      <div class="pole" data-pole="kontakt.telefon"><label for="f_tel">Numer telefonu</label><input type="text" id="f_tel" placeholder="+48 …"></div>
+      <div class="pole" data-pole="kontakt.email"><label for="f_mail">Adres e-mail</label><input type="email" id="f_mail" placeholder="np. pacjent@example.com"></div>
+    </div>
+    <div id="blokOpiekun">
+      <div class="siatka">
+        <div class="pole" data-pole="opiekun"><label for="f_op_imie">Imię opiekuna</label><input type="text" id="f_op_imie"></div>
+        <div class="pole"><label for="f_op_nazw">Nazwisko opiekuna</label><input type="text" id="f_op_nazw"></div>
+      </div>
+    </div>
+
+    <h3>Notatka szkoleniowa</h3>
+    <div class="pole" data-pole="notatka"><textarea id="f_notatka" maxlength="1000" placeholder="Opis scenariusza – widoczny dla administratora (np. „senior z uprawnieniem ZK”)."></textarea></div>
+
+    <div class="przyciski">
+      <button class="obrys" id="btnAnulujForm" type="button">Anuluj</button>
+      <button class="pelny" id="btnZglos" type="button">Zgłoś zmianę do zatwierdzenia</button>
+    </div>
+  </section>
+</main>
+
+<!-- Okno: kod zatwierdzenia zmiany -->
+<div id="oknoKod" class="zaslona ukryte">
+  <div class="okno">
+    <button class="zamknij" id="btnZamknijKod" title="Zamknij (zmiana poczeka na zatwierdzenie)">×</button>
+    <h2>Zatwierdź zmianę</h2>
+    <p id="kodOpis"></p>
+    <p class="pomoc" id="kodGdzie"></p>
+    <div class="pole"><label for="kodZmiany" class="wymagane">Kod zatwierdzenia</label>
+      <input type="text" id="kodZmiany" class="kod" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></div>
+    <div class="przyciski">
+      <button class="niebezp" id="btnAnulujZmiane">Anuluj zmianę</button>
+      <button class="obrys" id="btnNowyKodZmiany">Wyślij nowy kod</button>
+      <button class="pelny" id="btnZatwierdz">Zatwierdź</button>
+    </div>
+  </div>
+</div>
+
+<!-- Okno: potwierdzenie usunięcia -->
+<div id="oknoUsun" class="zaslona ukryte">
+  <div class="okno">
+    <button class="zamknij" id="btnZamknijUsun">×</button>
+    <h2>Usunięcie pacjenta</h2>
+    <p>Czy zgłosić do zatwierdzenia usunięcie pacjenta <b id="usunKto"></b>?</p>
+    <div class="przyciski"><button class="obrys" id="btnNieUsuwaj">Nie</button><button class="niebezp" id="btnTakUsun">Tak, zgłoś usunięcie</button></div>
+  </div>
+</div>
+
+<div id="tosty"></div>
+
+<script src="../../wspolne/pacjent.js"></script>
+<script>
+'use strict';
+/* global WOJEWODZTWA, UPRAWNIENIA, UPRAWNIENIA_AUTOMATYCZNE, EWUS, peselInfo, generujPesel, wiekNaDzien,
+   oddzialNfz, uprawnieniaAutomatyczne, walidujPacjenta, opisPacjenta */
+
+// Adres serwera wbudowywany przy budowie programu; pusty = pytamy użytkownika i zapamiętujemy.
+var SERWER_WBUDOWANY = '';
+var WLASCICIEL_DOMYSLNY = 'tomasz.macioch@gmail.com';
+
+var stan = { serwer: '', token: '', email: '', wlasciciel: false, baza: null, edytowany: null, zmiana: null, doUsuniecia: null };
+
+// ---------------------------------------------------------------- narzędzia
+function $(id) { return document.getElementById(id); }
+function pokaz(id, tak) { $(id).classList.toggle('ukryte', !tak); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function pamiec(k, v) {
+  try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+  catch (e) { /* magazyn niedostępny – pracujemy bez zapamiętywania */ }
+  return '';
+}
+function tost(tekst, rodzaj) {
+  var d = document.createElement('div');
+  d.className = 'tost ' + (rodzaj || 'info');
+  d.textContent = tekst;
+  $('tosty').appendChild(d);
+  setTimeout(function () { d.remove(); }, rodzaj === 'blad' ? 9000 : 5000);
+}
+function lat(n) { var d = n % 10, s = n % 100; return n + (n === 1 ? ' rok' : (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? ' lata' : ' lat'); }
+function zajety(element, tak) { element.classList.toggle('wczytywanie', !!tak); }
+
+/** Wywołanie serwera Apps Script. Content-Type text/plain – bez zapytania wstępnego CORS. */
+function api(akcja, dane) {
+  var cialo = Object.assign({ akcja: akcja, token: stan.token }, dane || {});
+  return fetch(stan.serwer, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cialo), redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('Serwer odpowiedział błędem HTTP ' + r.status + '.'); return r.json(); })
+    .catch(function (e) {
+      if (e instanceof TypeError) throw { kod: 'SIEC', komunikat: 'Brak połączenia z serwerem administracji. Sprawdź dostęp do internetu i adres serwera.' };
+      throw e.kod ? e : { kod: 'SIEC', komunikat: e.message };
+    })
+    .then(function (w) {
+      if (!w.ok) {
+        if (w.kod === 'BRAK_SESJI' && akcja !== 'sesja') wylogowanoLokalnie(w.komunikat);
+        throw w;
+      }
+      return w;
+    });
+}
+function pokazBlad(e) { tost((e && (e.komunikat || e.message)) || 'Wystąpił błąd.', 'blad'); }
+
+// ---------------------------------------------------------------- start i logowanie
+function start() {
+  WOJEWODZTWA.forEach(function (w) { var o = document.createElement('option'); o.value = w[0]; o.textContent = w[0]; $('f_woj').appendChild(o); });
+  $('f_woj').insertAdjacentHTML('afterbegin', '<option value="">Wybierz z listy</option>');
+  Object.keys(EWUS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = EWUS[k]; $('f_ewus').appendChild(o); });
+  Object.keys(UPRAWNIENIA).filter(function (k) { return UPRAWNIENIA_AUTOMATYCZNE.indexOf(k) < 0; }).forEach(function (k) {
+    $('f_uprawnienia').insertAdjacentHTML('beforeend', '<label><input type="checkbox" value="' + k + '"> <span><b>' + k + '</b> – ' + esc(UPRAWNIENIA[k]) + '</span></label>');
+  });
+  stan.serwer = SERWER_WBUDOWANY || pamiec('adm_serwer');
+  stan.token = sessionStorageGet('adm_token');
+  $('email').value = pamiec('adm_email') || WLASCICIEL_DOMYSLNY;
+  if (!stan.serwer) return pokazWidok('serwer');
+  if (!stan.token) return pokazWidok('logowanie');
+  api('sesja').then(function (w) { zalogowano(w); }).catch(function () { stan.token = ''; pokazWidok('logowanie'); });
+}
+function sessionStorageGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function sessionStorageSet(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { /* brak */ } }
+
+function pokazWidok(w) {
+  pokaz('widokSerwer', w === 'serwer');
+  pokaz('widokLogowanie', w === 'logowanie');
+  pokaz('widokLista', w === 'lista');
+  pokaz('widokFormularz', w === 'formularz');
+  pokaz('widokOczekujace', (w === 'lista') && $('tabOczekujace').children.length > 0);
+  pokaz('btnWyloguj', w === 'lista' || w === 'formularz');
+  if (w === 'serwer') $('adresSerwera').value = stan.serwer;
+  if (w === 'logowanie') { pokaz('krokEmail', true); pokaz('krokKod', false); }
+  window.scrollTo(0, 0);
+}
+
+$('btnZapiszSerwer').onclick = function () {
+  var a = $('adresSerwera').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(a)) return tost('Adres powinien zaczynać się od https://script.google.com/ i kończyć na /exec.', 'blad');
+  stan.serwer = a; pamiec('adm_serwer', a);
+  fetch(a).then(function (r) { return r.json(); }).then(function (w) { tost('Połączono z serwerem (' + (w.usluga || 'OK') + ').', 'sukces'); })
+    .catch(function () { tost('Nie udało się sprawdzić serwera – sprawdź adres.', 'blad'); });
+  pokazWidok('logowanie');
+};
+$('btnZmienSerwer').onclick = function () { pokazWidok('serwer'); };
+
+function wyslijKodLogowania() {
+  var email = $('email').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return tost('Podaj prawidłowy adres e-mail.', 'blad');
+  zajety($('widokLogowanie'), true);
+  api('logowanie_start', { email: email }).then(function () {
+    stan.email = email; pamiec('adm_email', email);
+    $('emailKod').textContent = email;
+    pokaz('krokEmail', false); pokaz('krokKod', true);
+    $('kodLogowania').value = ''; $('kodLogowania').focus();
+    tost('Jeśli adres jest na liście administratorów, kod jest już w drodze.', 'info');
+  }).catch(pokazBlad).then(function () { zajety($('widokLogowanie'), false); });
+}
+$('btnWyslijKod').onclick = wyslijKodLogowania;
+$('btnPonownieKod').onclick = wyslijKodLogowania;
+$('btnInnyEmail').onclick = function () { pokaz('krokEmail', true); pokaz('krokKod', false); };
+$('email').onkeydown = function (e) { if (e.key === 'Enter') wyslijKodLogowania(); };
+$('btnZaloguj').onclick = zaloguj;
+$('kodLogowania').oninput = function () { this.value = this.value.replace(/\D/g, ''); if (this.value.length === 8) zaloguj(); };
+
+function zaloguj() {
+  var kod = $('kodLogowania').value.trim();
+  if (!/^\d{8}$/.test(kod)) return tost('Kod ma 8 cyfr.', 'blad');
+  zajety($('widokLogowanie'), true);
+  api('logowanie_kod', { email: stan.email, kod: kod }).then(function (w) {
+    stan.token = w.token; sessionStorageSet('adm_token', w.token);
+    zalogowano(w);
+  }).catch(function (e) { $('kodLogowania').value = ''; pokazBlad(e); }).then(function () { zajety($('widokLogowanie'), false); });
+}
+
+function zalogowano(w) {
+  stan.email = w.email; stan.wlasciciel = !!w.wlasciciel;
+  $('zalogowany').textContent = 'Zalogowano: ' + w.email + (w.wlasciciel ? ' (właściciel)' : '');
+  wczytajBaze();
+}
+
+$('btnWyloguj').onclick = function () {
+  api('wyloguj').catch(function () {}).then(function () { wylogowanoLokalnie('Wylogowano.'); });
+};
+function wylogowanoLokalnie(komunikat) {
+  stan.token = ''; sessionStorageSet('adm_token', '');
+  $('zalogowany').textContent = '';
+  if (komunikat) tost(komunikat, 'info');
+  pokazWidok('logowanie');
+}
+
+// ---------------------------------------------------------------- lista
+function wczytajBaze() {
+  zajety($('widokLista'), true);
+  return Promise.all([api('pacjenci'), api('oczekujace')]).then(function (w) {
+    stan.baza = w[0].baza;
+    rysujOczekujace(w[1].zmiany);
+    rysujListe();
+    pokazWidok('lista');
+  }).catch(pokazBlad).then(function () { zajety($('widokLista'), false); });
+}
+$('btnOdswiez').onclick = wczytajBaze;
+$('szukaj').oninput = rysujListe;
+
+function rysujListe() {
+  var f = $('szukaj').value.trim().toLowerCase();
+  var lista = (stan.baza.pacjenci || []).filter(function (p) {
+    return !f || [p.imie, p.nazwisko, p.pesel, p.adres && p.adres.miejscowosc, p.id].join(' ').toLowerCase().indexOf(f) >= 0;
+  });
+  $('licznik').textContent = 'Wszystkich pozycji: ' + (stan.baza.pacjenci || []).length;
+  var m = stan.baza.meta || {};
+  $('wersjaBazy').textContent = 'Wersja bazy: ' + (m.wersja || 0) + (m.zmieniono ? ' · zmieniono ' + new Date(m.zmieniono).toLocaleString('pl-PL') : '');
+  if (!lista.length) { $('tabPacjenci').innerHTML = '<tr><td colspan="8" class="pusta">Brak elementów na liście</td></tr>'; return; }
+  $('tabPacjenci').innerHTML = lista.map(function (p) {
+    var info = peselInfo(p.pesel), wiek = info.ok ? wiekNaDzien(info.data) : '?';
+    var a = p.adres || {}, odd = oddzialNfz(a.wojewodztwo);
+    var auto = uprawnieniaAutomatyczne(p).map(function (u) { return '<span class="chip auto" title="' + esc(UPRAWNIENIA[u]) + '">' + u + '</span>'; }).join('');
+    var reczne = (p.uprawnienia || []).map(function (u) { return '<span class="chip" title="' + esc(UPRAWNIENIA[u]) + '">' + u + '</span>'; }).join('');
+    var ewus = p.ewus === 'potwierdzone' ? '<span class="chip auto">eWUŚ ✓</span>' : p.ewus === 'brak_uprawnien' ? '<span class="chip czerw">brak uprawnień</span>' : '<span class="chip pom">brak potwierdzenia</span>';
+    return '<tr>' +
+      '<td>' + esc(p.id) + '</td>' +
+      '<td><b>' + esc(p.imie + ' ' + p.nazwisko) + '</b>' + (p.notatka ? '<div class="pomoc">' + esc(p.notatka) + '</div>' : '') + '</td>' +
+      '<td>' + esc(p.pesel) + '</td>' +
+      '<td>' + (info.ok ? lat(wiek) : '?') + ', ' + (p.plec === 'K' ? 'kobieta' : 'mężczyzna') + (p.ciaza ? '<br><span class="chip auto">ciąża</span>' : '') + '</td>' +
+      '<td>' + (p.bezdomny ? '<i>osoba bezdomna</i>' : esc([a.ulica, a.nr_domu + (a.nr_lokalu ? '/' + a.nr_lokalu : '')].filter(Boolean).join(' ')) + '<br>' + esc(a.kod_pocztowy + ' ' + a.miejscowosc)) +
+        '<div class="pomoc">' + (odd ? esc(odd.kod + ' – ' + odd.nazwa) : '—') + '</div></td>' +
+      '<td>IKP: ' + esc(p.ikp) + '<br>' + ewus + '</td>' +
+      '<td>' + (auto + reczne || '—') + '</td>' +
+      '<td><button class="link" data-edytuj="' + esc(p.id) + '">Edytuj</button><button class="link" data-usun="' + esc(p.id) + '">Usuń</button></td>' +
+      '</tr>';
+  }).join('');
+}
+$('tabPacjenci').onclick = function (e) {
+  var id = e.target.getAttribute('data-edytuj');
+  if (id) return otworzFormularz(znajdz(id));
+  id = e.target.getAttribute('data-usun');
+  if (id) { stan.doUsuniecia = znajdz(id); $('usunKto').textContent = opisPacjenta(stan.doUsuniecia); pokaz('oknoUsun', true); }
+};
+function znajdz(id) { return (stan.baza.pacjenci || []).filter(function (p) { return p.id === id; })[0]; }
+
+function rysujOczekujace(zmiany) {
+  var opisStatusu = { oczekuje: 'czeka na kod', kod_wygasl: 'kod wygasł', zablokowana: 'limit prób – wyślij nowy kod' };
+  $('tabOczekujace').innerHTML = (zmiany || []).map(function (z) {
+    return '<tr><td>' + esc(new Date(z.zgloszono).toLocaleString('pl-PL')) + '</td><td>' + esc(z.opis) + '</td><td>' + esc(opisStatusu[z.status] || z.status) + '</td>' +
+      '<td><button class="link" data-zatw="' + esc(z.id) + '" data-opis="' + esc(z.opis) + '" data-status="' + esc(z.status) + '">Wpisz kod</button></td></tr>';
+  }).join('');
+  pokaz('widokOczekujace', (zmiany || []).length > 0);
+}
+$('tabOczekujace').onclick = function (e) {
+  var id = e.target.getAttribute('data-zatw');
+  if (!id) return;
+  otworzOknoKodu({ id: id, opis: e.target.getAttribute('data-opis'), wyslanoDo: '' });
+  if (e.target.getAttribute('data-status') !== 'oczekuje') tost('Kod tej zmiany jest nieaktualny – kliknij „Wyślij nowy kod”.', 'info');
+};
+
+// ---------------------------------------------------------------- formularz
+var POLA = { imie: 'f_imie', nazwisko: 'f_nazwisko', pesel: 'f_pesel', notatka: 'f_notatka', ikp: 'f_ikp', ewus: 'f_ewus' };
+
+$('btnDodaj').onclick = function () { otworzFormularz(null); };
+$('btnAnulujForm').onclick = function () { pokazWidok('lista'); };
+
+function otworzFormularz(p) {
+  stan.edytowany = p || null;
+  $('tytulFormularza').textContent = p ? 'Edycja pacjenta ' + p.id + ' – ' + p.imie + ' ' + p.nazwisko : 'Nowy pacjent';
+  p = p || { ikp: 'nieaktywne', ewus: 'potwierdzone', adres: {}, kontakt: {}, opiekun: {}, uprawnienia: [] };
+  Object.keys(POLA).forEach(function (k) { $(POLA[k]).value = p[k] || ''; });
+  $('f_ikp').value = p.ikp || 'nieaktywne'; $('f_ewus').value = p.ewus || 'potwierdzone';
+  var a = p.adres || {};
+  $('f_bezdomny').checked = !!p.bezdomny;
+  $('f_woj').value = a.wojewodztwo || ''; $('f_kod').value = a.kod_pocztowy || ''; $('f_miejsc').value = a.miejscowosc || '';
+  $('f_ulica').value = a.ulica || ''; $('f_nrdomu').value = a.nr_domu || ''; $('f_nrlok').value = a.nr_lokalu || '';
+  $('f_ciaza').checked = !!p.ciaza;
+  $('f_tel').value = (p.kontakt || {}).telefon || ''; $('f_mail').value = (p.kontakt || {}).email || '';
+  $('f_op_imie').value = (p.opiekun || {}).imie || ''; $('f_op_nazw').value = (p.opiekun || {}).nazwisko || '';
+  Array.prototype.forEach.call($('f_uprawnienia').querySelectorAll('input'), function (c) { c.checked = (p.uprawnienia || []).indexOf(c.value) >= 0; });
+  $('f_data').value = p.data_urodzenia || ''; $('f_plec').value = p.plec || '';
+  wyczyscBledy();
+  odswiezPochodne(true);
+  pokazWidok('formularz');
+  $('f_imie').focus();
+}
+
+function zbierzFormularz() {
+  return {
+    imie: $('f_imie').value, nazwisko: $('f_nazwisko').value, pesel: $('f_pesel').value,
+    bezdomny: $('f_bezdomny').checked,
+    adres: { wojewodztwo: $('f_woj').value, kod_pocztowy: $('f_kod').value, miejscowosc: $('f_miejsc').value,
+      ulica: $('f_ulica').value, nr_domu: $('f_nrdomu').value, nr_lokalu: $('f_nrlok').value },
+    ikp: $('f_ikp').value, ewus: $('f_ewus').value, ciaza: $('f_ciaza').checked,
+    uprawnienia: Array.prototype.filter.call($('f_uprawnienia').querySelectorAll('input'), function (c) { return c.checked; }).map(function (c) { return c.value; }),
+    kontakt: { telefon: $('f_tel').value, email: $('f_mail').value },
+    opiekun: { imie: $('f_op_imie').value, nazwisko: $('f_op_nazw').value },
+    notatka: $('f_notatka').value
+  };
+}
+
+/** Dane wyliczane na żywo: data i płeć z PESEL, oddział NFZ, uprawnienia automatyczne, opiekun, ciąża. */
+function odswiezPochodne(zPesel) {
+  var info = peselInfo($('f_pesel').value);
+  var wiek = null;
+  if (info.ok) {
+    if (zPesel === true) { $('f_data').value = info.data; $('f_plec').value = info.plec; }
+    wiek = wiekNaDzien(info.data);
+    $('infoPesel').textContent = 'Z numeru PESEL: ur. ' + info.data + ', ' + lat(wiek) + ', ' + (info.plec === 'K' ? 'kobieta' : 'mężczyzna') + '.';
+  } else {
+    $('infoPesel').textContent = $('f_pesel').value ? info.blad : 'Wpisz PESEL albo podaj datę urodzenia i płeć, a potem kliknij „Wygeneruj PESEL”.';
+  }
+  var odd = oddzialNfz($('f_woj').value);
+  $('infoOddzial').textContent = odd ? 'Oddział NFZ pacjenta: ' + odd.kod + ' – ' + odd.nazwa : '';
+  var kobieta = $('f_plec').value !== 'M';
+  $('f_ciaza').disabled = !kobieta; if (!kobieta) $('f_ciaza').checked = false;
+  var auto = uprawnieniaAutomatyczne({ pesel: $('f_pesel').value, ciaza: $('f_ciaza').checked });
+  $('upAuto').innerHTML = auto.length ? auto.map(function (u) { return '<span class="chip auto">' + u + '</span> ' + esc(UPRAWNIENIA[u]); }).join('; ') : 'brak';
+  pokaz('blokOpiekun', wiek === null || wiek < 18 || $('f_op_imie').value || $('f_op_nazw').value);
+  var bezdomny = $('f_bezdomny').checked;
+  Array.prototype.forEach.call(document.querySelectorAll('label.adr'), function (l) { l.classList.toggle('wymagane', !bezdomny); });
+}
+['f_woj', 'f_ciaza', 'f_bezdomny', 'f_plec', 'f_data', 'f_op_imie', 'f_op_nazw'].forEach(function (id) {
+  $(id).addEventListener('input', function () { odswiezPochodne(false); }); $(id).addEventListener('change', function () { odswiezPochodne(false); });
+});
+$('f_pesel').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); odswiezPochodne(true); });
+$('f_kod').addEventListener('input', function () {
+  var c = this.value.replace(/\D/g, '').substr(0, 5); this.value = c.length > 2 ? c.substr(0, 2) + '-' + c.substr(2) : c;
+});
+$('btnGenerujPesel').onclick = function () {
+  var d = $('f_data').value, pl = $('f_plec').value;
+  if (!d || !pl) return tost('Podaj datę urodzenia i płeć.', 'blad');
+  var zajete = (stan.baza.pacjenci || []).map(function (p) { return p.pesel; });
+  var nowy; do { nowy = generujPesel(d, pl); } while (zajete.indexOf(nowy) >= 0);
+  $('f_pesel').value = nowy;
+  odswiezPochodne(true);
+};
+
+function wyczyscBledy() {
+  Array.prototype.forEach.call(document.querySelectorAll('#widokFormularz .pole.blad'), function (p) { p.classList.remove('blad'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#widokFormularz .komunikat-pola'), function (k) { k.remove(); });
+}
+function pokazBledy(bledy) {
+  wyczyscBledy();
+  var pierwszy = null;
+  (bledy || []).forEach(function (b) {
+    var p = document.querySelector('#widokFormularz .pole[data-pole="' + b.pole + '"]');
+    if (!p) { tost(b.komunikat, 'blad'); return; }
+    p.classList.add('blad');
+    p.insertAdjacentHTML('beforeend', '<div class="komunikat-pola">' + esc(b.komunikat) + '</div>');
+    if (!pierwszy) pierwszy = p;
+  });
+  if (pierwszy) pierwszy.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Poprawienie pola zdejmuje z niego oznaczenie błędu.
+$('widokFormularz').addEventListener('input', function (e) {
+  var p = e.target.closest('.pole.blad');
+  if (!p) return;
+  p.classList.remove('blad');
+  var k = p.querySelector('.komunikat-pola'); if (k) k.remove();
+});
+
+$('btnZglos').onclick = function () {
+  var dane = zbierzFormularz();
+  var w = walidujPacjenta(dane);
+  var bledy = w.bledy.slice();
+  var p = w.pacjent;
+  if ($('f_data').value && p.data_urodzenia && $('f_data').value !== p.data_urodzenia) bledy.push({ pole: 'data_urodzenia', komunikat: 'Data urodzenia nie zgadza się z numerem PESEL.' });
+  if ($('f_plec').value && p.plec && $('f_plec').value !== p.plec) bledy.push({ pole: 'plec', komunikat: 'Płeć nie zgadza się z numerem PESEL.' });
+  var idE = stan.edytowany && stan.edytowany.id;
+  if ((stan.baza.pacjenci || []).some(function (x) { return x.pesel === p.pesel && x.id !== idE; })) bledy.push({ pole: 'pesel', komunikat: 'W bazie jest już pacjent z tym numerem PESEL.' });
+  if (bledy.length) return pokazBledy(bledy);
+  zajety($('widokFormularz'), true);
+  wyczyscBledy();
+  api('zglos', { typ: idE ? 'edytuj' : 'dodaj', id_pacjenta: idE || null, pacjent: dane }).then(function (z) {
+    otworzOknoKodu(z);
+  }).catch(function (e) { if (e.bledy) pokazBledy(e.bledy); pokazBlad(e); })
+    .then(function () { zajety($('widokFormularz'), false); });
+};
+
+// ---------------------------------------------------------------- usuwanie
+$('btnNieUsuwaj').onclick = $('btnZamknijUsun').onclick = function () { pokaz('oknoUsun', false); };
+$('btnTakUsun').onclick = function () {
+  pokaz('oknoUsun', false);
+  api('zglos', { typ: 'usun', id_pacjenta: stan.doUsuniecia.id }).then(otworzOknoKodu).catch(pokazBlad);
+};
+
+// ---------------------------------------------------------------- zatwierdzanie kodem
+function otworzOknoKodu(z) {
+  stan.zmiana = z;
+  $('kodOpis').textContent = 'Zgłoszona zmiana: ' + z.opis + '.';
+  $('kodGdzie').textContent = z.wyslanoDo
+    ? 'Kod zatwierdzenia wysłano na ' + z.wyslanoDo + ' (ważny ' + z.waznoscMin + ' minut).'
+    : 'Wpisz kod z wiadomości e-mail do właściciela aplikacji.';
+  $('kodZmiany').value = '';
+  pokaz('btnZatwierdz', stan.wlasciciel);
+  if (!stan.wlasciciel) $('kodGdzie').textContent += ' Zmianę zatwierdza właściciel aplikacji.';
+  pokaz('oknoKod', true);
+  $('kodZmiany').focus();
+}
+$('kodZmiany').oninput = function () { this.value = this.value.replace(/\D/g, ''); if (this.value.length === 8 && stan.wlasciciel) zatwierdz(); };
+$('btnZatwierdz').onclick = zatwierdz;
+function zatwierdz() {
+  var kod = $('kodZmiany').value.trim();
+  if (!/^\d{8}$/.test(kod)) return tost('Kod ma 8 cyfr.', 'blad');
+  zajety($('oknoKod'), true);
+  api('zatwierdz', { id: stan.zmiana.id, kod: kod }).then(function (w) {
+    stan.baza = w.baza;
+    pokaz('oknoKod', false);
+    tost('Zmiana zatwierdzona i zapisana w bazie pacjentów. Programy pobiorą nową wersję przy najbliższym odświeżeniu danych.', 'sukces');
+    return wczytajBaze();
+  }).catch(function (e) {
+    $('kodZmiany').value = '';
+    pokazBlad(e);
+    if (e.kod === 'KONFLIKT' || e.kod === 'ZMIANA_ROZSTRZYGNIETA') { pokaz('oknoKod', false); wczytajBaze(); }
+  }).then(function () { zajety($('oknoKod'), false); });
+}
+$('btnNowyKodZmiany').onclick = function () {
+  api('nowy_kod', { id: stan.zmiana.id }).then(function (w) {
+    stan.zmiana.wyslanoDo = w.wyslanoDo; stan.zmiana.waznoscMin = w.waznoscMin;
+    $('kodGdzie').textContent = 'Nowy kod wysłano na ' + w.wyslanoDo + ' (ważny ' + w.waznoscMin + ' minut). Poprzedni kod jest już nieważny.';
+    $('kodZmiany').value = ''; $('kodZmiany').focus();
+  }).catch(pokazBlad);
+};
+$('btnAnulujZmiane').onclick = function () {
+  api('anuluj', { id: stan.zmiana.id }).then(function () {
+    pokaz('oknoKod', false); tost('Zmiana anulowana – baza pacjentów bez zmian.', 'info'); wczytajBaze();
+  }).catch(pokazBlad);
+};
+$('btnZamknijKod').onclick = function () {
+  pokaz('oknoKod', false);
+  tost('Zmiana czeka na zatwierdzenie – znajdziesz ją na liście „Zmiany oczekujące na zatwierdzenie”.', 'info');
+  wczytajBaze();
+};
+
+start();
+</script>
+</body>
+</html>

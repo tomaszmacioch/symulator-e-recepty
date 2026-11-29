@@ -20,9 +20,24 @@ Wersja 1 obejmuje recepty na **leki gotowe**. Moduł leków recepturowych to kol
 | --- | --- |
 | `symulator_leki.json` | baza leków symulatora: produkty z Rejestru Produktów Leczniczych, opakowania (GTIN, kategoria dostępności), refundacja z obwieszczenia MZ (ceny, limity, poziomy odpłatności, wskazania, uprawnienia DZ / S / C, produkt polski) |
 | `narzedzia/konwersja_symulator.py` | skrypt, który tworzy bazę z załącznika do obwieszczenia (XLSX) i eksportu RPL (XML); opis struktury w `narzedzia/README.md` |
+| `pacjenci.json` | fikcyjni pacjenci (schemat `symulator-pacjenci/1`); zmieniany wyłącznie przez serwer administracji po zatwierdzeniu kodem e-mail |
+| `wspolne/pacjent.js` | słowniki i walidacja pacjenta (PESEL, adres, oddział NFZ, uprawnienia) – wspólne dla programu i serwera |
+| `serwer/` | serwer administracji pacjentów (Google Apps Script) – instrukcja wdrożenia w `serwer/README.md` |
+| `aplikacja/web/administracja.html` | panel administratora (logowanie kodem, lista, formularz pacjenta, zatwierdzanie zmian) |
+| `testy/` | testy modelu pacjenta i serwera (Node.js) |
 
-Adres pobierania bazy przez aplikację:
-`https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/symulator_leki.json`
+Adresy pobierania danych przez aplikację:
+- `https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/symulator_leki.json`
+- `https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/pacjenci.json`
+
+## Fikcyjni pacjenci
+
+Pacjentów tworzy i zmienia administrator w panelu „Administracja” (wymaga sieci). Logowanie
+odbywa się 8-cyfrowym kodem wysyłanym e-mailem, a **każdą** zmianę właściciel zatwierdza osobnym
+8-cyfrowym kodem ze swojej skrzynki; dopiero wtedy serwer zapisuje nową wersję `pacjenci.json`.
+Numery PESEL są generowane zgodnie z datą urodzenia i płcią (z poprawną cyfrą kontrolną), więc
+mogą przypadkowo pokrywać się z numerami istniejących osób – w symulatorze nie są powiązane
+z żadnymi prawdziwymi danymi.
 
 Aktualizacja bazy po nowym obwieszczeniu: uruchomić skrypt z nowymi plikami i zastąpić
 `symulator_leki.json` w katalogu głównym.

@@ -1,0 +1,198 @@
+{
+ "meta": {
+  "schemat": "symulator-pacjenci/1",
+  "wersja": 1,
+  "zmieniono": "2026-11-29T00:00:00Z",
+  "opis": "Startowy zestaw fikcyjnych pacjentów"
+ },
+ "pacjenci": [
+  {
+   "id": "P001",
+   "imie": "Zofia",
+   "nazwisko": "Malinowska",
+   "pesel": "19231441704",
+   "data_urodzenia": "2019-03-14",
+   "plec": "K",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "zachodniopomorskie",
+    "kod_pocztowy": "73-110",
+    "miejscowosc": "Stargard",
+    "ulica": "Szkoleniowa",
+    "nr_domu": "7",
+    "nr_lokalu": "3"
+   },
+   "oddzial_nfz": "16",
+   "ikp": "nieaktywne",
+   "ewus": "potwierdzone",
+   "ciaza": false,
+   "uprawnienia": [],
+   "kontakt": {
+    "telefon": "",
+    "email": "opiekun.malinowska@example.com"
+   },
+   "opiekun": {
+    "imie": "Agnieszka",
+    "nazwisko": "Malinowska"
+   },
+   "notatka": "Dziecko (7 lat) – uprawnienie DZ, kontakt przez opiekuna."
+  },
+  {
+   "id": "P002",
+   "imie": "Piotr",
+   "nazwisko": "Zieliński",
+   "pesel": "84060223832",
+   "data_urodzenia": "1984-06-02",
+   "plec": "M",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "mazowieckie",
+    "kod_pocztowy": "00-950",
+    "miejscowosc": "Warszawa",
+    "ulica": "Ćwiczebna",
+    "nr_domu": "12",
+    "nr_lokalu": ""
+   },
+   "oddzial_nfz": "07",
+   "ikp": "aktywne",
+   "ewus": "potwierdzone",
+   "ciaza": false,
+   "uprawnienia": [],
+   "kontakt": {
+    "telefon": "",
+    "email": ""
+   },
+   "opiekun": {
+    "imie": "",
+    "nazwisko": ""
+   },
+   "notatka": "Dorosły ubezpieczony, bez uprawnień dodatkowych."
+  },
+  {
+   "id": "P003",
+   "imie": "Katarzyna",
+   "nazwisko": "Wiśniewska",
+   "pesel": "95092156148",
+   "data_urodzenia": "1995-09-21",
+   "plec": "K",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "małopolskie",
+    "kod_pocztowy": "30-001",
+    "miejscowosc": "Kraków",
+    "ulica": "Kursowa",
+    "nr_domu": "5",
+    "nr_lokalu": "14"
+   },
+   "oddzial_nfz": "06",
+   "ikp": "aktywne",
+   "ewus": "potwierdzone",
+   "ciaza": true,
+   "uprawnienia": [],
+   "kontakt": {
+    "telefon": "",
+    "email": ""
+   },
+   "opiekun": {
+    "imie": "",
+    "nazwisko": ""
+   },
+   "notatka": "Kobieta w ciąży – uprawnienie C."
+  },
+  {
+   "id": "P004",
+   "imie": "Stanisław",
+   "nazwisko": "Nowicki",
+   "pesel": "48013010294",
+   "data_urodzenia": "1948-01-30",
+   "plec": "M",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "śląskie",
+    "kod_pocztowy": "42-500",
+    "miejscowosc": "Będzin",
+    "ulica": "Ćwiczebna",
+    "nr_domu": "40",
+    "nr_lokalu": ""
+   },
+   "oddzial_nfz": "12",
+   "ikp": "nieaktywne",
+   "ewus": "potwierdzone",
+   "ciaza": false,
+   "uprawnienia": [
+    "ZK"
+   ],
+   "kontakt": {
+    "telefon": "",
+    "email": ""
+   },
+   "opiekun": {
+    "imie": "",
+    "nazwisko": ""
+   },
+   "notatka": "Senior (78 lat) – uprawnienie S; dodatkowo honorowy zasłużony dawca krwi (ZK)."
+  },
+  {
+   "id": "P005",
+   "imie": "Marek",
+   "nazwisko": "Dąbrowski",
+   "pesel": "91110577456",
+   "data_urodzenia": "1991-11-05",
+   "plec": "M",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "wielkopolskie",
+    "kod_pocztowy": "60-001",
+    "miejscowosc": "Poznań",
+    "ulica": "Testowa",
+    "nr_domu": "3",
+    "nr_lokalu": "2"
+   },
+   "oddzial_nfz": "15",
+   "ikp": "nieaktywne",
+   "ewus": "brak_uprawnien",
+   "ciaza": false,
+   "uprawnienia": [],
+   "kontakt": {
+    "telefon": "",
+    "email": ""
+   },
+   "opiekun": {
+    "imie": "",
+    "nazwisko": ""
+   },
+   "notatka": "Brak uprawnień do świadczeń w eWUŚ (nieubezpieczony)."
+  },
+  {
+   "id": "P006",
+   "imie": "Halina",
+   "nazwisko": "Kowalczyk",
+   "pesel": "56041735546",
+   "data_urodzenia": "1956-04-17",
+   "plec": "K",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "lubelskie",
+    "kod_pocztowy": "20-001",
+    "miejscowosc": "Lublin",
+    "ulica": "Szkolna",
+    "nr_domu": "9",
+    "nr_lokalu": ""
+   },
+   "oddzial_nfz": "03",
+   "ikp": "aktywne",
+   "ewus": "brak_potwierdzenia",
+   "ciaza": false,
+   "uprawnienia": [],
+   "kontakt": {
+    "telefon": "",
+    "email": ""
+   },
+   "opiekun": {
+    "imie": "",
+    "nazwisko": ""
+   },
+   "notatka": "Seniorka (70 lat) – uprawnienie S; eWUŚ bez potwierdzenia."
+  }
+ ]
+}
