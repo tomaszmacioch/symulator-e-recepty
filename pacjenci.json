@@ -1,8 +1,8 @@
 {
  "meta": {
   "schemat": "symulator-pacjenci/1",
-  "wersja": 1,
-  "zmieniono": "2026-11-29T00:00:00Z",
+  "wersja": 2,
+  "zmieniono": "2026-11-29T16:03:10.817Z",
   "opis": "Startowy zestaw fikcyjnych pacjentów"
  },
  "pacjenci": [
@@ -193,6 +193,37 @@
     "nazwisko": ""
    },
    "notatka": "Seniorka (70 lat) – uprawnienie S; eWUŚ bez potwierdzenia."
+  },
+  {
+   "id": "P007",
+   "imie": "Tomasz",
+   "nazwisko": "Testowy",
+   "pesel": "01210174853",
+   "data_urodzenia": "2001-01-01",
+   "plec": "M",
+   "bezdomny": false,
+   "adres": {
+    "wojewodztwo": "mazowieckie",
+    "kod_pocztowy": "01-091",
+    "miejscowosc": "Warszawa",
+    "ulica": "Testowa",
+    "nr_domu": "1",
+    "nr_lokalu": ""
+   },
+   "oddzial_nfz": "07",
+   "ikp": "aktywne",
+   "ewus": "potwierdzone",
+   "ciaza": false,
+   "uprawnienia": [],
+   "kontakt": {
+    "telefon": "",
+    "email": ""
+   },
+   "opiekun": {
+    "imie": "",
+    "nazwisko": ""
+   },
+   "notatka": ""
   }
  ]
 }
