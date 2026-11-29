@@ -65,7 +65,7 @@ function konfig_() {
   try { admini = JSON.parse(p.getProperty('ADMINI') || '[]'); } catch (e) { admini = []; }
   var wl = (p.getProperty('WLASCICIEL') || 'tomasz.macioch@tommacmed.com').trim().toLowerCase();
   return {
-    githubToken: p.getProperty('GITHUB_TOKEN') || '',
+    githubToken: (p.getProperty('GITHUB_TOKEN') || '').replace(/[\s"']/g, ''),
     repo: p.getProperty('GITHUB_REPO') || 'tomaszmacioch/symulator-e-recepty',
     galaz: p.getProperty('GITHUB_GALAZ') || 'main',
     plik: p.getProperty('PLIK_PACJENTOW') || 'pacjenci.json',
@@ -456,7 +456,14 @@ function przygotuj() {
   arkusz_(ARKUSZ_DZIENNIKA, ['czas', 'kto', 'zdarzenie', 'szczegoly']);
   var k = konfig_();
   var r = gh_('get', '');
-  console.log('Repozytorium: ' + k.repo + ' – HTTP ' + r.kod + (r.kod === 200 ? ' (OK, uprawnienia: ' + JSON.stringify(r.dane.permissions || {}) + ')' : ''));
+  var podpowiedz = {
+    200: 'OK, uprawnienia: ' + JSON.stringify((r.dane && r.dane.permissions) || {}),
+    401: 'token GitHub nieprawidłowy, niepełny albo wygasły – wklej go ponownie we właściwości GITHUB_TOKEN',
+    403: 'token nie ma dostępu – sprawdź uprawnienie Contents: Read and write',
+    404: 'token nie obejmuje repozytorium ' + k.repo + ' – wybierz je w „Only select repositories”'
+  }[r.kod] || 'nieoczekiwana odpowiedź';
+  console.log('Repozytorium: ' + k.repo + ' – HTTP ' + r.kod + ' (' + podpowiedz + '); token: ' +
+    (k.githubToken ? k.githubToken.substr(0, 11) + '… (' + k.githubToken.length + ' znaków)' : 'BRAK'));
   console.log('Właściciel (kody zatwierdzeń): ' + k.wlasciciel + '; pozostały limit e-maili na dziś: ' + MailApp.getRemainingDailyQuota());
 }
 
