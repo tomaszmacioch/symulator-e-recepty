@@ -9,6 +9,8 @@
 //    refresh()            sprawdź aktualizację danych (wynik: appSetStatus / appReloadFromBridge)
 //    openUrl(url)         otwórz link w domyślnej przeglądarce
 //    openChplViewer(url)  otwórz ChPL (PDF) w oknie podglądu
+//    zapiszPdf(id, nazwa, html)  zapisz wydruk recepty jako PDF na pulpicie
+//                         (wynik: window.appPdfZapisany(id, ok, sciezkaLubBlad))
 // =====================================================================
 (function () {
   'use strict';
@@ -26,6 +28,13 @@
     adresDanych: function (plik) { return '/dane/' + plik + '?t=' + Date.now(); },
     refresh: function () { wyslij('refresh'); },
     openUrl: function (url) { wyslij('openUrl', url); },
-    openChplViewer: function (url) { wyslij('openChplViewer', url); }
+    openChplViewer: function (url) { wyslij('openChplViewer', url); },
+    zapiszPdf: function (id, nazwa, html) {
+      try {
+        window.chrome.webview.postMessage({ cmd: 'savePdf', id: String(id), name: String(nazwa), html: String(html) });
+      } catch (e) {
+        if (window.appPdfZapisany) window.appPdfZapisany(id, false, 'Brak połączenia z programem.');
+      }
+    }
   };
 })();

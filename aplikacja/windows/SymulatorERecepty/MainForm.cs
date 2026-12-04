@@ -156,7 +156,7 @@ namespace SymulatorERecepty
                 if (!e.Source.StartsWith("https://" + AppConfig.HostAplikacji + "/", StringComparison.OrdinalIgnoreCase)) return;
 
                 string polecenie = "";
-                string? adres = null;
+                string? adres = null, id = null, nazwa = null, html = null;
                 using (JsonDocument dok = JsonDocument.Parse(e.WebMessageAsJson))
                 {
                     JsonElement k = dok.RootElement;
@@ -165,6 +165,12 @@ namespace SymulatorERecepty
                         polecenie = c.GetString() ?? "";
                     if (k.TryGetProperty("url", out JsonElement u) && u.ValueKind == JsonValueKind.String)
                         adres = u.GetString();
+                    if (k.TryGetProperty("id", out JsonElement i) && i.ValueKind == JsonValueKind.String)
+                        id = i.GetString();
+                    if (k.TryGetProperty("name", out JsonElement n) && n.ValueKind == JsonValueKind.String)
+                        nazwa = n.GetString();
+                    if (k.TryGetProperty("html", out JsonElement h) && h.ValueKind == JsonValueKind.String)
+                        html = h.GetString();
                 }
 
                 switch (polecenie)
@@ -178,12 +184,43 @@ namespace SymulatorERecepty
                     case "openChplViewer":
                         OtworzChpl(adres);
                         break;
+                    case "savePdf":
+                        await ZapiszPdfAsync(id, nazwa, html);
+                        break;
                 }
             }
             catch (Exception)
             {
                 // Błędna wiadomość — pomiń.
             }
+        }
+
+        /// <summary>Symulacja podpisu: wydruk recepty zapisany jako PDF na pulpicie; wynik wraca do strony (appPdfZapisany).</summary>
+        private async Task ZapiszPdfAsync(string? id, string? nazwa, string? html)
+        {
+            if (string.IsNullOrEmpty(id) || _srodowisko is null) return;
+            bool ok = false;
+            string info;
+            if (string.IsNullOrEmpty(html))
+            {
+                info = "Brak treści wydruku.";
+            }
+            else
+            {
+                try
+                {
+                    info = await PdfDrukarka.ZapiszAsync(_srodowisko, this, nazwa ?? "Recepta.pdf", html);
+                    ok = true;
+                }
+                catch (Exception ex)
+                {
+                    info = ex.Message;
+                }
+            }
+            if (IsDisposed || _web.CoreWebView2 is null) return;
+            string js = "window.appPdfZapisany && window.appPdfZapisany(" + JsonSerializer.Serialize(id) + "," +
+                (ok ? "true" : "false") + "," + JsonSerializer.Serialize(info) + ")";
+            await _web.CoreWebView2.ExecuteScriptAsync(js);
         }
 
         /// <summary>Strony programu zostają w oknie; każdy inny adres otwiera się w przeglądarce.</summary>
@@ -271,6 +308,9 @@ namespace SymulatorERecepty
                 case "/index.html": zasob = "index.html"; typ = "text/html; charset=utf-8"; break;
                 case "/administracja.html": zasob = "administracja.html"; typ = "text/html; charset=utf-8"; break;
                 case "/wspolne/pacjent.js": zasob = "pacjent.js"; typ = "text/javascript; charset=utf-8"; break;
+                case "/symulator.js": zasob = "symulator.js"; typ = "text/javascript; charset=utf-8"; break;
+                case "/formularz.js": zasob = "formularz.js"; typ = "text/javascript; charset=utf-8"; break;
+                case "/pakiety.js": zasob = "pakiety.js"; typ = "text/javascript; charset=utf-8"; break;
                 default: zasob = null; typ = "application/octet-stream"; break;
             }
             return zasob is null ? null : WczytajLubNull(zasob);

@@ -25,3 +25,5 @@ build/
 Thumbs.db
 .DS_Store
 zrzut_*.png
+zrzut_*.html
+zrzut_*.pdf

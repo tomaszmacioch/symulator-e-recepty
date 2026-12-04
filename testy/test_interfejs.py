@@ -1,76 +1,269 @@
-# Test interfejsu symulatora (index.html) w przeglądarce na lokalnych danych z repozytorium.
+# Test interfejsu symulatora (index.html, wersja 0.2 – leki gotowe) w przeglądarce na lokalnych danych z repozytorium.
 # Najpierw: node testy/serwer_atrapa.js 8765   potem: python testy/test_interfejs.py
 import os, re
 from playwright.sync_api import sync_playwright
 BASE = 'http://localhost:8765'
 bledy = []
+MOSTEK = """window.SymulatorBridge={platforma:'test',adresDanych:function(f){return '/'+f},refresh:function(){window.__odswiez=(window.__odswiez||0)+1},
+openUrl:function(){},openChplViewer:function(u){window.__chpl=u},
+zapiszPdf:function(id,n,h){(window.__pdf=window.__pdf||[]).push({n:n,h:h});setTimeout(function(){window.appPdfZapisany(id,true,'C:/Users/test/Desktop/'+n)},30)}};"""
+
+
+def opcja_opakowania(pg, poczatek):
+    """Wybór opakowania po początku tekstu opcji."""
+    wart = pg.evaluate("p=>{var s=document.querySelector('select[data-po=opakowanie]');for(var o of s.options){if(o.text.indexOf(p)===0)return o.value}return null}", poczatek)
+    assert wart, poczatek
+    pg.select_option('select[data-po=opakowanie]', wart)
+
+
+def wybierz_lek(pg, fraza, poczatek):
+    pg.fill('#formularz input[data-szukaj]', fraza)
+    pg.wait_for_selector('#formularz .lista-podpowiedzi:not(.ukryte) > div')
+    pozycje = pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').all_inner_texts()
+    idx = next(i for i, t in enumerate(pozycje) if t.startswith(poczatek))
+    pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').nth(idx).dispatch_event('mousedown')
+    return pozycje
+
+
+def wpisz(pg, sel, wartosc):
+    pg.fill(sel, ''); pg.type(sel, wartosc)
+
+
+def pacjent(pg, pesel):
+    pg.evaluate("idz('pacjent')")
+    pg.fill('#pesel', pesel); pg.click('#btnZapiszPacjenta'); pg.wait_for_selector('#glownaPacjent:not(.ukryte)')
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': '/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}), args=['--no-sandbox'])
     pg = b.new_page(viewport={'width': 1280, 'height': 900})
     pg.on('console', lambda m: bledy.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: bledy.append(str(e)))
-    # mostek jak w programie (adres danych z „pamięci programu”)
-    pg.add_init_script("window.SymulatorBridge={platforma:'test',adresDanych:function(f){return '/'+f},refresh:function(){window.__odswiez=(window.__odswiez||0)+1},openUrl:function(){},openChplViewer:function(u){window.__chpl=u}};")
+    pg.on('dialog', lambda d: (bledy.append('dialog: ' + d.message), d.dismiss()))
+    pg.add_init_script(MOSTEK)
     pg.goto(BASE + '/aplikacja/web/index.html')
     pg.wait_for_selector('#wczytywanie.ukryte', state='attached', timeout=60000)
     assert 'pacjenci szkoleniowi: 7' in pg.inner_text('#stanDanych'), pg.inner_text('#stanDanych')
-    pg.screenshot(path='zrzut_i01_glowna.png')
-    # bez pacjenta -> „Stwórz nową” prowadzi do danych pacjenta
-    pg.click('#widokGlowna a[data-idz=nowa]')
-    pg.wait_for_selector('#widokPacjent:not(.ukryte)')
-    # błędny PESEL i spoza bazy
-    pg.fill('#pesel', '12345678901'); assert 'PESEL' in pg.inner_text('#polePesel .blad-tekst'), pg.inner_text('#polePesel')
-    pg.fill('#pesel', '84060223833'); assert 'kontrolna' in pg.inner_text('#polePesel .blad-tekst')
-    pg.fill('#pesel', '84060223832'); assert 'Piotr' in pg.inner_text('#kartaPesel')
-    # lista pacjentów szkoleniowych
+    pg.evaluate("localStorage.clear()")
+    # --- pacjent
+    pg.click('#widokGlowna a[data-idz=nowa]'); pg.wait_for_selector('#widokPacjent:not(.ukryte)')
+    pg.fill('#pesel', '12345678901'); assert 'PESEL' in pg.inner_text('#polePesel .blad-tekst')
     pg.click('#lnkListaPacjentow'); pg.wait_for_selector('#oknoPacjenci:not(.ukryte)')
     assert pg.locator('#tabPacjenci tr').count() == 7
-    pg.screenshot(path='zrzut_i02_lista_pacjentow.png')
     pg.click('#tabPacjenci tr[data-pesel="48013010294"]')
-    assert 'Stanisław Nowicki' in pg.inner_text('#kartaPesel') and pg.input_value('#miejsc') == 'Będzin'
-    pg.screenshot(path='zrzut_i03_dane_pacjenta.png', full_page=True)
-    pg.click('#btnZapiszPacjenta')
-    pg.wait_for_selector('#glownaPacjent:not(.ukryte)')
+    pg.click('#btnZapiszPacjenta'); pg.wait_for_selector('#glownaPacjent:not(.ukryte)')
     assert '78 lat, mężczyzna' in pg.inner_text('#glownaPacjent')
-    pg.screenshot(path='zrzut_i04_karta_pacjenta.png', full_page=True)
-    # nowa recepta
+    # --- formularz: nagłówek
     pg.click('#widokGlowna a[data-idz=nowa]'); pg.wait_for_selector('#widokNowa:not(.ukryte)')
-    assert pg.input_value('#oddzial') == '12'
-    pg.click('#multiPole'); kody = pg.locator('.multi-lista input[value]').evaluate_all('l=>l.map(x=>x.value)')
-    assert 'S' in kody and 'DZ' not in kody, kody
-    pg.check('.multi-lista input[value=S]'); assert pg.locator('.multi-lista').count() == 1
-    pg.click('#widokNowa h1'); assert pg.locator('.multi-lista').count() == 0 and 'S' in pg.inner_text('#multiPole')
-    pg.fill('#nazwaLeku', 'mst con'); pg.wait_for_selector('#podpowiedzi:not(.ukryte)')
-    pozycje = pg.locator('#podpowiedzi > div').all_inner_texts()
-    print('MST:', pozycje[:6])
-    assert pozycje[0].startswith('MST Continus, 10 mg'), pozycje[:3]
-    pg.fill('#nazwaLeku', 'enare'); pg.wait_for_selector('#podpowiedzi:not(.ukryte)')
-    pozycje = pg.locator('#podpowiedzi > div').all_inner_texts(); print('Enarenal:', pozycje[:5])
-    pg.screenshot(path='zrzut_i05_podpowiedzi.png')
-    pg.fill('#nazwaLeku', 'mst con'); pg.wait_for_selector('#podpowiedzi:not(.ukryte)')
-    pg.click('#podpowiedzi > div >> nth=0')
-    opcje = pg.locator('#opakowanie option').all_inner_texts(); print('opakowania:', opcje)
-    assert '60 tabl.' in opcje[1] and 'REF' in opcje[1]
-    pg.select_option('#opakowanie', index=1)
-    assert 'Rpw' in pg.inner_text('#infoLeku') and 'Mundipharma' in pg.inner_text('#infoLeku')
-    pg.click('#btnInfoLeku'); assert 'characteristic' in pg.evaluate('window.__chpl')
-    pg.screenshot(path='zrzut_i06_recepta.png', full_page=True)
-    # refundacja wyłączona -> brak „Wskazanie”
-    pg.uncheck('#refundacja'); assert not pg.is_visible('#lblWskazanie') and not pg.is_visible('#blokRefundacja')
-    pg.check('#refundacja')
-    pg.click('#btnWystaw'); pg.wait_for_selector('.tost.blad')
-    # lista pakietów, menu, o programie, aktualizacja
-    pg.click('button[data-idz=lista]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
-    pg.click('#btnMenu'); pg.wait_for_selector('#menu:not(.ukryte)'); pg.screenshot(path='zrzut_i07_menu.png')
-    pg.click('#menuAktualizuj'); assert pg.evaluate('window.__odswiez') == 1
-    pg.click('#btnMenu'); pg.click('#menuOProgramie'); assert '16 września 2026' in pg.inner_text('#oProgramieTresc')
-    pg.keyboard.press('Escape')
-    # przeładowanie danych z mostka
-    pg.evaluate("window.appReloadFromBridge('Zaktualizowano dane do najnowszej wersji.')")
+    assert pg.inner_text('#tytulFormularza') == 'Wystaw nową receptę'
+    assert pg.input_value('select[data-k=oddzial]') == '12'
+    pg.click('.multi-pole[data-a=przelaczUpr]')
+    kody = pg.locator('.multi-lista input[data-a=uprKod]').evaluate_all('l=>l.map(x=>x.dataset.arg)')
+    assert 'S' in kody and 'DZ' not in kody and 'C' not in kody, kody
+    pg.click('.multi-lista input[data-arg=S]')
+    pg.click('#tytulFormularza')
+    assert pg.locator('.multi-lista').count() == 0 and 'S' in pg.inner_text('.multi-pole')
+    # 4 uprawnienia -> błąd przy wystawieniu
+    # --- wyszukiwanie po nazwie (REF najpierw)
+    poz = wybierz_lek(pg, 'mst con', 'MST Continus, 10 mg')
+    print('MST:', poz[:4])
+    pg.click('button[data-a=wyczyscLek]')
+    poz = wybierz_lek(pg, 'metformax 10', 'Metformax 1000, 1000 mg')
+    opcje = pg.locator('select[data-po=opakowanie] option').all_inner_texts(); print('opakowania:', opcje)
+    assert 'REF' in opcje[1]
+    opcja_opakowania(pg, '30 tabl.')
+    assert 'Producent' in pg.inner_text('.info-leku')
+    pg.click('button[data-a=ulotka]'); assert pg.evaluate('window.__chpl')
+    # --- odpłatność Podstawowa
+    wiersze = pg.locator('.tab-odpl tbody tr').all_inner_texts(); print('odpłatność:', wiersze)
+    assert len(wiersze) == 2 and '100% (pełnopłatne)' in wiersze[0] and '8,77 zł' in wiersze[0] and 'R (ryczałt)' in wiersze[1] and '3,85 zł' in wiersze[1]
+    assert pg.locator('.tab-odpl input[data-arg="100%|"]').is_checked()
+    pg.click('.tab-odpl input[data-arg="ryczałt|"]')
+    assert pg.locator('.tab-odpl tr.wybrany').inner_text().find('R (ryczałt)') >= 0
+    # automatyczne – nieaktywne
+    assert pg.locator('input[value=automatyczne]').is_disabled()
+    # --- dawkowanie rozszerzone: 30 dni × 2 × 1 tabl. = 60 tabl., 2 opakowania
+    pg.click('button[data-a=ustaw][data-arg="30"][data-k$="okresy.0.dni"]')
+    wpisz(pg, 'input[data-k$="okresy.0.dawka"]', '1')
+    pg.select_option('select[data-k$="okresy.0.czest"]', '2 x dziennie')
+    box = pg.inner_text('.box-ilosc'); print('box:', box.replace('\n', ' | '))
+    assert '60 tabl.' in box and 'Sugerowana liczba opakowań: 2' in box
+    assert pg.input_value('input[id^=lop-]') == '2'
+    assert pg.inner_text('.zakladka.akt') .startswith('30 dni')
+    # ułamek +1/2 -> 1,5 tabl. × 2 × 30 = 90 tabl.
+    pg.click('button[data-a=ulamek][data-arg="0.5"][data-k$="okresy.0.dawka"]')
+    assert '90 tabl.' in pg.inner_text('.box-ilosc') and pg.input_value('input[id^=lop-]') == '3'
+    # limit 120 dni
+    wpisz(pg, 'input[data-k$="okresy.0.dni"]', '150')
+    pg.screenshot(path='zrzut_i05_formularz.png', full_page=True)
+    # --- wystaw: błędy (brak danych refundacji, limit dni)
+    pg.click('button[data-a=wystaw]')
+    pg.wait_for_selector('.tost.blad')
+    tekst = pg.inner_text('#formularz')
+    assert 'To pole jest wymagane' in tekst and '120 dni' in tekst, tekst[:500]
+    pg.select_option('select[data-k=daneRef]', '123456')
+    wpisz(pg, 'input[data-k$="okresy.0.dni"]', '30')
+    pg.click('button[data-a=ustaw][data-arg="30"][data-k$="okresy.0.dni"]')
+    pg.click('#formularz label.check:has-text("Wybierz z listy") input')
+    pg.click('.multi-pole[data-a=przelaczUszcz]'); pg.click('.multi-lista input[data-arg="Po posiłku"]'); pg.click('#tytulFormularza')
+    pg.fill('textarea[data-k$=".info"]', 'Popijać wodą')
+    pg.click('button[data-a=wystaw]')
+    pg.wait_for_selector('#widokLista:not(.ukryte)')
     pg.wait_for_selector('.tost.sukces')
-    # Ctrl+Shift+A -> administracja
+    assert 'Weryfikacja pakietu recept zakończona sukcesem.' in pg.inner_text('#tosty')
+    assert pg.locator('#listaPakietow tbody tr').count() == 1 and 'Niepodpisany' in pg.inner_text('#listaPakietow')
+    pg.screenshot(path='zrzut_i06_lista.png', full_page=True)
+    # --- podgląd i wydruk
+    pg.click('#listaPakietow a[data-la=zobacz]'); pg.wait_for_selector('#widokPodglad:not(.ukryte)')
+    pod = pg.inner_text('#podgladPakietu'); assert 'Metformax 1000 1000 mg' in pod and 'R (ryczałt)' in pod and 'Śląski Oddział NFZ' in pod and 'S' in pod, pod
+    pg.click('#podgladPakietu button[data-pa=zobacz]'); pg.wait_for_selector('#oknoWydruk:not(.ukryte)')
+    wyd = pg.evaluate("document.getElementById('ramkaWydruku').srcdoc")
+    assert 'Odpłatność <b>R</b>' in wyd and 'Stanisław Nowicki' in wyd and 'PIN' not in wyd and 'Okres dawkowania: 30 dni' in wyd
+    assert '2 x dziennie 1,5 tabl.' in wyd, re.findall(r'D\.S\.[^<]*<b>[^<]*', wyd)
+    pg.screenshot(path='zrzut_i07_wydruk.png')
+    pg.evaluate("pokaz('oknoWydruk',false)")
+    # --- edycja
+    pg.evaluate("idz('lista')")
+    numer = pg.evaluate("pobierzPakiety()[0].recepty[0].numer"); stare_id = pg.evaluate("pobierzPakiety()[0].id")
+    pg.click('#listaPakietow a[data-la=edytuj]'); pg.wait_for_selector('#widokNowa:not(.ukryte)')
+    assert pg.inner_text('#tytulFormularza') == 'Edytuj receptę'
+    assert 'Pacjent przewlekle chory' not in pg.inner_text('#formularz') and 'Zaktualizuj receptę' in pg.inner_text('#formularz')
+    assert pg.locator('.tab-odpl input[data-arg="ryczałt|"]').is_checked()
+    wpisz(pg, 'input[id^=lop-]', '4')
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    pk = pg.evaluate("pobierzPakiety()")
+    assert len(pk) == 1 and pk[0]['id'] != stare_id and pk[0]['recepty'][0]['numer'] == numer and pk[0]['recepty'][0]['liczbaOp'] == 4
+    # --- podpis: Anuluj -> bez zmian, Tak -> PDF + PIN
+    pg.click('#listaPakietow a[data-la=podpisz]'); pg.wait_for_selector('#oknoPodpis:not(.ukryte)')
+    assert 'Pakiet 1 - Metformax 1000, 1000 mg' in pg.inner_text('#podpisPakiety')
+    pg.screenshot(path='zrzut_i08_podpis.png')
+    pg.click('[data-podpisz=pz]'); pg.wait_for_selector('#oknoPytanie:not(.ukryte)')
+    assert 'Czy podpisać i wysłać recepty?' in pg.inner_text('#oknoPytanie')
+    pg.click('#btnPytanieNie')
+    pg.wait_for_selector('#widokLista:not(.ukryte)')
+    assert 'Niepodpisany' in pg.inner_text('#listaPakietow') and not pg.evaluate('window.__pdf')
+    pg.click('#listaPakietow a[data-la=podpisz]'); pg.click('[data-podpisz=cert]'); pg.click('#btnPytanieTak')
+    pg.wait_for_function("pobierzPakiety()[0].status==='Wystawiony'")
+    pdf = pg.evaluate('window.__pdf'); pin = pg.evaluate("pobierzPakiety()[0].pin")
+    print('PDF:', pdf[0]['n'])
+    assert re.fullmatch(r'Recepta_Nowicki_Stanisław_\d{4}-\d{2}-\d{2}_\d{4}\.pdf', pdf[0]['n']) and pin in pdf[0]['n']
+    assert 'PIN' not in pdf[0]['h']
+    pg.wait_for_selector('#widokLista:not(.ukryte)')
+    lista = pg.inner_text('#listaPakietow'); assert 'Wystawiony' in lista and pin in lista and 'Edytuj' not in lista
+    with open('zrzut_wydruk.html', 'w', encoding='utf-8') as f: f.write(pdf[0]['h'])
+    pg.screenshot(path='zrzut_i09_podpisany.png', full_page=True)
+    # --- lek Rpw: blok POZ/NISOZ, łączna dawka słownie, limit 90 dni, brak „Dodaj kolejny lek”
+    pg.click('#listaPakietow button[data-idz=nowa]'); pg.wait_for_selector('#widokNowa:not(.ukryte)')
+    assert pg.inner_text('#tytulFormularza') == 'Wystaw nową receptę'
+    wybierz_lek(pg, 'mst con', 'MST Continus, 10 mg'); opcja_opakowania(pg, '60 tabl.')
+    tekst = pg.inner_text('#formularz')
+    assert 'Określ, czy świadczenie jest realizowane w ramach świadczenia usług POZ lub NISOZ' in tekst and 'Dodaj kolejny lek' not in tekst
+    assert 'Substancje odurzające i psychotropowe' not in pg.inner_text('.opcje-recepty')
+    pg.click('input[name="narko.rodzaj"][value=NISOZ]')
+    assert 'Określ tryb badania pacjenta' in pg.inner_text('#formularz')
+    pg.click('input[name="narko.rodzaj"][value=POZ]')
+    assert 'Określ tryb badania pacjenta' not in pg.inner_text('#formularz')
+    wpisz(pg, 'input[data-k$=".psych.dawka"]', '150'); pg.select_option('select[data-k$=".psych.jedn"]', 'mg')
+    assert pg.input_value('input[id^=psl-]') == 'sto pięćdziesiąt miligramów', pg.input_value('input[id^=psl-]')
+    wpisz(pg, 'input[data-k$=".psych.dawka"]', '2,5')
+    assert pg.input_value('input[id^=psl-]') == 'dwa i pięć dziesiątych miligrama', pg.input_value('input[id^=psl-]')
+    pg.click('button[data-a=ustaw][data-arg="180"][data-k$="okresy.0.dni"]')
+    wpisz(pg, 'input[data-k$="okresy.0.dawka"]', '1'); pg.select_option('select[data-k$="okresy.0.czest"]', 'Co x godzin')
+    wpisz(pg, 'input[data-k$="okresy.0.coIleGodzin"]', '12')
+    assert '360 tabl.' in pg.inner_text('.box-ilosc')
+    pg.select_option('select[data-k=daneRef]', '123456')
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('.tost.blad')
+    assert '90 dni' in pg.inner_text('#formularz')
+    pg.screenshot(path='zrzut_i10_rpw.png', full_page=True)
+    # --- recepta cykliczna: 6 recept -> pakiety 5 + 1
+    pg.click('button[data-a=wyczyscLek]')
+    wybierz_lek(pg, 'metformax 10', 'Metformax 1000, 1000 mg'); opcja_opakowania(pg, '60 tabl.')
+    pg.click('#formularz label.check:has-text("Pacjent przewlekle chory") input')
+    assert 'Dodaj kolejny lek' not in pg.inner_text('#formularz')
+    pg.click('button[data-a=ustaw][data-arg="6"][data-k="cykl.liczba"]')
+    pg.click('button[data-a=ustaw][data-arg="30"][data-k="cykl.czest"]')
+    pg.click('button[data-a=ustaw][data-arg="90"][data-k="cykl.czest"]')
+    pg.click('button[data-a=ustaw][data-arg="7"][data-k="cykl.wyprz"]')
+    pg.click('input[name$=".dawk.tryb"][value=uproszczone]')
+    pg.fill('textarea[data-k$=".dawk.upr.opis"]', '1 tabletka 2 razy dziennie')
+    pg.click('button[data-a=ustawLop][data-arg="1"]')
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('.tost.blad')
+    assert 'maksymalnie do 12 recept na okres nie dłuższy niż 360 dni' in pg.inner_text('#formularz')
+    pg.click('button[data-a=ustaw][data-arg="30"][data-k="cykl.czest"]')
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    pk = [x for x in pg.evaluate("pakietyPacjenta()") if x['status'] == 'Niepodpisany']
+    assert sorted(len(x['recepty']) for x in pk) == [1, 5], [len(x['recepty']) for x in pk]
+    daty = sorted(r['dataOd'] for x in pk for r in x['recepty']); print('daty cykliczne:', daty)
+    assert pg.evaluate("roznicaDni(arguments[0],arguments[1])".replace('arguments[0]', repr(daty[0])).replace('arguments[1]', repr(daty[1]))) == 23
+    # podpisz i wyślij wszystkie -> 2 pliki, 2 różne PIN-y
+    pg.click('#listaPakietow button[data-la=podpiszWszystkie]'); pg.wait_for_selector('#oknoPodpis:not(.ukryte)')
+    assert pg.locator('#podpisPakiety .chip-pakiet').count() == 2
+    pg.click('#podpisPakiety [data-pp="1"]')
+    pg.click('[data-podpisz=ezla]'); pg.click('#btnPytanieTak')
+    pg.wait_for_function("pakietyPacjenta().every(function(p){return p.status==='Wystawiony'})")
+    assert len(pg.evaluate('window.__pdf')) == 3
+    with open('zrzut_wydruk_5.html', 'w', encoding='utf-8') as f: f.write([x for x in pg.evaluate('window.__pdf') if x['h'].count('class="strona"') == 5][0]['h'])
+    # --- usuwanie pakietu
+    pg.evaluate("idz('nowa')")
+    wybierz_lek(pg, 'metformax 10', 'Metformax 1000, 1000 mg'); opcja_opakowania(pg, '30 tabl.')
+    pg.select_option('select[data-k=daneRef]', '123456')
+    pg.click('input[name$=".dawk.tryb"][value=uproszczone]'); pg.fill('textarea[data-k$=".dawk.upr.opis"]', 'wg zaleceń'); pg.click('button[data-a=ustawLop][data-arg="1"]')
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    n = pg.evaluate("pakietyPacjenta().length")
+    pg.click('#listaPakietow tbody tr:first-child a[data-la=menu]'); pg.click('#listaPakietow button[data-la=weryfikacja]')
+    assert 'Brak ostrzeżeń i błędów' in pg.inner_text('#oknoPytanie'); pg.click('#btnPytanieTak')
+    pg.click('#listaPakietow tbody tr:first-child a[data-la=menu]'); pg.click('#listaPakietow button[data-la=usun]')
+    assert 'Czy na pewno usunąć wybrany pakiet recept?' in pg.inner_text('#oknoPytanie'); pg.click('#btnPytanieTak')
+    pg.wait_for_function("pakietyPacjenta().length===%d" % (n - 1))
+    # --- wyszukiwanie po substancji
+    pg.evaluate("idz('nowa')")
+    pg.click('input[name$=".sposob"][value=substancja]')
+    pg.type('input[data-podp=subst]', 'metfor')
+    pg.wait_for_selector('#formularz .lista-podpowiedzi:not(.ukryte) > div')
+    print('substancje:', pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').all_inner_texts()[:3])
+    pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').first.dispatch_event('mousedown')
+    pg.click('button[data-a=substSzukaj]')
+    assert 1 <= pg.locator('.tabela-wynikow tbody tr').count() <= 5 and 'Wszystkich pozycji' in pg.inner_text('#formularz')
+    assert 'ref' in (pg.locator('.tabela-wynikow tbody tr').first.get_attribute('class') or '')
+    pg.locator('.tabela-wynikow tbody tr').first.click()
+    assert pg.locator('select[data-po=opakowanie]').count() == 1
+    pg.screenshot(path='zrzut_i11_substancja.png', full_page=True)
+    # --- wyszukiwanie po wskazaniu
+    pg.click('input[name$=".sposob"][value=wskazanie]')
+    assert 'wyłącznie listę leków refundowanych' in pg.inner_text('#formularz')
+    pg.fill('input[data-k$=".wsk.opis"]', 'zakrzep'); pg.click('button[data-a=wskSzukaj]')
+    ile = int(re.search(r'Wszystkich pozycji (\d+)', pg.inner_text('#formularz')).group(1)); print('wskazania „zakrzep”:', ile)
+    assert ile > 5 and pg.locator('.tabela-wynikow tbody tr').count() == 5
+    pg.locator('.tabela-wynikow tbody tr').first.click()
+    assert pg.locator('input[data-po=trybOdpl][value=wskazanie]:checked').count() == 1 and pg.locator('.tab-odpl tr.wybrany').count() == 1
+    pg.screenshot(path='zrzut_i12_wskazanie.png', full_page=True)
+    # --- dziecko: blokada wskazań „dorośli”, uprawnienia DZ
+    pacjent(pg, '19231441704')
+    pg.evaluate("idz('nowa')")
+    pg.click('.multi-pole[data-a=przelaczUpr]')
+    kody = pg.locator('.multi-lista input[data-a=uprKod]').evaluate_all('l=>l.map(x=>x.dataset.arg)')
+    assert 'DZ' in kody and 'S' not in kody, kody
+    pg.click('#tytulFormularza')
+    wybierz_lek(pg, 'abatixent', 'Abatixent, 2,5 mg')
+    if pg.locator('select[data-po=opakowanie]').input_value() == '':
+        wart = pg.evaluate("(()=>{var s=document.querySelector('select[data-po=opakowanie]');for(var o of s.options){if(o.text.indexOf('REF')>0)return o.value}})()")
+        pg.select_option('select[data-po=opakowanie]', wart)
+    pg.click('input[value=wskazanie][data-po=trybOdpl]')
+    assert pg.locator('.tab-odpl .wykrzyknik').count() >= 1
+    pg.fill('input[data-filtr]', 'udar'); assert pg.locator('.tab-odpl tbody tr').count() == 2
+    pg.screenshot(path='zrzut_i13_dziecko.png', full_page=True)
+    # --- menu, aktualizacja, Ctrl+Shift+A
+    pg.click('#btnMenu'); pg.click('#menuAktualizuj'); assert pg.evaluate('window.__odswiez') == 1
+    pg.evaluate("window.appReloadFromBridge('Zaktualizowano dane do najnowszej wersji.')")
+    pg.wait_for_selector('.tost.sukces >> text=Zaktualizowano')
     pg.keyboard.press('Control+Shift+A'); pg.wait_for_url('**/administracja.html')
-    assert pg.locator('text=Powrót do symulatora').count() == 1
+    # --- wydruk do PDF (Chromium) – liczba stron
+    pg2 = b.new_page()
+    pg2.goto(BASE + '/zrzut_wydruk_5.html')
+    pg2.pdf(path='zrzut_wydruk_5.pdf', width='8.27in', height='11.69in', print_background=True, margin={'top': '0', 'bottom': '0', 'left': '0', 'right': '0'})
+    pg2.set_viewport_size({'width': 794, 'height': 1123}); pg2.goto(BASE + '/zrzut_wydruk.html'); pg2.screenshot(path='zrzut_i14_wydruk_a4.png')
     b.close()
-print('błędy konsoli:', [e for e in bledy if 'script.google' not in e])
+bledy = [e for e in bledy if 'script.google' not in e and 'favicon' not in e and '404' not in e]
+print('błędy konsoli:', bledy)
+assert not bledy
 print('OK interfejs')

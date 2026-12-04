@@ -14,8 +14,8 @@
     <Description>Symulator e-recepty – program szkoleniowy do nauki wystawiania recept elektronicznych</Description>
     <Company>TomMacMed</Company>
     <Copyright>© Tomasz Macioch</Copyright>
-    <Version>0.1.0</Version>
-    <InformationalVersion>0.1</InformationalVersion>
+    <Version>0.2.0</Version>
+    <InformationalVersion>0.2</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>pl</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -29,6 +29,9 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\web\index.html" LogicalName="SymulatorERecepty.Web.index.html" Link="Web\index.html" />
     <EmbeddedResource Include="..\..\web\administracja.html" LogicalName="SymulatorERecepty.Web.administracja.html" Link="Web\administracja.html" />
+    <EmbeddedResource Include="..\..\web\symulator.js" LogicalName="SymulatorERecepty.Web.symulator.js" Link="Web\symulator.js" />
+    <EmbeddedResource Include="..\..\web\formularz.js" LogicalName="SymulatorERecepty.Web.formularz.js" Link="Web\formularz.js" />
+    <EmbeddedResource Include="..\..\web\pakiety.js" LogicalName="SymulatorERecepty.Web.pakiety.js" Link="Web\pakiety.js" />
     <EmbeddedResource Include="..\..\..\wspolne\pacjent.js" LogicalName="SymulatorERecepty.Web.pacjent.js" Link="Web\pacjent.js" />
     <EmbeddedResource Include="Web\mostek-windows.js" LogicalName="SymulatorERecepty.Web.mostek-windows.js" />
   </ItemGroup>

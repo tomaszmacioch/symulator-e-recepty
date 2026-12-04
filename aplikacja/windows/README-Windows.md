@@ -5,9 +5,9 @@ Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny
 
 | Element | Gdzie |
 | --- | --- |
-| Powłoka (okno, dane, mostek, podgląd ChPL) | `SymulatorERecepty/*.cs` |
+| Powłoka (okno, dane, mostek, podgląd ChPL, zapis PDF) | `SymulatorERecepty/*.cs` (PDF: `PdfDrukarka.cs`) |
 | Mostek JS (`window.SymulatorBridge`) | `SymulatorERecepty/Web/mostek-windows.js` |
-| Interfejs (wbudowywany w exe) | `../web/index.html`, `../web/administracja.html`, `../../wspolne/pacjent.js` |
+| Interfejs (wbudowywany w exe) | `../web/index.html`, `../web/symulator.js`, `../web/formularz.js`, `../web/pakiety.js`, `../web/administracja.html`, `../../wspolne/pacjent.js` |
 | Instalator | `instalator/SymulatorERecepty.iss` (Inno Setup) |
 
 ## Jak działa
@@ -19,6 +19,10 @@ Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny
   (i z menu „Aktualizuj dane”) sprawdza, czy są nowe wersje – bazę leków pobiera tylko wtedy,
   gdy się zmieniła (nagłówek ETag), więc zwykle trwa to ułamek sekundy.
 - Z siecią: „Informacje o leku” otwiera ChPL w oknie podglądu.
+- **Podpis (symulacja):** „Tak” w oknie „Czy podpisać i wysłać recepty?” zapisuje wydruk pakietu jako PDF
+  na pulpicie (`Recepta_Nazwisko_Imię_RRRR-MM-DD_PIN.pdf`, przy powtórzeniu nazwy „ (2)”), nadaje losowy
+  4-cyfrowy PIN i status „Wystawiony”. PDF drukuje niewidoczny WebView2 (`PrintToPdfAsync`, A4).
+- Pakiety recept są zapisywane w profilu WebView2 programu (zostają po zamknięciu), osobno dla każdego pacjenta.
 - **Administracja pacjentów:** w programie skrót **Ctrl+Shift+A** (wymaga sieci i logowania kodem
   z poczty właściciela – patrz `serwer/README.md`).
 
@@ -34,7 +38,7 @@ Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny
    ```
    Wynik: `SymulatorERecepty\bin\Publikacja\jeden-plik\SymulatorERecepty.exe`.
 4. Instalator: otwórz `instalator/SymulatorERecepty.iss` w Inno Setup 6 → Build → Compile.
-   Wynik: `instalator\wynik\SymulatorERecepty-0.1-instalator.exe` (instaluje się bez uprawnień
+   Wynik: `instalator\wynik\SymulatorERecepty-0.2-instalator.exe` (instaluje się bez uprawnień
    administratora, skrót w menu Start, odinstalowanie usuwa też pobrane dane).
 
 Po zmianie plików w `aplikacja/web` lub `wspolne` wystarczy zbudować program ponownie – są
