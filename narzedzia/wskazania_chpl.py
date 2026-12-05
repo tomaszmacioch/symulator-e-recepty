@@ -143,6 +143,17 @@ DZIECI = re.compile(r'dziec|dzieci|młodzież|pediatr|noworod|niemowl', re.I)
 WSTEP_PRODUKTU = re.compile(r'^(?:Produkt(?:\s+leczniczy)?\s+)?(?:[\w\-®/]+\s+){0,5}?(?:jest|są)\s+wskazan[yae]\s+(?:do\s+stosowania\s+)?', re.I)
 
 
+ODNOSNIK = re.compile(r'\s*\((?=[^()]*\b(?:patrz|zob\.?|zobacz)\b)[^()]*\bpunkt\w*[^()]*\)'
+                      r'|[,;]?\s*\b(?:patrz|zob\.?|zobacz)\s+(?:także\s+|również\s+)?punkt\w*\s+[\d.,\s]*(?:(?:i|oraz)\s+(?:punkt\w*\s+)?[\d.]+)?', re.I)
+
+
+def bez_odnosnikow(t):
+    """Usuwa odsyłacze do innych punktów ChPL, np. „(patrz punkt 5.1)”, „(patrz punkty 4.2, 4.4 i 5.1)”."""
+    t = ODNOSNIK.sub('', t)
+    t = re.sub(r'\s*\((?:patrz|zob\.?|zobacz)\b[^()]*$', '', t, flags=re.I)        # urwany odsyłacz na końcu
+    return re.sub(r'\s+([,.;:])', r'\1', re.sub(r'\s{2,}', ' ', t)).strip()
+
+
 def wiek(t):
     """dorosli / dzieci – gdy tekst wspomina tylko jedną grupę wiekową; '' gdy obie albo żadną."""
     d, k = bool(DOROSLI.search(t)), bool(DZIECI.search(t))
@@ -187,13 +198,13 @@ def podziel(fragment):
                 and not NIE_WSKAZANIE.match(nast)):
             continue                                                            # nagłówek sekcji przed zdaniem
         if czysty.endswith(':'):
-            wstep = czysty.rstrip(':').strip()
+            wstep = bez_odnosnikow(czysty).rstrip(':').strip()
             continue
         if len(czysty) < 15 and t.strip()[:1].islower():
             continue                                                            # urwany fragment zdania
         if not punkt:
             wstep = ''
-        czysty = czysty.rstrip(' ;,.')
+        czysty = bez_odnosnikow(czysty).rstrip(' ;,.')
         if (not re.search(r'[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}', czysty) or NIE_WSKAZANIE.match(czysty)
                 or re.match(r'^(Dorośli|Dzieci|Młodzież|Dzieci i młodzież|Pacjenci w podeszłym wieku|Populacja dziecięca|Wszystkie wskazania)$', czysty, re.I)):
             continue

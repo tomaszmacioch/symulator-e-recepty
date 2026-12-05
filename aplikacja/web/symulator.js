@@ -126,8 +126,9 @@ function zaladujDane(komunikat) {
 
 /** Treść wskazania jak w gabinecie: bez końcowego „- w przypadkach innych niż określone w ChPL”, od wielkiej litery. */
 var KONIEC_CHPL = /\s*[-–]?\s*w przypadkach innych niż (?:określone |określono |wymienione )?w ChPL\s*$/i;
+var ODNOSNIK_CHPL = /\s*\((?=[^()]*\b(?:patrz|zob\.?|zobacz)\b)[^()]*\bpunkt\w*[^()]*\)/gi;
 function porzadkujWskazanie(t) {
-  t = String(t || '').replace(KONIEC_CHPL, '').trim();
+  t = String(t || '').replace(KONIEC_CHPL, '').replace(ODNOSNIK_CHPL, '').replace(/\s+([,.;:])/g, '$1').trim();
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 
