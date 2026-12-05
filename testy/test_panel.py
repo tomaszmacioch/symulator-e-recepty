@@ -36,7 +36,7 @@ with sync_playwright() as p:
     # dodanie
     pg.fill('#f_imie','Ewa'); pg.fill('#f_nazwisko','Próbna')
     pg.fill('#f_data','1972-03-15'); pg.select_option('#f_plec','K'); pg.click('#btnGenerujPesel')
-    pesel=pg.input_value('#f_pesel'); assert re.fullmatch(r'72031\d{6}', pesel), pesel
+    pesel=pg.input_value('#f_pesel'); assert pesel=='72031500000', pesel
     pg.select_option('#f_woj','pomorskie'); pg.fill('#f_kod','80001'); assert pg.input_value('#f_kod')=='80-001'
     pg.fill('#f_miejsc','Gdańsk'); pg.fill('#f_nrdomu','4')
     pg.check('#f_uprawnienia input[value=ZK]')

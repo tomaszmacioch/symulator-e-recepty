@@ -69,3 +69,17 @@ for (const p of start.pacjenci) {
   assert.ok(!pesele.has(p.pesel)); pesele.add(p.pesel);
 }
 console.log('OK – testy modelu pacjenta, pacjentów w bazie startowej:', start.pacjenci.length);
+
+// PESEL ćwiczebny (data + 00000): poprawny, płeć z danych pacjenta
+assert.deepStrictEqual(P.peselInfo('48013000000'), { ok: true, data: '1948-01-30', plec: null, cwiczebny: true });
+assert.strictEqual(P.generujPeselCwiczebny('2019-03-14'), '19231400000');
+assert.strictEqual(P.peselInfo('48013000001').ok, false);
+(function () {
+  var w = P.walidujPacjenta({ imie: 'Anna', nazwisko: 'Testowa', pesel: '95092100000', plec: 'K', ikp: 'aktywne', ewus: 'potwierdzone',
+    adres: { wojewodztwo: 'małopolskie', kod_pocztowy: '30-001', miejscowosc: 'Kraków', ulica: 'Kursowa', nr_domu: '5' } });
+  assert.deepStrictEqual(w.bledy, []); assert.strictEqual(w.pacjent.plec, 'K'); assert.strictEqual(w.pacjent.data_urodzenia, '1995-09-21');
+  var w2 = P.walidujPacjenta({ imie: 'Anna', nazwisko: 'Testowa', pesel: '95092100000', ikp: 'aktywne', ewus: 'potwierdzone',
+    adres: { wojewodztwo: 'małopolskie', kod_pocztowy: '30-001', miejscowosc: 'Kraków', ulica: 'Kursowa', nr_domu: '5' } });
+  assert.ok(w2.bledy.some(function (b) { return b.pole === 'plec'; }));
+})();
+console.log('OK – PESEL ćwiczebny');

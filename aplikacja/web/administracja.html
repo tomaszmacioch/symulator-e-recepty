@@ -470,7 +470,7 @@ function otworzFormularz(p) {
 
 function zbierzFormularz() {
   return {
-    imie: $('f_imie').value, nazwisko: $('f_nazwisko').value, pesel: $('f_pesel').value,
+    imie: $('f_imie').value, nazwisko: $('f_nazwisko').value, pesel: $('f_pesel').value, plec: $('f_plec').value,
     bezdomny: $('f_bezdomny').checked,
     adres: { wojewodztwo: $('f_woj').value, kod_pocztowy: $('f_kod').value, miejscowosc: $('f_miejsc').value,
       ulica: $('f_ulica').value, nr_domu: $('f_nrdomu').value, nr_lokalu: $('f_nrlok').value },
@@ -487,9 +487,10 @@ function odswiezPochodne(zPesel) {
   var info = peselInfo($('f_pesel').value);
   var wiek = null;
   if (info.ok) {
-    if (zPesel === true) { $('f_data').value = info.data; $('f_plec').value = info.plec; }
+    if (zPesel === true) { $('f_data').value = info.data; if (info.plec) $('f_plec').value = info.plec; }
     wiek = wiekNaDzien(info.data);
-    $('infoPesel').textContent = 'Z numeru PESEL: ur. ' + info.data + ', ' + lat(wiek) + ', ' + (info.plec === 'K' ? 'kobieta' : 'mężczyzna') + '.';
+    $('infoPesel').textContent = info.cwiczebny ? 'PESEL ćwiczebny: ur. ' + info.data + ', ' + lat(wiek) + ' – płeć wybierz z listy.'
+      : 'Z numeru PESEL: ur. ' + info.data + ', ' + lat(wiek) + ', ' + (info.plec === 'K' ? 'kobieta' : 'mężczyzna') + '.';
   } else {
     $('infoPesel').textContent = $('f_pesel').value ? info.blad : 'Wpisz PESEL albo podaj datę urodzenia i płeć, a potem kliknij „Wygeneruj PESEL”.';
   }
@@ -514,7 +515,8 @@ $('btnGenerujPesel').onclick = function () {
   var d = $('f_data').value, pl = $('f_plec').value;
   if (!d || !pl) return tost('Podaj datę urodzenia i płeć.', 'blad');
   var zajete = (stan.baza.pacjenci || []).map(function (p) { return p.pesel; });
-  var nowy; do { nowy = generujPesel(d, pl); } while (zajete.indexOf(nowy) >= 0);
+  var nowy = generujPeselCwiczebny(d);
+  if (zajete.indexOf(nowy) >= 0) return tost('W bazie jest już pacjent urodzony ' + d + ' (PESEL ' + nowy + '). Zmień datę urodzenia.', 'blad');
   $('f_pesel').value = nowy;
   odswiezPochodne(true);
 };

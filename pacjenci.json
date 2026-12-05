@@ -1,16 +1,16 @@
 {
  "meta": {
   "schemat": "symulator-pacjenci/1",
-  "wersja": 2,
-  "zmieniono": "2026-11-29T16:03:10.817Z",
+  "wersja": 3,
+  "zmieniono": "2026-12-05T15:34:44.000Z",
   "opis": "Startowy zestaw fikcyjnych pacjentów"
  },
  "pacjenci": [
   {
    "id": "P001",
    "imie": "Zofia",
-   "nazwisko": "Malinowska",
-   "pesel": "19231441704",
+   "nazwisko": "Testowa",
+   "pesel": "19231400000",
    "data_urodzenia": "2019-03-14",
    "plec": "K",
    "bezdomny": false,
@@ -29,19 +29,19 @@
    "uprawnienia": [],
    "kontakt": {
     "telefon": "",
-    "email": "opiekun.malinowska@example.com"
+    "email": "opiekun.testowa@example.com"
    },
    "opiekun": {
     "imie": "Agnieszka",
-    "nazwisko": "Malinowska"
+    "nazwisko": "Testowa"
    },
    "notatka": "Dziecko (7 lat) – uprawnienie DZ, kontakt przez opiekuna."
   },
   {
    "id": "P002",
    "imie": "Piotr",
-   "nazwisko": "Zieliński",
-   "pesel": "84060223832",
+   "nazwisko": "Testowy",
+   "pesel": "84060200000",
    "data_urodzenia": "1984-06-02",
    "plec": "M",
    "bezdomny": false,
@@ -71,8 +71,8 @@
   {
    "id": "P003",
    "imie": "Katarzyna",
-   "nazwisko": "Wiśniewska",
-   "pesel": "95092156148",
+   "nazwisko": "Testowa",
+   "pesel": "95092100000",
    "data_urodzenia": "1995-09-21",
    "plec": "K",
    "bezdomny": false,
@@ -102,8 +102,8 @@
   {
    "id": "P004",
    "imie": "Stanisław",
-   "nazwisko": "Nowicki",
-   "pesel": "48013010294",
+   "nazwisko": "Testowy",
+   "pesel": "48013000000",
    "data_urodzenia": "1948-01-30",
    "plec": "M",
    "bezdomny": false,
@@ -135,8 +135,8 @@
   {
    "id": "P005",
    "imie": "Marek",
-   "nazwisko": "Dąbrowski",
-   "pesel": "91110577456",
+   "nazwisko": "Testowy",
+   "pesel": "91110500000",
    "data_urodzenia": "1991-11-05",
    "plec": "M",
    "bezdomny": false,
@@ -166,8 +166,8 @@
   {
    "id": "P006",
    "imie": "Halina",
-   "nazwisko": "Kowalczyk",
-   "pesel": "56041735546",
+   "nazwisko": "Testowa",
+   "pesel": "56041700000",
    "data_urodzenia": "1956-04-17",
    "plec": "K",
    "bezdomny": false,
@@ -198,7 +198,7 @@
    "id": "P007",
    "imie": "Tomasz",
    "nazwisko": "Testowy",
-   "pesel": "01210174853",
+   "pesel": "01210100000",
    "data_urodzenia": "2001-01-01",
    "plec": "M",
    "bezdomny": false,

@@ -73,11 +73,15 @@ function cyfraKontrolnaPesel(dziesiec) {
   return (10 - (s % 10)) % 10;
 }
 
-/** Rozkodowanie PESEL: {ok, data:'RRRR-MM-DD', plec:'K'|'M', blad}. */
+/** PESEL ćwiczebny: data urodzenia + 00000 (numer, który na pewno nie należy do nikogo; bez cyfry płci i kontrolnej). */
+function czyPeselCwiczebny(pesel) { return /^\d{6}00000$/.test(String(pesel || '').replace(/\s/g, '')); }
+
+/** Rozkodowanie PESEL: {ok, data:'RRRR-MM-DD', plec:'K'|'M', blad}; PESEL ćwiczebny: plec null, cwiczebny true. */
 function peselInfo(pesel) {
   var p = String(pesel || '').replace(/\s/g, '');
   if (!/^\d{11}$/.test(p)) return { ok: false, blad: 'PESEL musi mieć 11 cyfr.' };
-  if (cyfraKontrolnaPesel(p) !== Number(p.charAt(10))) return { ok: false, blad: 'Nieprawidłowa cyfra kontrolna numeru PESEL.' };
+  var cwiczebny = czyPeselCwiczebny(p);
+  if (!cwiczebny && cyfraKontrolnaPesel(p) !== Number(p.charAt(10))) return { ok: false, blad: 'Nieprawidłowa cyfra kontrolna numeru PESEL.' };
   var rr = Number(p.substr(0, 2)), mm = Number(p.substr(2, 2)), dd = Number(p.substr(4, 2));
   var stulecie;
   if (mm >= 81 && mm <= 92) { stulecie = 1800; mm -= 80; }
@@ -90,7 +94,16 @@ function peselInfo(pesel) {
   var d = new Date(Date.UTC(rok, mm - 1, dd));
   if (d.getUTCFullYear() !== rok || d.getUTCMonth() !== mm - 1 || d.getUTCDate() !== dd)
     return { ok: false, blad: 'Nieprawidłowa data urodzenia w numerze PESEL.' };
+  if (cwiczebny) return { ok: true, data: rok + '-' + _dwa(mm) + '-' + _dwa(dd), plec: null, cwiczebny: true };
   return { ok: true, data: rok + '-' + _dwa(mm) + '-' + _dwa(dd), plec: Number(p.charAt(9)) % 2 ? 'M' : 'K' };
+}
+
+/** PESEL ćwiczebny dla daty urodzenia (RRRR-MM-DD): RRMMDD + 00000. */
+function generujPeselCwiczebny(dataUr) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataUr || '');
+  if (!m) throw new Error('Data urodzenia w formacie RRRR-MM-DD.');
+  var rok = Number(m[1]), przes = rok < 1900 ? 80 : rok < 2000 ? 0 : rok < 2100 ? 20 : rok < 2200 ? 40 : 60;
+  return String(rok % 100).replace(/^(\d)$/, '0$1') + _dwa(Number(m[2]) + przes) + m[3] + '00000';
 }
 
 /** Numer PESEL zgodny z datą urodzenia i płcią; seria (0–999) losowa, jeśli nie podano. */
@@ -180,12 +193,15 @@ function walidujPacjenta(we, dzien) {
   else if (!info.ok) blad('pesel', info.blad);
   else {
     p.data_urodzenia = info.data;
-    p.plec = info.plec;
+    if (info.cwiczebny) {
+      p.plec = _tekst(we.plec);
+      if (p.plec !== 'K' && p.plec !== 'M') blad('plec', 'Dla PESEL ćwiczebnego (zakończonego 00000) wybierz płeć.');
+    } else p.plec = info.plec;
     if (info.data > (dzien || dzisISO())) blad('pesel', 'Data urodzenia z numeru PESEL jest w przyszłości.');
     else wiek = wiekNaDzien(info.data, dzien);
     if (we.data_urodzenia && _tekst(we.data_urodzenia) !== info.data)
       blad('data_urodzenia', 'Data urodzenia nie zgadza się z numerem PESEL (' + info.data + ').');
-    if (we.plec && _tekst(we.plec) !== info.plec)
+    if (!info.cwiczebny && we.plec && _tekst(we.plec) !== info.plec)
       blad('plec', 'Płeć nie zgadza się z numerem PESEL (10. cyfra ' + (info.plec === 'M' ? 'nieparzysta – mężczyzna' : 'parzysta – kobieta') + ').');
   }
 
@@ -315,7 +331,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     SCHEMAT_PACJENTOW: SCHEMAT_PACJENTOW, WOJEWODZTWA: WOJEWODZTWA, UPRAWNIENIA: UPRAWNIENIA,
     UPRAWNIENIA_AUTOMATYCZNE: UPRAWNIENIA_AUTOMATYCZNE, IKP: IKP, EWUS: EWUS,
-    peselInfo: peselInfo, generujPesel: generujPesel, wiekNaDzien: wiekNaDzien, oddzialNfz: oddzialNfz,
+    peselInfo: peselInfo, generujPesel: generujPesel, generujPeselCwiczebny: generujPeselCwiczebny, czyPeselCwiczebny: czyPeselCwiczebny, wiekNaDzien: wiekNaDzien, oddzialNfz: oddzialNfz,
     uprawnieniaAutomatyczne: uprawnieniaAutomatyczne, walidujPacjenta: walidujPacjenta,
     nowaBazaPacjentow: nowaBazaPacjentow, nastepneIdPacjenta: nastepneIdPacjenta,
     zastosujZmiane: zastosujZmiane, opisPacjenta: opisPacjenta, roznicePacjenta: roznicePacjenta, dzisISO: dzisISO

@@ -61,7 +61,7 @@ with sync_playwright() as p:
     pg.fill('#pesel', '12345678901'); assert 'PESEL' in pg.inner_text('#polePesel .blad-tekst')
     pg.click('#lnkListaPacjentow'); pg.wait_for_selector('#oknoPacjenci:not(.ukryte)')
     assert pg.locator('#tabPacjenci tr').count() == 7
-    pg.click('#tabPacjenci tr[data-pesel="48013010294"]')
+    pg.click('#tabPacjenci tr[data-pesel="48013000000"]')
     pg.click('#btnZapiszPacjenta'); pg.wait_for_selector('#glownaPacjent:not(.ukryte)')
     assert '78 lat, mężczyzna' in pg.inner_text('#glownaPacjent')
     # --- formularz: nagłówek
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     pod = pg.inner_text('#podgladPakietu'); assert 'Metformax 1000 1000 mg' in pod and 'R (ryczałt)' in pod and 'Śląski Oddział NFZ' in pod and 'S' in pod, pod
     pg.click('#podgladPakietu button[data-pa=zobacz]'); pg.wait_for_selector('#oknoWydruk:not(.ukryte)')
     wyd = pg.evaluate("document.getElementById('ramkaWydruku').srcdoc")
-    assert 'Odpłatność <b>R</b>' in wyd and 'Stanisław Nowicki' in wyd and 'PIN' not in wyd and 'Okres dawkowania: 30 dni' in wyd
+    assert 'Odpłatność <b>R</b>' in wyd and 'Stanisław Testowy' in wyd and 'PIN' not in wyd and 'Okres dawkowania: 30 dni' in wyd
     assert '2 x dziennie 1,5 tabl.' in wyd, re.findall(r'D\.S\.[^<]*<b>[^<]*', wyd)
     pg.screenshot(path='zrzut_i07_wydruk.png')
     pg.evaluate("pokaz('oknoWydruk',false)")
@@ -171,7 +171,7 @@ with sync_playwright() as p:
     pg.wait_for_function("pobierzPakiety()[0].status==='Wystawiony'")
     pdf = pg.evaluate('window.__pdf'); pin = pg.evaluate("pobierzPakiety()[0].pin")
     print('PDF:', pdf[0]['n'])
-    assert re.fullmatch(r'Recepta_Nowicki_Stanisław_\d{4}-\d{2}-\d{2}_\d{4}\.pdf', pdf[0]['n']) and pin in pdf[0]['n']
+    assert re.fullmatch(r'Recepta_Testowy_Stanisław_\d{4}-\d{2}-\d{2}_\d{4}\.pdf', pdf[0]['n']) and pin in pdf[0]['n']
     assert 'PIN' not in pdf[0]['h']
     pg.wait_for_selector('#widokLista:not(.ukryte)')
     lista = pg.inner_text('#listaPakietow'); assert 'Wystawiony' in lista and pin in lista and 'Edytuj' not in lista
@@ -318,7 +318,7 @@ with sync_playwright() as p:
     tab = pg.inner_text('.tab-odpl'); print('Accofil:', tab.replace('\n', ' | ')[:300])
     assert 'Neutropenia wrodzona\t' in tab and 'w przypadkach innych niż określone w ChPL' not in tab and '170,38 zł' in tab and '8,65 zł' in tab
     # --- dziecko: blokada wskazań „dorośli”, uprawnienia DZ
-    pacjent(pg, '19231441704')
+    pacjent(pg, '19231400000')
     pg.evaluate("idz('nowa')")
     pg.click('.multi-pole[data-a=przelaczUpr]')
     kody = pg.locator('.multi-lista input[data-a=uprKod]').evaluate_all('l=>l.map(x=>x.dataset.arg)')
