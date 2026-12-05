@@ -124,6 +124,26 @@ function zaktualizujPakiet(Fs) {
   zapiszPakiety(wszystkie.filter(function (p) { return p.id !== stary.id; }).concat([nowy]));
 }
 
+// ------------------------------------------------------------------ ikony rodzaju recept (jak na liście w gabinecie)
+var IKONY = {
+  gotowy: ['Lek gotowy', '<svg viewBox="0 0 26 16" width="22" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M1.5 8h8v2.5a4 4 0 0 1-8 0z" fill="currentColor"/><circle cx="18.5" cy="9" r="6" fill="currentColor"/><path d="M14.5 13L22.5 5" stroke="#fff" stroke-width="1.8"/></svg>'],
+  narkotyczny: ['Lek narkotyczny', '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="currentColor">' +
+    [[0, 8.5, 2.4], [38, 7, 2], [-38, 7, 2], [78, 5.4, 1.7], [-78, 5.4, 1.7]].map(function (x) {
+      return '<ellipse cx="12" cy="' + (16 - x[1]) + '" rx="' + x[2] + '" ry="' + x[1] + '" transform="rotate(' + x[0] + ' 12 16)"/>';
+    }).join('') + '<rect x="11.3" y="15" width="1.4" height="7"/></g></svg>'],
+  recepturowy: ['Lek recepturowy', '<svg viewBox="0 0 16 18" width="13" height="15" aria-hidden="true"><rect x="1" y="1" width="14" height="3" fill="currentColor"/>' +
+    '<rect x="2" y="5" width="12" height="12" rx="1" fill="currentColor"/><path d="M8 7.5v7M4.5 11h7" stroke="#fff" stroke-width="2"/></svg>']
+};
+function ikonaRodzaju(k) { return '<span class="ikona-rodzaju" data-tip="' + IKONY[k][0] + '">' + IKONY[k][1] + '</span>'; }
+function ikonyPakietu(p) {
+  var k = [];
+  if (p.recepty.some(function (r) { return r.rodzaj !== 'recepturowy'; })) k.push('gotowy');
+  if (p.recepty.some(function (r) { return r.rodzaj === 'recepturowy'; })) k.push('recepturowy');
+  if (p.recepty.some(function (r) { return !!r.psych; })) k.push('narkotyczny');
+  return k.map(ikonaRodzaju).join('');
+}
+
 // ------------------------------------------------------------------ lista pakietów
 var listaStan = { zaznaczone: {}, rozwiniete: {}, menu: null };
 function pakietyPacjenta() {
@@ -145,7 +165,7 @@ function rysujListePakietow() {
     var np = p.status === 'Niepodpisany';
     h += '<tr><td><input type="checkbox" data-la="zaznacz" data-id="' + p.id + '"' + (listaStan.zaznaczone[p.id] && np ? ' checked' : '') + (np ? '' : ' disabled') + '></td>' +
       '<td><span class="info-ikona" data-la="rozwin" data-id="' + p.id + '" title="Szczegóły pakietu">i</span></td>' +
-      '<td>' + esc(dataGodz(p.utworzono)) + '</td><td>' + p.recepty.length + '</td><td title="Lek gotowy">💊</td><td>' + badge(p.status) + '</td><td><b>' + esc(p.pin || '') + '</b></td>' +
+      '<td>' + esc(dataGodz(p.utworzono)) + '</td><td>' + p.recepty.length + '</td><td class="rodzaj">' + ikonyPakietu(p) + '</td><td>' + badge(p.status) + '</td><td><b>' + esc(p.pin || '') + '</b></td>' +
       '<td class="akcje"><a href="#" data-la="zobacz" data-id="' + p.id + '">Zobacz</a>' + (np ? '<a href="#" data-la="edytuj" data-id="' + p.id + '">Edytuj</a><a href="#" data-la="podpisz" data-id="' + p.id + '">Podpisz</a>' : '') +
       '<span class="menu-akcji"><a href="#" data-la="menu" data-id="' + p.id + '" title="Więcej akcji">•••</a>' +
       (listaStan.menu === p.id ? '<div class="lista"><button data-la="weryfikacja" data-id="' + p.id + '">Wyniki weryfikacji pakietu</button><button data-la="usun" data-id="' + p.id + '"' + (np ? '' : ' disabled') + '>Usuń pakiet recept</button></div>' : '') + '</span></td></tr>';

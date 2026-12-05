@@ -135,6 +135,9 @@ with sync_playwright() as p:
     assert 'Weryfikacja pakietu recept zakończona sukcesem.' in pg.inner_text('#tosty')
     assert pg.locator('#listaPakietow tbody tr').count() == 1 and 'Niepodpisany' in pg.inner_text('#listaPakietow')
     pg.screenshot(path='zrzut_i06_lista.png', full_page=True)
+    assert pg.locator('#listaPakietow .ikona-rodzaju[data-tip="Lek gotowy"] svg').count() == 1
+    assert pg.locator('#listaPakietow .ikona-rodzaju[data-tip="Lek narkotyczny"]').count() == 0
+    assert 'Lek narkotyczny' in pg.evaluate("ikonyPakietu({recepty:[{psych:{dawka:'1'}}]})")
     # --- podgląd i wydruk
     pg.click('#listaPakietow a[data-la=zobacz]'); pg.wait_for_selector('#widokPodglad:not(.ukryte)')
     pod = pg.inner_text('#podgladPakietu'); assert 'Metformax 1000 1000 mg' in pod and 'R (ryczałt)' in pod and 'Śląski Oddział NFZ' in pod and 'S' in pod, pod
