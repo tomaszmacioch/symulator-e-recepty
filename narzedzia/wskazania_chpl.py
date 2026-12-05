@@ -101,13 +101,19 @@ def tekst_pdf(dane):
 
 POCZATEK = re.compile(r'^\s*4\.1\.?\s*(Wskazania\s+do\s+stosowania|Wskazania)\b.*$', re.I | re.M)
 KONIEC = re.compile(r'^\s*4\.2\.?\s*(Dawkowanie|Dawkowanie\s+i\s+spos[oó]b\s+podawania)\b', re.I | re.M)
+# zapasowe: nagłówek rozbity na kilka linii („4.1” / „Wskazania do stosowania”) albo wielkimi literami
+POCZATEK2 = re.compile(r'(?<![\w.])4\s?\.\s?1\.?\s*W\s*S?\s*kazania(?:\s+do\s+stosowania)?', re.I)
+KONIEC2 = re.compile(r'(?<![\w.])4\s?\.\s?2\.?\s*Dawkowanie', re.I)
 
 
 def wytnij_41(tekst):
     m = POCZATEK.search(tekst)
+    k = KONIEC.search(tekst, m.end()) if m else None
     if not m:
-        return None
-    k = KONIEC.search(tekst, m.end())
+        m = POCZATEK2.search(tekst)
+        if not m:
+            return None
+        k = KONIEC2.search(tekst, m.end())
     fragment = tekst[m.end(): k.start() if k else m.end() + 6000]
     fragment = re.sub(r'\f', '\n', fragment)
     fragment = re.sub(r'^\s*\d+\s*$', '', fragment, flags=re.M)              # numery stron
@@ -206,7 +212,26 @@ def przetworz(url):
     return url, {'status': 'ok', 'tekst': fr[:8000], 'wskazania': podziel(fr)}
 
 
+def plik_symulatora(dane, cel):
+    """Wersja dla programu (bez surowego tekstu): {id produktu: [[wskazanie, wiek], ...]} – tylko udane ekstrakcje."""
+    w = {}
+    for pid, url in dane['produkty'].items():
+        c = dane['chpl'].get(url, {})
+        if c.get('status') == 'ok' and c.get('wskazania'):
+            w[pid] = [[x['t'], x.get('wiek', '')] for x in c['wskazania']]
+    wynik = {'meta': {'schemat': 'symulator-wskazania-chpl-min/1', 'utworzono': dane['meta'].get('utworzono', ''),
+                      'produkty': len(w), 'zrodlo': 'ChPL pkt 4.1 (RPL/EMA)'}, 'w': w}
+    with open(cel, 'w', encoding='utf-8') as f:
+        json.dump(wynik, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+    print(f'{cel}: {len(w)} produktów')
+
+
 def main():
+    if '--tylko-symulator' in sys.argv:          # bez pobierania: wskazania_chpl.json → symulator_wskazania_chpl.json
+        with open('wskazania_chpl.json', encoding='utf-8') as f:
+            plik_symulatora(json.load(f), 'symulator_wskazania_chpl.json')
+        return
     arg = [a for a in sys.argv[1:] if not a.startswith('--')]
     zrodlo = arg[0] if arg else 'symulator_leki.json'
     cel = arg[1] if len(arg) > 1 else 'wskazania_chpl.json'
@@ -244,6 +269,7 @@ def main():
         json.dump(dane, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
     print('Statusy:', statusy)
+    plik_symulatora(dane, os.path.join(os.path.dirname(os.path.abspath(cel)), 'symulator_wskazania_chpl.json'))
 
 
 if __name__ == '__main__':

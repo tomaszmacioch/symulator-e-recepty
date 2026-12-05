@@ -95,8 +95,10 @@ function pobierzJson(plik) {
 function zaladujDane(komunikat) {
   wczytywanie(komunikat || 'Wczytywanie bazy leków i pacjentów…');
   var surowce = pobierzJson('symulator_surowce.json').catch(function () { return { surowce: [] }; });   // brak słownika nie blokuje programu
-  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json'), surowce]).then(function (w) {
+  var chpl = pobierzJson('symulator_wskazania_chpl.json').catch(function () { return { w: {} }; });
+  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json'), surowce, chpl]).then(function (w) {
     przygotujLeki(w[0]);
+    rozwinWskazaniaChpl(w[3] && w[3].w);
     stan.surowce = (w[2] && w[2].surowce) || [];
     stan.skladniki = null;   // słownik składników leku recepturowego budowany przy pierwszym użyciu
     stan.pacjenci = (w[1].pacjenci || []).slice();
@@ -127,6 +129,33 @@ var KONIEC_CHPL = /\s*[-–]?\s*w przypadkach innych niż (?:określone |określ
 function porzadkujWskazanie(t) {
   t = String(t || '').replace(KONIEC_CHPL, '').trim();
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
+/** „We wszystkich zarejestrowanych wskazaniach…” → wskazania z ChPL (pkt 4.1), każde z tym samym poziomem i ceną
+ *  (jak w gabinecie). Gdy ChPL nie udało się odczytać, zostaje zdanie z obwieszczenia. */
+var WSZYSTKIE_ZAREJESTROWANE = /wszystkich\s+zarejestrowanych\s+wskazaniach/i;
+function rozwinWskazaniaChpl(mapa) {
+  if (!mapa || !stan.leki) return;
+  var n = 0;
+  stan.leki.forEach(function (p) {
+    var lista = mapa[String(p.id)];
+    if (!lista || !lista.length) return;
+    p.op.forEach(function (o) {
+      if (!o.r || !o.r.poz) return;
+      o.r.poz.forEach(function (z) {
+        if (!z.w || !z.w.some(function (x) { return WSZYSTKIE_ZAREJESTROWANE.test(x.t); })) return;
+        var nowe = [];
+        z.w.forEach(function (x) {
+          if (!WSZYSTKIE_ZAREJESTROWANE.test(x.t)) { nowe.push(x); return; }
+          lista.forEach(function (c) { nowe.push({ t: c[0], wiek: c[1] || '', poza: false, chpl: true }); });
+          n++;
+        });
+        z.w = nowe;
+      });
+    });
+  });
+  stan.indeksWskazan = null;
+  stan.wskazaniaChpl = n;
 }
 
 function przygotujLeki(dane) {

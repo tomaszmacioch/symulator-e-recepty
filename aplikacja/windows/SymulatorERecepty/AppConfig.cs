@@ -20,7 +20,7 @@ namespace SymulatorERecepty
             "https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/";
 
         /// <summary>Pliki danych: baza leków (obwieszczenie + RPL) i fikcyjni pacjenci.</summary>
-        public static readonly string[] PlikiDanych = { "symulator_leki.json", "pacjenci.json", "symulator_surowce.json" };
+        public static readonly string[] PlikiDanych = { "symulator_leki.json", "pacjenci.json", "symulator_surowce.json", "symulator_wskazania_chpl.json" };
 
         /// <summary>
         /// Wirtualny adres interfejsu. Domena .example jest zarezerwowana (nigdy nie istnieje

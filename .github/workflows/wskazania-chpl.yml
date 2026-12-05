@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add wskazania_chpl.json
+          git add wskazania_chpl.json symulator_wskazania_chpl.json
           if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
           git commit -m "Wskazania z ChPL (pkt 4.1) – aktualizacja automatyczna"
           git push
