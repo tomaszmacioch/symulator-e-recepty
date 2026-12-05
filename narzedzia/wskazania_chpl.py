@@ -208,7 +208,10 @@ def przetworz(url):
         return url, {'status': 'brak_tekstu', 'blad': 'PDF bez warstwy tekstowej (skan?)'}
     fr = wytnij_41(tekst)
     if not fr:
-        return url, {'status': 'brak_4_1', 'poczatek': tekst[:1500]}
+        i = re.search(r'wskaz', tekst, re.I)
+        j = re.search(r'4\s*[.,]\s*1', tekst)
+        return url, {'status': 'brak_4_1', 'poczatek': tekst[:600], 'okolica_wskaz': tekst[max(0, i.start() - 200): i.start() + 400] if i else '',
+                     'okolica_41': tekst[max(0, j.start() - 100): j.start() + 300] if j else '', 'dlugosc': len(tekst)}
     return url, {'status': 'ok', 'tekst': fr[:8000], 'wskazania': podziel(fr)}
 
 
