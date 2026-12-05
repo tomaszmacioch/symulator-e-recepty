@@ -1,0 +1,717 @@
+# Leksykon pojęć klinicznych → ICD-10 (polska wersja 2008, CeZ) dla automatycznego dopasowania wskazań.
+# Kolumny (separator ;): wzorzec;kody;pojecie;pewnosc
+# wzorzec: dopasowanie do tekstu wskazania zapisanego małymi literami; ~ = dowolna końcówka wyrazu (litery, także polskie),
+#          spacja = jeden lub więcej znaków niebędących literą ani cyfrą; | = alternatywa; (…) = grupa; ? = opcjonalnie.
+#          Początek wzorca musi wypaść na początku wyrazu. Przy nakładaniu się dopasowań wygrywa dłuższe.
+# kody:    rozdzielone spacją; zakres „X00-X99” obejmuje kategorie zakresu; kod 3-znakowy obejmuje swoje podkategorie.
+#          Wiersz zaczynający się od „!” to skrót (np. !AML): dopasowanie do tekstu oryginalnego z rozróżnieniem wielkości liter,
+#          jako całe słowo (np. „AML” nie trafia w „amlodypinę”).
+# pewnosc: 0–1 (0.9 nazwa choroby jednoznaczna; 0.7 pojęcie szersze lub zależne od kontekstu; 0.5 objaw/ogólne).
+#
+# --- układ krążenia
+nadciśnieni~ (tętnicz~ )?(samoistn~|pierwotn~)|(samoistn~|pierwotn~) nadciśnieni~;I10;nadciśnienie samoistne;0.9
+nadciśnieni~|przeciwnadciśnieniow~|hipertensj~;I10-I15;nadciśnienie tętnicze;0.8
+nadciśnieni~ (tętnicz~ )?(w ciąży|u kobiet w ciąży|ciężarn~|indukowan~ ciąż~)|stan~ przedrzucawkow~;O10-O16;nadciśnienie w ciąży;0.9
+nadciśnieni~ (tętnicz~ )?płucn~|tętnicz~ nadciśnieni~ płucn~;I27.0 I27.2;nadciśnienie płucne;0.9
+nadciśnieni~ wrotn~;K76.6;nadciśnienie wrotne;0.9
+nadciśnieni~ (wewnątrzgałk~|śródgałk~|oczn~)|podwyższon~ ciśnieni~ (wewnątrzgałk~|śródgałk~);H40.0;nadciśnienie oczne;0.9
+nadciśnieni~ wewnątrzczaszk~|zwiększon~ ciśnieni~ wewnątrzczaszk~|obrzęk~ mózgu;G93.2 G93.6;nadciśnienie wewnątrzczaszkowe / obrzęk mózgu;0.8
+niewydolnoś~ (serca|krążenia|mięśnia sercowego|skurczow~ lewej komory)|niewydolnością skurczową;I50;niewydolność serca;0.9
+dysfunkcj~ (skurczow~ )?lewej komory|frakcj~ wyrzutow~;I50.1 I51.9;dysfunkcja lewej komory;0.7
+dławic~ piersiow~|chorob~ wieńcow~|chorob~ niedokrwienn~ serca|niedokrwienn~ chorob~ serca|choroby niedokrwiennej serca;I20-I25;choroba niedokrwienna serca;0.9
+dławic~ piersiow~ stabiln~|stabiln~ dławic~;I20.8 I25;dławica stabilna;0.9
+niestabiln~ dławic~|ostr~ zesp~ wieńcow~|ostrym zespole wieńcowym;I20.0 I21 I24;ostry zespół wieńcowy;0.9
+zawał~ (mięśnia sercowego|serca);I21 I22 I25.2;zawał serca;0.9
+(przebyt~|po) zawal~|stan~ po zawale;I25.2;przebyty zawał serca;0.9
+migotani~ przedsionków|trzepotani~ przedsionków;I48;migotanie/trzepotanie przedsionków;0.9
+zaburze~ rytmu( serca)?|arytmi~|niemiarow~;I47-I49;zaburzenia rytmu serca;0.8
+częstoskurcz~ nadkomorow~|nadkomorow~ (zaburze~|częstoskurcz~|tachyarytmi~|arytmi~);I47.1;zaburzenia nadkomorowe;0.9
+częstoskurcz~ komorow~|komorow~ (zaburze~|częstoskurcz~|arytmi~|tachyarytmi~)|migotani~ komór;I47.2 I49.0;zaburzenia komorowe;0.9
+ekstrasystol~|skurcz~ dodatkow~|pobudze~ przedwczesn~;I49.1 I49.3 I49.4;skurcze dodatkowe;0.9
+wolff~ parkinson~ white~;I45.6;zespół WPW;0.9
+bradykardi~|blok~ przedsionkowo;I44 R00.1;bradykardia/bloki;0.7
+kardiomiopati~;I42;kardiomiopatia;0.9
+zapaleni~ (mięśnia sercowego|osierdzia);I30 I40;zapalenie mięśnia sercowego/osierdzia;0.9
+zapaleni~ wsierdzia;I33;zapalenie wsierdzia;0.9
+gorącz~ reumatyczn~|zapaleni~ serca w przebiegu gorączki;I00-I02;gorączka reumatyczna;0.9
+zastawk~ (mechaniczn~|sztuczn~)|wszczepieni~ zastawki|protez~ zastawk~;Z95.2;sztuczna zastawka serca;0.8
+wad~ zastawk~|wadą zastawkową|zwężeni~ zastawki;I34-I37 I05-I08;wady zastawkowe;0.8
+przetrwał~ przew~ tętnicz~|przewodu tętniczego;Q25.0;przetrwały przewód tętniczy;0.9
+zakrzepic~ żył~ głęboki~|zakrzepic~ żyln~|zakrzepow~ zapaleni~ żył;I80 I82;zakrzepica żył;0.9
+zatorowoś~ płucn~|zator~ płucn~|zatorowości płucnej;I26;zatorowość płucna;0.9
+żyln~ chorob~ zakrzepowo|żyln~ (powikła~ )?zakrzepowo|choroby zakrzepowo zatorowej|zakrzepowo zatorow~|zmian~ zakrzepowo;I26 I80 I82;żylna choroba zakrzepowo-zatorowa;0.8
+zatorowoś~ (systemow~|obwodow~)|zator~ obwodow~;I74;zatorowość obwodowa;0.9
+udar~ (mózgu|niedokrwienn~)|udarom|udarów|incydent~ (naczyniowo )?mózgow~;I63 I64;udar mózgu;0.9
+przemijając~ niedokrwieni~ mózgu;G45;TIA;0.8
+krwotok~ podpajęczynówkow~;I60;krwotok podpajęczynówkowy;0.9
+miażdżyc~|miażdżycow~;I70;miażdżyca;0.8
+chorob~ (tętnic|naczyń) obwodowych|zarostow~ miażdżyc~|chromani~ przestankow~;I70.2 I73.9;choroba tętnic obwodowych;0.8
+niedokrwieni~ kończyn~|krytyczn~ niedokrwieni~;I70.2 I74.3 I74.4;niedokrwienie kończyn;0.9
+chorob~ raynaud~|zesp~ raynaud~|objaw~ raynaud~;I73.0;zespół Raynauda;0.9
+żylak~ (kończyn~ )?(dolnych|podudzi)|przewlekł~ niewydolnoś~ żyln~|niewydolnoś~ żyln~;I83 I87.2;przewlekła niewydolność żylna;0.9
+żylak~ przełyku;I85;żylaki przełyku;0.9
+hemoroid~|guzk~ krwawnicz~|żylak~ odbytu;I84;guzki krwawnicze;0.9
+niedociśnieni~ ortostatyczn~|hipotoni~ ortostatyczn~;I95.1;niedociśnienie ortostatyczne;0.9
+niedociśnieni~|hipotoni~ tętnicz~;I95;niedociśnienie;0.7
+wstrząs~ (kardiogenn~|septyczn~|hipowolemiczn~)?;R57;wstrząs;0.6
+zatrzymani~ krążenia|resuscytacj~;I46;zatrzymanie krążenia;0.8
+# --- metabolizm, endokrynologia
+cukrzyc~|przeciwcukrzycow~|glikemi~ (na czczo|po posiłku)|kontrol~ glikemii|wyrównani~ glikemii;E10-E14;cukrzyca;0.8
+cukrzyc~ (typu (1|i)|insulinozależn~)|(typu (1|i)) cukrzyc~;E10;cukrzyca typu 1;0.9
+cukrzyc~ (typu (2|ii)|insulinoniezależn~)|(typu (2|ii)) cukrzyc~;E11;cukrzyca typu 2;0.9
+cukrzyc~ ciążow~|cukrzyc~ w ciąży;O24;cukrzyca w ciąży;0.9
+nefropati~ cukrzycow~|cukrzycow~ chorob~ nerek;E10.2 E11.2 E14.2 N08.3;nefropatia cukrzycowa;0.9
+(poli)?neuropati~ cukrzycow~|cukrzycow~ (poli)?neuropati~;E10.4 E11.4 E14.4 G63.2;neuropatia cukrzycowa;0.9
+retinopati~ cukrzycow~|cukrzycow~ obrzęk~ plamki;E10.3 E11.3 E14.3 H36.0;retinopatia cukrzycowa;0.9
+stop~ cukrzycow~;E10.5 E11.5 E14.5;stopa cukrzycowa;0.9
+hipoglikemi(?!zuj)~;E16.0 E16.1 E16.2;hipoglikemia;0.9
+hiperinsulinizm~;E16.1;hiperinsulinizm;0.9
+insulinooporn~;E88.8 E16.8;insulinooporność;0.7
+niedoczynnoś~ tarczycy|niedoczynności tarczycy|hipotyreoz~|obrzęk~ śluzowat~;E03 E89.0;niedoczynność tarczycy;0.9
+nadczynnoś~ tarczycy|tyreotoksykoz~|hipertyreoz~;E05;nadczynność tarczycy;0.9
+chorob~ gravesa|gravesa basedowa;E05.0;choroba Gravesa-Basedowa;0.9
+hashimoto~;E06.3;choroba Hashimoto;0.9
+wol~ (tarczycy|guzkow~|obojętn~|miąższow~)|wola;E04 E01;wole;0.8
+niedoczynnoś~ przytarczyc|niedoczynności przytarczyc|hipoparatyreoz~;E20 E89.2;niedoczynność przytarczyc;0.9
+nadczynnoś~ przytarczyc|nadczynności przytarczyc|hiperparatyreoz~;E21;nadczynność przytarczyc;0.9
+wtórn~ nadczynnoś~ przytarczyc|wtórnej nadczynności przytarczyc;N25.8 E21.1;wtórna nadczynność przytarczyc;0.9
+osteodystrofi~ nerkow~;N25.0;osteodystrofia nerkowa;0.9
+niedoczynnoś~ kory nadnerczy|niewydolnoś~ kory nadnerczy|niewydolności kory nadnerczy|chorob~ addisona|niewydolnoś~ nadnerczy;E27.1 E27.4 E27.2;niedoczynność kory nadnerczy;0.9
+wrodzon~ przerost~ nadnerczy;E25.0;wrodzony przerost nadnerczy;0.9
+zesp~ cushinga|chorob~ cushinga;E24;zespół Cushinga;0.9
+akromegali~|gigantyzm~;E22.0;akromegalia;0.9
+hiperprolaktynemi~|mlekotok~;E22.1 N64.3;hiperprolaktynemia;0.9
+moczówk~ prost~ (przysadkow~|ośrodkow~|centraln~)?;E23.2;moczówka prosta;0.9
+moczówk~ (prost~ )?nerkopochodn~;N25.1;moczówka nerkopochodna;0.9
+niedob~ hormonu wzrostu|somatotropin~|niskoros~|zahamowani~ wzrastania|zaburze~ wzrastania;E23.0 E34.3;niedobór hormonu wzrostu/niskorosłość;0.8
+zesp~ turnera;Q96;zespół Turnera;0.9
+zesp~ pradera;Q87.1;zespół Pradera-Williego;0.9
+przedwczesn~ dojrzewani~|dojrzewani~ płciow~ przedwczesn~;E30.1;przedwczesne dojrzewanie;0.9
+hipogonadyzm~|niedob~ testosteronu;E23.0 E29.1;hipogonadyzm;0.9
+otyłoś~|nadwag~;E66;otyłość;0.9
+osteoporoz~|złamani~ osteoporotyczn~|utrat~ masy kostnej|ubyt~ masy kostnej;M80-M81;osteoporoza;0.9
+osteoporoz~ (pomenopauzaln~|postmenopauzaln~)|pomenopauzaln~ osteoporoz~;M80.0 M81.0;osteoporoza pomenopauzalna;0.9
+osteoporoz~ (posteroidow~|wywołan~ (przez )?(glikokortykosteroid~|kortykosteroid~))|steroidow~ osteoporoz~;M81.4 M80.4;osteoporoza posteroidowa;0.9
+chorob~ pageta;M88;choroba Pageta kości;0.9
+osteomalacj~;M83;osteomalacja;0.9
+krzywic~;E55.0;krzywica;0.9
+niedob~ witaminy d|niedoborem witaminy d;E55;niedobór witaminy D;0.9
+hipokalcemi~|tężyczk~;E83.5 R29.0;hipokalcemia;0.9
+hiperkalcemi~;E83.5;hiperkalcemia;0.9
+hiperfosfatemi~;E83.3;hiperfosfatemia;0.9
+hipofosfatemi~;E83.3;hipofosfatemia;0.9
+hipokaliemi~|niedob~ potasu;E87.6;hipokaliemia;0.9
+hiperkaliemi~;E87.5;hiperkaliemia;0.9
+hiponatremi~;E87.1;hiponatremia;0.9
+niedob~ magnezu|hipomagnezemi~;E83.4;niedobór magnezu;0.9
+kwasic~ (metaboliczn~)?;E87.2;kwasica;0.8
+odwodnieni~|hipowolemi~;E86;odwodnienie;0.9
+hiperurykemi~|skaz~ moczanow~|złog~ moczanow~;E79.0 M10;hiperurykemia;0.9
+dn~ moczanow~|napad~ dny|dny moczanowej;M10;dna moczanowa;0.9
+hipercholesterolemi~|hiperlipidemi~|hiperlipoproteinemi~|dyslipidemi~|zaburze~ lipidow~|stężeni~ (całkowitego )?cholesterolu|cholesterolu ldl|ldl c|stężeni~ ldl;E78;zaburzenia lipidowe;0.9
+hipercholesterolemi~ (rodzinn~|pierwotn~|czyst~)|rodzinn~ hipercholesterolemi~|pierwotn~ hipercholesterolemi~|homozygotyczn~ hipercholesterolemi~|heterozygotyczn~ hipercholesterolemi~;E78.0;hipercholesterolemia pierwotna/rodzinna;0.9
+hipertriglicerydemi~|stężeni~ triglicerydów;E78.1;hipertriglicerydemia;0.9
+(hiperlipidemi~|dyslipidemi~|hipercholesterolemi~) mieszan~|mieszan~ (hiperlipidemi~|dyslipidemi~);E78.2;hiperlipidemia mieszana;0.9
+mukowiscydoz~|zwłóknieni~ torbielowat~;E84;mukowiscydoza;0.9
+fenyloketonuri~|hiperfenyloalaninemi~;E70.0 E70.1;fenyloketonuria;0.9
+niedob~ hydroksylazy tyrozyny;E70.2;niedobór hydroksylazy tyrozyny;0.8
+chorob~ wilsona;E83.0;choroba Wilsona;0.9
+hemochromatoz~|przeładowani~ żelazem|nadmiar~ żelaza;E83.1;przeładowanie żelazem;0.9
+chorob~ gauchera;E75.2;choroba Gauchera;0.9
+chorob~ fabry~;E75.2;choroba Fabry'ego;0.9
+porfiri~;E80;porfiria;0.9
+amyloidoz~;E85;amyloidoza;0.9
+niedożywieni~|wyniszczeni~|kacheksj~;E40-E46 R64;niedożywienie;0.8
+zaburze~ wchłaniania|zesp~ złego wchłaniania;K90;zaburzenia wchłaniania;0.8
+celiaki~;K90.0;celiakia;0.9
+niedob~ witaminy b ?12|niedob~ (witaminy )?b12|niedokrwistoś~ (złośliw~|addisona|biermera);D51 E53.8;niedobór witaminy B12;0.9
+niedob~ kwasu foliowego;D52 E53.8;niedobór kwasu foliowego;0.9
+niedob~ witaminy k|hipoprotrombinemi~;E56.1 D68.4;niedobór witaminy K;0.9
+niedob~ witamin~|awitaminoz~|hipowitaminoz~;E50-E56;niedobór witamin;0.7
+niedob~ cynku;E60;niedobór cynku;0.9
+menopauz~|klimakteri~|okres~ (około|po)menopauzaln~|objaw~ wypadowe;N95.1;objawy menopauzy;0.8
+niedob~ estrogen~;E28.3 N95.1;niedobór estrogenów;0.8
+# --- krew
+niedokrwistoś~|anemi~;D50-D64;niedokrwistość;0.8
+niedokrwistoś~ (z niedoboru żelaza|syderopeniczn~)|niedob~ żelaza;D50 E61.1;niedobór żelaza;0.9
+niedokrwistoś~ (w przebiegu )?(przewlekł~ chorob~ nerek|nerkow~)|niedokrwistoś~ u (chorych|pacjentów) z przewlekłą niewydolnością nerek;D63.8 N18;niedokrwistość nerkopochodna;0.9
+niedokrwistoś~ hemolityczn~|anemi~ hemolityczn~|hemoliz~;D55-D59;niedokrwistość hemolityczna;0.9
+niedokrwistoś~ aplastyczn~|anemi~ aplastyczn~|aplazj~ (szpiku|układu czerwonokrwinkowego)|hipoplazj~ szpiku;D60 D61;aplazja szpiku;0.9
+talasemi~;D56;talasemia;0.9
+niedokrwistoś~ sierpowat~;D57;niedokrwistość sierpowatokrwinkowa;0.9
+neutropeni~|agranulocytoz~;D70;neutropenia;0.9
+gorączk~ neutropeniczn~|neutropeni~ z gorączką;D70 R50.9;gorączka neutropeniczna;0.9
+małopłytkowoś~|trombocytopeni~;D69.6 D69.5;małopłytkowość;0.9
+(samoistn~|immunologiczn~|idiopatyczn~) (plamic~ )?małopłytkow~;D69.3;immunologiczna małopłytkowość;0.9
+plamic~ (henocha|schönleina|schoenleina)|henoch~|zapaleni~ naczyń (spowodowan~ )?iga|iga vasculitis;D69.0;plamica Schönleina-Henocha;0.9
+hemofili~;D66 D67 D68.0;hemofilia;0.9
+chorob~ von willebranda;D68.0;choroba von Willebranda;0.9
+zesp~ antyfosfolipidow~;D68.8;zespół antyfosfolipidowy;0.9
+trombofili~|niedob~ białka (c|s)|niedob~ antytrombiny|czynnik~ v leiden;D68.8;trombofilia;0.9
+zaburze~ krzepnięcia|skaz~ krwotoczn~|krwawieni~ (u pacjentów )?z niedoborem czynnik~;D65-D69;zaburzenia krzepnięcia;0.7
+zesp~ mielodysplastyczn~;D46;zespół mielodysplastyczny;0.9
+czerwienic~ prawdziw~;D45;czerwienica prawdziwa;0.9
+nadpłytkowoś~ samoistn~|trombocytemi~ samoistn~;D47.3;nadpłytkowość samoistna;0.9
+zesp~ hemofagocytow~|limfohistiocytoz~ hemofagocytow~;D76.1 D76.2;zespół hemofagocytowy;0.9
+zesp~ poems;D47.7 C90.0;zespół POEMS;0.8
+gammapati~ monoklonaln~;D47.2;gammapatia monoklonalna;0.9
+methemoglobinemi~;D74;methemoglobinemia;0.9
+limfopeni~|niedob~ odporności|niedoborami odporności|niedobor~ odporności|niedoborem odporności|zesp~ niedoboru odporności|hipogammaglobulinemi~|agammaglobulinemi~;D80-D84;niedobór odporności;0.9
+autoimmunizacyjn~ zesp~ limfoproliferacyjn~;D89.8;autoimmunologiczny zespół limfoproliferacyjny;0.8
+# --- nowotwory
+nowotw~ złośliw~|chorob~ nowotworow~|chor~ (z )?nowotwor~|onkologiczn~|chorobą nowotworową|nowotworow~ (proces~|chorob~)|przeciwnowotworow~|chemioterapi~|raka|rak~ (?!piersi|prostaty|gruczołu|płuc|jelita|okrężnicy|odbytnicy|żołądka|trzustki|jajnika|szyjki|trzonu|endometrium|nerki|pęcherza|tarczycy|wątroby|skóry|przełyku|głowy);C00-C97;nowotwory złośliwe;0.6
+rak~ piersi|nowotw~ (złośliw~ )?piersi|raka piersi|guz~ piersi;C50;rak piersi;0.9
+rak~ (trzonu macicy|endometrium)|endometrium rak~;C54;rak trzonu macicy;0.9
+rak~ jajnik~|nowotw~ jajnik~;C56;rak jajnika;0.9
+rak~ szyjki macicy;C53;rak szyjki macicy;0.9
+rak~ (gruczołu krokowego|prostaty)|raka (gruczołu krokowego|prostaty)|gruczolakorak~ (gruczołu krokowego|prostaty);C61;rak gruczołu krokowego;0.9
+rak~ płuc|niedrobnokomórkow~|drobnokomórkow~ rak~|nowotw~ płuc;C34;rak płuca;0.9
+rak~ (jelita grubego|okrężnicy|odbytnicy|okrężnicy i odbytnicy)|rak~ jelita|nowotw~ jelita grubego;C18-C20;rak jelita grubego;0.9
+rak~ żołądka|nowotw~ żołądka;C16;rak żołądka;0.9
+rak~ przełyku;C15;rak przełyku;0.9
+rak~ trzustki|nowotw~ trzustki;C25;rak trzustki;0.9
+rak~ wątrobowokomórkow~|rak~ wątroby|pierwotn~ rak~ wątroby;C22.0 C22;rak wątroby;0.9
+rak~ (nerki|nerkowokomórkow~)|nerkowokomórkow~;C64;rak nerki;0.9
+rak~ pęcherza( moczowego)?|nowotw~ pęcherza moczowego|rak~ urotelia~;C67;rak pęcherza moczowego;0.9
+rak~ tarczycy;C73;rak tarczycy;0.9
+rak~ (głowy i szyi|krtani|jamy ustnej|gardła)|płaskonabłonkow~ rak~ głowy;C00-C14 C32;rak głowy i szyi;0.9
+czerniak~|melanoma;C43;czerniak;0.9
+rak~ (podstawnokomórkow~|kolczystokomórkow~) (skóry)?|rak~ skóry|nowotw~ skóry;C44;rak skóry;0.9
+mięsak~|guz~ podścieliskow~;C49 C48;mięsak;0.9
+białaczk~;C91-C95;białaczka;0.9
+przewlekł~ białaczk~ szpikow~;C92.1;przewlekła białaczka szpikowa;0.9
+przewlekł~ białaczk~ limfocytow~;C91.1;przewlekła białaczka limfocytowa;0.9
+ostr~ białaczk~ limfoblastyczn~;C91.0;ostra białaczka limfoblastyczna;0.9
+ostr~ białaczk~ szpikow~;C92.0;ostra białaczka szpikowa;0.9
+białaczk~ z dużych granularnych limfocytów;C91.7;białaczka z dużych ziarnistych limfocytów;0.8
+chłoniak~|chłoniaki;C81-C85 C88;chłoniaki;0.9
+chłoniak~ hodgkin~|chorob~ hodgkin~|ziarnic~ złośliw~;C81;chłoniak Hodgkina;0.9
+chłoniak~ nieziarnicz~|chłoniak~ (rozlan~|grudkow~|z komórek)|non hodgkin~;C82-C85;chłoniaki nieziarnicze;0.9
+ziarniniak~ grzybiast~|mycosis fungoides;C84.0;ziarniniak grzybiasty;0.9
+szpiczak~|plazmocytom~;C90;szpiczak;0.9
+makroglobulinemi~ waldenstr~;C88.0;makroglobulinemia Waldenströma;0.9
+nowotw~ neuroendokryn~|guz~ neuroendokryn~|rakowia~|guz~ (hormonalnie )?czynn~ (żołądka|jelit|trzustki)|zesp~ rakowiak~;C17 C25.4 E34.0;nowotwory neuroendokrynne;0.8
+przerzut~ (do )?kości|przerzut~ (nowotworow~ )?w kościach|przerzutów do kości;C79.5;przerzuty do kości;0.9
+przerzut~ (w|do) (ośrodkow~ układ~ nerwow~|mózgu)|przerzutów do mózgu;C79.3;przerzuty do OUN;0.9
+przerzut~|rozsian~ (chorob~ )?nowotwor~|zaawansowan~ (postać )?(chorob~ )?nowotwor~;C77-C80;przerzuty;0.6
+stwardnieni~ guzowat~;Q85.1;stwardnienie guzowate;0.9
+limfangioleiomiomatoz~;D48.1 J84.8;limfangioleiomiomatoza;0.8
+nowotw~ (z )?epitelioidn~ komórek przynaczyniow~;D48.1;PEComa;0.7
+nerwiakowłókniakowatoś~|neurofibromatoz~;Q85.0;nerwiakowłókniakowatość;0.9
+mięśniak~ macicy|mięśniaków macicy;D25;mięśniaki macicy;0.9
+naczyniak~ płask~;Q82.5;naczyniak płaski;0.9
+naczyniak~ (jamist~|niemowlęc~)?|naczyniaków;D18.0;naczyniak;0.8
+zesp~ klippel~|klippel~ trénaunay~|klippel~ trenaunay~;Q87.2;zespół Klippla-Trenaunaya;0.9
+zesp~ gumiast~ zmian barwnikow~|blue rubber bleb;Q27.3 Q82.8;zespół niebieskich gumiastych znamion;0.7
+ból~ (w przebiegu )?(chorób |choroby )?nowotworow~|ból~ nowotworow~|ból~ przebijając~|ból~ spowodowan~ procesem nowotworowym;R52.1 R52.2 C80;ból nowotworowy;0.8
+# --- układ oddechowy, laryngologia
+astm~|przeciwastmatyczn~|skurcz~ oskrzeli (wywołan~ )?wysiłk~|stan~ astmatyczn~;J45 J46;astma;0.9
+przewlekł~ obturacyjn~ chorob~ płuc|przewlekłej obturacyjnej choroby płuc;J44;POChP;0.9
+obturacyjn~ chorob~ płuc|obturacyjne choroby płuc|obturacj~ oskrzeli|skurcz~ oskrzeli|zwężeni~ oskrzeli|rozkurcz~ oskrzeli;J44 J45 J98.0;obturacja oskrzeli;0.7
+rozedm~ płuc;J43;rozedma płuc;0.9
+przewlekł~ zapaleni~ oskrzeli|zaostrzeni~ przewlekłego zapalenia oskrzeli;J41 J42 J44.1;przewlekłe zapalenie oskrzeli;0.9
+ostr~ zapaleni~ oskrzeli|zapaleni~ oskrzeli|zapaleni~ oskrzelików;J20 J21 J40;zapalenie oskrzeli;0.8
+eozynofilow~ zapaleni~ oskrzeli;J45.0 J82;eozynofilowe zapalenie oskrzeli;0.7
+rozstrzeni~ oskrzeli;J47;rozstrzenie oskrzeli;0.9
+zapaleni~ płuc|zapaleniu płuc|zapalenia płuc|zapaleniem płuc|pneumoni~;J12-J18;zapalenie płuc;0.9
+pozaszpitaln~ zapaleni~ płuc|zewnątrzszpitaln~ zapaleni~ płuc|pozaszpitalnego zapalenia płuc;J13-J18;pozaszpitalne zapalenie płuc;0.9
+zakażeni~ dolnych dróg oddechowych|zakażeniach dolnych dróg oddechowych;J20-J22 J12-J18;zakażenia dolnych dróg oddechowych;0.8
+zakażeni~ (górnych )?dróg oddechowych|zakażeni~ układu oddechowego|zakażeniach (górnych )?dróg oddechowych;J00-J06 J20-J22;zakażenia dróg oddechowych;0.7
+zakażeni~ górnych dróg oddechowych|zakażeniach górnych dróg oddechowych;J00-J06;zakażenia górnych dróg oddechowych;0.8
+zapaleni~ zatok|zatok przynosowych;J01 J32;zapalenie zatok;0.9
+ostr~ (bakteryjn~ )?zapaleni~ zatok;J01;ostre zapalenie zatok;0.9
+przewlekł~ zapaleni~ zatok|polip~ nosa|polipy nosa;J32 J33;przewlekłe zapalenie zatok / polipy nosa;0.9
+zapaleni~ (gardła|migdałków|gardła i migdałków)|angin~|zapaleniu gardła;J02 J03;zapalenie gardła i migdałków;0.9
+zapaleni~ krtani|krup~|podgłośniow~;J04 J05;zapalenie krtani;0.9
+zapaleni~ ucha środkowego|zapaleniu ucha środkowego;H65 H66;zapalenie ucha środkowego;0.9
+zapaleni~ ucha zewnętrznego|zapaleni~ przewodu słuchowego;H60;zapalenie ucha zewnętrznego;0.9
+alergiczn~ nieżyt~ nosa|alergiczn~ zapaleni~ (błony śluzowej )?nosa|nieżyt~ nosa|katar~ sienn~|pyłkowic~;J30;alergiczny nieżyt nosa;0.9
+(sezonow~|okresow~) (alergiczn~ )?nieżyt~ nosa|nieżyt~ nosa (i zapaleni~ spojówek )?wywołan~ (przez )?pyłk~|pyłk~ traw|pyłk~ drzew;J30.1 J30.2;sezonowy alergiczny nieżyt nosa;0.9
+(całoroczn~|przewlekł~) (alergiczn~ )?nieżyt~ nosa|roztocz~ kurzu;J30.3;całoroczny alergiczny nieżyt nosa;0.9
+naczynioruchow~ nieżyt~ nosa|niealergiczn~ nieżyt~ nosa;J30.0 J31.0;naczynioruchowy nieżyt nosa;0.9
+gruźlic~|przeciwprątkow~|prątk~ gruźlicy;A15-A19;gruźlica;0.9
+mykobakterioz~|mycobacterium (avium|chelonae|fortuitum|kansasii|marinum)|prątk~ (niegruźlicz~|atypow~);A31;mykobakteriozy atypowe;0.9
+sarkoidoz~;D86;sarkoidoza;0.9
+beryloz~;J63.2;beryloza;0.9
+pylic~;J60-J65;pylice płuc;0.8
+włóknieni~ płuc|zwłóknieni~ płuc|śródmiąższow~ chorob~ płuc;J84;choroby śródmiąższowe płuc;0.9
+dyskinez~ rzęsek;Q34.8;pierwotna dyskineza rzęsek;0.8
+wirus~ rs|syncytialn~ wirus~;J21.0 J12.1 B97.4;zakażenie RSV;0.9
+gryp~;J09-J11;grypa;0.9
+sars cov 2|koronawirus~;U07.1 U07.2;COVID-19;0.9
+kaszel~|kaszl~|przeciwkaszlow~;R05;kaszel;0.6
+wykrztuszani~|zalegającej wydzieliny|wydzielin~ (w )?drog~ oddechow~|mukolityczn~;R09.3 J98.8;zaleganie wydzieliny;0.5
+chorob~ płuc~|chorób płuc;J98.4;choroby płuc;0.4
+# --- przewód pokarmowy, wątroba
+chorob~ refluksow~|refluks~ żołądkowo|refluksow~ zapaleni~ przełyku|zgag~|zarzucani~ (kwaśnej )?treści;K21;choroba refluksowa przełyku;0.9
+eozynofilow~ zapaleni~ przełyku;K20;eozynofilowe zapalenie przełyku;0.9
+zapaleni~ przełyku;K20 K21.0;zapalenie przełyku;0.8
+wrz[oó]d~ (żołądka|dwunastnicy|trawienn~)|chorob~ wrzodow~|owrzodzeni~ (żołądka|dwunastnicy|przewodu pokarmowego|trawienn~)|owrzodzeń (żołądka|dwunastnicy|przewodu pokarmowego);K25-K28;choroba wrzodowa;0.9
+wrz[oó]d~ (dwunastnicy)|owrzodzeni~ dwunastnicy|choroby wrzodowej dwunastnicy;K26;wrzód dwunastnicy;0.9
+helicobacter pylori|h\. pylori|h pylori;K25-K29 B96.8;zakażenie Helicobacter pylori;0.8
+zesp~ zollingera|zollingera ellisona;E16.4;zespół Zollingera-Ellisona;0.9
+nadmiern~ wydzielani~ kwasu|nadkwaśnoś~;K31.8;nadkwaśność;0.6
+nieżyt~ żołądka|zapaleni~ (błony śluzowej )?żołądka|gastropati~;K29;zapalenie żołądka;0.9
+dyspepsj~|niestrawnoś~;K30;dyspepsja;0.9
+nudnoś~|wymiot~|przeciwwymiotn~;R11;nudności i wymioty;0.8
+chorob~ lokomocyjn~;T75.3;choroba lokomocyjna;0.9
+zaparci~|przeczyszczają~;K59.0;zaparcie;0.9
+zaparci~ (poopioidow~|wywołan~ (przez )?opioid~|opioidow~)|zaparciami poopioidowymi;K59.0 Y45.0;zaparcia poopioidowe;0.9
+biegunk~|przeciwbiegunkow~;A09 K52.9 K59.1;biegunka;0.8
+zesp~ jelita drażliwego;K58;zespół jelita drażliwego;0.9
+wrzodziejąc~ zapaleni~ (jelita grubego|okrężnicy|odbytnicy)|colitis ulcerosa;K51;wrzodziejące zapalenie jelita grubego;0.9
+chorob~ leśniowskiego|crohn~;K50;choroba Leśniowskiego-Crohna;0.9
+nieswoist~ zapaleni~ jelit|nieswoistych zapaleń jelit|zapaln~ chorob~ jelit;K50 K51 K52;nieswoiste zapalenia jelit;0.9
+eozynofilow~ zapaleni~ jelit~|eozynofilow~ zapaleni~ żołądka;K52.8;eozynofilowe zapalenie jelit;0.8
+mikroskopow~ zapaleni~ jelita|kolagenow~ zapaleni~ jelita;K52.8;mikroskopowe zapalenie jelita;0.9
+uchyłk~;K57;choroba uchyłkowa;0.9
+szczelin~ odbytu;K60.0 K60.1 K60.2;szczelina odbytu;0.9
+marskoś~ wątroby|marskości wątroby;K74 K70.3;marskość wątroby;0.9
+(pierwotn~ )?żółciow~ marskoś~ wątroby|pierwotn~ (żółciow~ )?zapaleni~ dróg żółciowych;K74.3;pierwotne żółciowe zapalenie dróg żółciowych;0.9
+pierwotn~ stwardniając~ zapaleni~ dróg żółciowych;K83.0;PSC;0.9
+encefalopati~ wątrobow~|śpiączk~ wątrobow~;K72;encefalopatia wątrobowa;0.9
+wodobrzusz~;R18;wodobrzusze;0.9
+cholestaz~|zastój żółci|świąd~ cholestatyczn~;K83.1 K71.0;cholestaza;0.8
+kamic~ (żółciow~|pęcherzyka żółciowego|dróg żółciowych)|kamieni~ żółciow~|złogów cholesterolowych;K80;kamica żółciowa;0.9
+zaburze~ czynności wątroby|chorob~ wątroby|uszkodzeni~ wątroby|niewydolnoś~ wątroby|hepatoprotekc~;K70-K77;choroby wątroby;0.7
+stłuszczeni~ wątroby|stłuszczeniow~ chorob~ wątroby;K76.0 K75.8;stłuszczenie wątroby;0.9
+alkoholow~ chorob~ wątroby;K70;alkoholowa choroba wątroby;0.9
+wirusow~ zapaleni~ wątroby typu b|wzw b|wirus~ zapalenia wątroby typu b;B16 B18.0 B18.1;WZW typu B;0.9
+wirusow~ zapaleni~ wątroby typu c|wzw c|wirus~ zapalenia wątroby typu c;B17.1 B18.2;WZW typu C;0.9
+autoimmunologiczn~ zapaleni~ wątroby|autoimmunizacyjn~ zapaleni~ wątroby;K75.4;autoimmunologiczne zapalenie wątroby;0.9
+przewlekł~ zapaleni~ trzustki;K86.1;przewlekłe zapalenie trzustki;0.9
+zewnątrzwydzielnicz~ niewydolnoś~ trzustki|niewydolnoś~ zewnątrzwydzielnicz~ trzustki|niewydolności trzustki;K86.8 K90.3;niewydolność zewnątrzwydzielnicza trzustki;0.9
+resekcj~ trzustki|stan~ po resekcji trzustki|pankreatektomi~;K91.8 Z90.4;stan po resekcji trzustki;0.8
+resekcj~ żołądka|gastrektomi~;K91.1 Z90.3;stan po resekcji żołądka;0.8
+zwężeni~ dróg żółciowych;K83.1;zwężenie dróg żółciowych;0.8
+afty|aft~|zapaleni~ jamy ustnej|zapaleni~ błony śluzowej jamy ustnej;K12;zapalenie jamy ustnej;0.9
+zapaleni~ dziąseł|zapaleni~ przyzębia|paradontoz~|periodontopati~;K05;zapalenie dziąseł/przyzębia;0.9
+suchoś~ (w )?jamie ustnej|kserostomi~;R68.2 K11.7;suchość jamy ustnej;0.9
+owsic~|owsik~|enterobius;B80;owsica;0.9
+glistnic~|glist~ ludzk~|ascaris;B77;glistnica;0.9
+tęgoryj~|ancylostoma|necator;B76;tęgoryjczyca;0.9
+tasiemc~|tenioz~|bąblowic~|echinococc~;B67 B68 B69 B70 B71;tasiemczyce;0.9
+węgorczyc~|strongyloid~;B78;węgorczyca;0.9
+włosogłówk~|trichuri~;B79;włosogłówczyca;0.9
+włośnic~|trichinell~;B75;włośnica;0.9
+robaczyc~|zarażeni~ (pasożyt~|robak~)|nicieni~|przywr~;B65-B83;robaczyce;0.8
+lamblioz~|giardi~;A07.1;lamblioza;0.9
+pełzakowic~|amebi~|entamoeba;A06;pełzakowica;0.9
+clostridi~ difficile|clostridioides difficile;A04.7;zakażenie C. difficile;0.9
+czerwonk~|shigell~;A03;czerwonka;0.9
+salmonell~;A01 A02;salmonelloza;0.9
+cholera|vibrio cholerae;A00;cholera;0.9
+zakażeni~ (przewodu pokarmowego|jelitow~|układu pokarmowego)|bakteryjn~ zakażeni~ jelit;A00-A09;zakażenia jelitowe;0.8
+zakażeni~ (w obrębie )?jamy brzusznej|zapaleni~ otrzewnej|wewnątrzbrzuszn~ zakażeni~;K65 K63.8;zakażenia wewnątrzbrzuszne;0.9
+# --- nerki i drogi moczowe
+przewlekł~ chorob~ nerek|przewlekłej choroby nerek;N18;przewlekła choroba nerek;0.9
+przewlekł~ niewydolnoś~ nerek|niewydolnoś~ nerek|niewydolności nerek|zaburze~ czynności nerek|niewydolnością nerek;N17-N19;niewydolność nerek;0.8
+ostr~ niewydolnoś~ nerek|ostr~ uszkodzeni~ nerek;N17;ostra niewydolność nerek;0.9
+dializ~|hemodializ~|leczeni~ nerkozastępcz~;Z49 Z99.2 N18;dializoterapia;0.8
+zesp~ nerczyc~|nerczyc~|nefrotyczn~;N04;zespół nerczycowy;0.9
+nefropati~ iga|iga nefropati~;N02;nefropatia IgA;0.8
+nefropati~ toczniow~|toczniow~ zapaleni~ nerek;M32.1 N08.5;nefropatia toczniowa;0.9
+kłębuszkow~ zapaleni~ nerek|glomerulopati~|kłębuszkowe zapalenie;N00-N08;kłębuszkowe zapalenie nerek;0.9
+renoprotekc~|nefroprotekc~|białkomocz~|proteinuri~;R80 N18;białkomocz / nefroprotekcja;0.6
+albuminuri~|mikroalbuminuri~;R80;albuminuria;0.7
+zakażeni~ (układu|dróg) moczow~|zakażeniach (układu|dróg) moczow~|zakażeń (układu|dróg) moczow~|bakteriomocz~;N39.0;zakażenie układu moczowego;0.9
+zapaleni~ pęcherza( moczowego)?;N30;zapalenie pęcherza moczowego;0.9
+odmiedniczkow~ zapaleni~ nerek|odmiedniczkowego zapalenia nerek;N10 N11 N12;odmiedniczkowe zapalenie nerek;0.9
+zapaleni~ cewki moczowej|nierzeżączkow~ zapaleni~ cewki;N34;zapalenie cewki moczowej;0.9
+rzeżączk~|neisseria gonorrhoeae|gonokok~;A54;rzeżączka;0.9
+zapaleni~ (gruczołu krokowego|prostaty)|bakteryjn~ zapaleni~ (gruczołu krokowego|prostaty);N41;zapalenie gruczołu krokowego;0.9
+łagodn~ rozrost~ (gruczołu krokowego|prostaty)|łagodnego rozrostu (gruczołu krokowego|prostaty)|przerost~ (gruczołu krokowego|prostaty);N40;łagodny rozrost gruczołu krokowego;0.9
+zesp~ pęcherza nadreaktywn~|pęcherz~ nadreaktywn~|nadreaktywnoś~ (mięśnia )?wypieracza|parci~ naglą~|nietrzymani~ moczu z parcia;N32.8 R32;pęcherz nadreaktywny;0.9
+nietrzymani~ moczu;N39.3 N39.4 R32;nietrzymanie moczu;0.9
+moczeni~ nocn~|moczenia nocnego;N39.4 F98.0;moczenie nocne;0.9
+neurogenn~ (dysfunkcj~ pęcherza|pęcherz~)|pęcherz~ neurogenn~;N31;pęcherz neurogenny;0.9
+kamic~ (nerkow~|moczow~|układu moczowego)|kamieni~ nerkow~|złogów w drogach moczowych;N20;kamica moczowa;0.9
+zaburze~ erekcji|zaburzeń erekcji|impotencj~;N48.4 F52.2;zaburzenia erekcji;0.9
+# --- ginekologia, położnictwo
+endometrioz~;N80;endometrioza;0.9
+niepłodnoś~|bezpłodnoś~|leczeni~ niepłodności|wspomagan~ rozrod~|zapłodnieni~ pozaustrojow~;N97 N46;niepłodność;0.9
+kontrolowan~ hiperstymulacj~ jajników|stymulacj~ (wzrostu )?pęcherzyków|indukcj~ owulacji|przedwczesn~ owulacj~|przedwczesnej owulacji|wywołani~ owulacji|desensytyzacj~ przysadki|desensybilizacj~ przysadki;N97 Z31;wspomagany rozród / stymulacja jajników;0.9
+brak~ owulacji|bezowulacyjn~|cykl~ bezowulacyjn~;N97.0;brak owulacji;0.9
+niewydolnoś~ (ciałka żółtego|fazy lutealnej)|niedob~ progesteronu|niedoborami progesteronu;N97.0 E28.8;niewydolność ciałka żółtego;0.8
+zesp~ policystyczn~ jajników;E28.2;zespół policystycznych jajników;0.9
+poronieni~ (nawykow~|nawracając~)|nawykow~ poronieni~|poronień nawykowych|poronieniami nawracającymi;N96 O26.2;poronienia nawykowe;0.9
+poronieni~ (zagrażając~|zagrażającego)|zagrażając~ poronieni~|krwawieni~ w pierwszym trymestrze|zapobiegani~ poronieni~;O20.0;poronienie zagrażające;0.9
+por~ przedwczesn~|porodem przedwczesnym|zagrażając~ por~|skurcz~ macicy;O60 O47;poród przedwczesny;0.9
+nadmiern~ wymiot~ ciężarn~|niepowściągliw~ wymiot~;O21;niepowściągliwe wymioty ciężarnych;0.9
+zahamowani~ laktacji|hamowani~ laktacji|zatrzymani~ laktacji;O92.5 O92.6;zahamowanie laktacji;0.9
+krwotok~ poporodow~|atoni~ macicy;O72;krwotok poporodowy;0.9
+zaburze~ miesiączkowani~|nieregularn~ (cykl~|miesiączk~)|zaburze~ cyklu|wtórn~ brak~ miesiączki|brak~ miesiączki|braku miesiączki;N91 N92 N93;zaburzenia miesiączkowania;0.9
+bolesn~ miesiączkowani~|bolesnego miesiączkowania|dysmenorre~;N94.4 N94.5 N94.6;bolesne miesiączkowanie;0.9
+nadmiern~ (krwawieni~ miesiączkow~|krwawieni~ z macicy|miesiączk~)|obfit~ (krwawieni~ miesiączkow~|miesiączk~)|krwotok~ maciczn~|nasilon~ krwawie~;N92 N93;nadmierne krwawienia z macicy;0.9
+zesp~ napięcia przedmiesiączkow~;N94.3;zespół napięcia przedmiesiączkowego;0.9
+antykoncepcj~|zapobiegani~ ciąży|antykoncepcyjn~;Z30;antykoncepcja;0.9
+atrofi~ (pochwy|sromu)|zanikow~ zapaleni~ pochwy|sucho~ pochwy|zanik~ błony śluzowej pochwy;N95.2;atroficzne zapalenie pochwy;0.9
+kandydoz~ (pochwy|sromu|sromu i pochwy)|grzybic~ pochwy|drożdżyc~ pochwy;B37.3;kandydoza pochwy;0.9
+bakteryjn~ zapaleni~ pochwy|waginoz~;N76.0 N76.1;bakteryjne zapalenie pochwy;0.9
+zapaleni~ (pochwy|sromu|pochwy i sromu)|zakażeni~ pochwy;N76;zapalenie pochwy;0.8
+rzęsistk~|trichomon~;A59;rzęsistkowica;0.9
+hirsutyzm~|nadmiern~ owłosieni~;L68.0;hirsutyzm;0.9
+# --- choroby zakaźne
+zakażeni~ (wirusem )?hiv|nabyt~ niedob~ odporności;B20-B24 Z21;zakażenie HIV;0.9
+cytomegal~;B25;zakażenie CMV;0.9
+półpas~|herpes zoster|wirus~ ospy wietrznej i półpaśca;B02;półpasiec;0.9
+neuralgi~ półpaścow~|nerwob~ półpaścow~;B02.2 G53.0;neuralgia popółpaścowa;0.9
+opryszczk~|herpes simplex;B00 A60;opryszczka;0.9
+opryszczk~ narządów płciowych|opryszczk~ (genitaln~|płciow~);A60;opryszczka narządów płciowych;0.9
+osp~ wietrzn~;B01;ospa wietrzna;0.9
+grzybic~ (skóry|stóp|paznokci|owłosionej skóry|tułowia|pachwin)|dermatofit~|onychomykoz~;B35 B36;grzybica skóry i paznokci;0.9
+łupież~ pstr~;B36.0;łupież pstry;0.9
+kandydoz~|drożdżyc~|candida|zakażeni~ drożdżakow~|drożdżakow~;B37;kandydoza;0.9
+kandydoz~ (jamy ustnej|przełyku|jamy ustnej i gardła)|pleśniawk~;B37.0 B37.8;kandydoza jamy ustnej/przełyku;0.9
+(inwazyjn~|układow~) kandydoz~|kandydemi~;B37.7 B37.8;kandydoza inwazyjna;0.9
+aspergiloz~|aspergillus;B44;aspergiloza;0.9
+kryptokok~;B45;kryptokokoza;0.9
+mukormykoz~|zygomykoz~;B46;mukormykoza;0.9
+grzybic~ (układow~|narządow~|inwazyjn~)|zakażeni~ grzybicz~|grzybicz~ zakażeni~|zakażeń grzybiczych;B35-B49;grzybice;0.8
+pneumocyst~;B59;pneumocystoza;0.9
+toksoplazmoz~;B58;toksoplazmoza;0.9
+malari~|zimnic~|plasmodium;B50-B54;malaria;0.9
+leiszmanioz~;B55;leiszmanioza;0.9
+świerzb~;B86;świerzb;0.9
+wszaw~|wesz~;B85;wszawica;0.9
+brodawk~ (zwykł~|wirusow~|podeszwow~)?;B07;brodawki wirusowe;0.8
+kłykcin~ kończyst~|brodawk~ (narządów płciowych|płciow~|okolicy odbytu);A63.0;kłykciny kończyste;0.9
+kił~|lues|treponema pallidum;A50-A53;kiła;0.9
+chlamydi~;A56 A70 A74;zakażenia Chlamydia;0.8
+mykoplazm~|mycoplasma pneumoniae;A49.3;zakażenie Mycoplasma;0.8
+krztusi~|pertussis;A37;krztusiec;0.9
+błonic~;A36;błonica;0.9
+tężc~;A33-A35;tężec;0.9
+boreliozy|borelioz~|chorob~ z lyme|lyme;A69.2;borelioza;0.9
+rumień~ wędrując~;A69.2;rumień wędrujący;0.9
+listerioz~|listeria;A32;listerioza;0.9
+legionell~|chorob~ legionistów;A48.1;legioneloza;0.9
+tularemi~;A21;tularemia;0.9
+brucelloz~;A23;bruceloza;0.9
+wąglik~;A22;wąglik;0.9
+dżum~|yersinia pestis;A20;dżuma;0.9
+trąd~|leprae;A30;trąd;0.9
+riketsj~|gorączk~ plamist~|dur~ plamist~;A75 A77;riketsjozy;0.9
+promienic~|actinomyc~|nokardioz~;A42 A43;promienica / nokardioza;0.9
+posocznic~|sepsa|sepsy|bakteriemi~|septyczn~;A40-A41;posocznica;0.9
+zapaleni~ opon mózgowo|zapalenia opon|zapaleniu opon|meningokok~;G00-G03 A39 A87;zapalenie opon mózgowo-rdzeniowych;0.9
+zapaleni~ mózgu;G04 A83-A86;zapalenie mózgu;0.9
+zakażeni~ (skóry|skóry i tkanek miękkich|tkanek miękkich|skóry i jej przydatków|skórn~)|zakażeniach skóry;L00-L08;zakażenia skóry i tkanek miękkich;0.9
+róża|róży|różą|róż~ (twarzy|kończyn~)|cellulitis|zapaleni~ tkanki łącznej;A46 L03;róża / zapalenie tkanki łącznej;0.8
+czyrak~|czyraczn~|ropień~ skóry|ropni~ skóry;L02;czyrak / ropień skóry;0.9
+liszaj~ zakaźn~|liszajec~|liszajc~ zakaźn~;L01;liszajec zakaźny;0.9
+zakażon~ (wyprysk~|zapaleni~ skóry)|wtórn~ zakażeni~ (bakteryjn~ )?(zmian~ )?skórn~;L08.8 L30.3;zakażone zmiany skórne;0.8
+zapaleni~ (kości|kości i szpiku)|osteomyelitis|zakażeni~ kości|zakażeniach kości;M86;zapalenie kości i szpiku;0.9
+(bakteryjn~|rop~|septyczn~) zapaleni~ stawów|zakażeni~ (kości i )?stawów|zakażeniach (kości i )?stawów;M00 M01;bakteryjne zapalenie stawów;0.9
+zapaleni~ wsierdzia|endocarditis;I33 I38;bakteryjne zapalenie wsierdzia;0.9
+profilaktyk~ (zapaleni~ wsierdzia|bakteryjnego zapalenia wsierdzia);I33 Z29.2;profilaktyka zapalenia wsierdzia;0.8
+zakażeni~ szpitaln~|zakażeń szpitalnych;Y95 A49;zakażenia szpitalne;0.5
+zakażeni~ (bakteryjn~|wywołan~ przez (bakterie|drobnoustroje|wrażliwe))|zakażeń bakteryjnych|bakteri~ gram|gronkowc~|paciorkowc~|staphylococcus|streptococcus|pseudomonas|beztlenowc~|bakteri~ beztlenow~|drobnoustroj~ wrażliw~|wrażliw~ (na|szczep~) drobnoustroj~;A49 B95 B96;zakażenia bakteryjne;0.6
+zakażeni~|zakaźn~|antybiotyk~|przeciwbakteryjn~|przeciwdrobnoustrojow~;A49 B99;zakażenia (ogólnie);0.4
+pałeczk~ ropy błękitnej|pseudomonas aeruginosa;B96.5;zakażenie Pseudomonas;0.8
+# --- układ nerwowy
+padaczk~|przeciwpadaczkow~|napad~ (padaczkow~|drgawkow~|częściow~|uogólnion~|toniczno|nieświadomości|ogniskow~|miokloniczn~|atoniczn~)|epilepsj~;G40 G41;padaczka;0.9
+padaczk~ ogniskow~|napad~ (częściow~|ogniskow~)|częściow~ napad~|ogniskow~ napad~|padaczk~ częściow~;G40.1 G40.2;padaczka ogniskowa;0.9
+padaczk~ (uogólnion~|miokloniczn~)|napad~ (uogólnion~|toniczno kloniczn~|nieświadomości|miokloniczn~)|uogólnion~ napad~|młodzieńcz~ padaczk~ miokloniczn~;G40.3;padaczka uogólniona;0.9
+zesp~ westa|napad~ zgięciow~|kurcz~ niemowlęc~;G40.4;zespół Westa;0.9
+zesp~ lennoxa|lennox gastaut~|zesp~ dravet|encefalopati~ padaczkow~|padaczkow~ encefalopati~;G40.4;zespoły padaczkowe (Lennoxa-Gastauta, Dravet);0.9
+stan~ padaczkow~|stanu padaczkowego|przedłużon~ (ostr~ )?napad~ drgawkow~|ostr~ napad~ drgawkow~|gromadn~ napad~;G41 R56.8;stan padaczkowy / przedłużone napady;0.9
+drgawk~|przeciwdrgawkow~|napad~ drgawk~|stany napadowe;R56;drgawki;0.8
+drgawk~ gorączkow~;R56.0;drgawki gorączkowe;0.9
+chorob~ parkinson~|parkinsoniz~|zesp~ parkinson~|choroba i zespół parkinsona;G20 G21;choroba Parkinsona / parkinsonizm;0.9
+zesp~ niespokojnych nóg;G25.8;zespół niespokojnych nóg;0.9
+chorob~ alzheimer~|alzheimera;G30 F00;choroba Alzheimera;0.9
+otępieni~|demencj~|zaburzeni~ (funkcji )?poznawcz~;F00-F03;otępienie;0.9
+otępieni~ (z ciałami lewy|w chorobie parkinsona)|ciał~ lewy;G31.8 F02.3;otępienie z ciałami Lewy'ego / w chorobie Parkinsona;0.9
+otępieni~ naczyniopochodn~|naczyniow~ otępieni~;F01;otępienie naczyniopochodne;0.9
+stwardnieni~ rozsian~;G35;stwardnienie rozsiane;0.9
+miasteni~|myasthenia;G70.0;miastenia;0.9
+zesp~ (lamberta|eatona)|lambert eaton;G73.1 G70.8;zespół Lamberta-Eatona;0.9
+stwardnieni~ zanikow~ boczn~;G12.2;stwardnienie zanikowe boczne;0.9
+rdzeniow~ zanik~ mięśni;G12.0 G12.1;rdzeniowy zanik mięśni;0.9
+dystrofi~ mięśniow~|duchenne~;G71.0;dystrofia mięśniowa;0.9
+chorob~ huntingtona|pląsawic~ huntingtona|pląsawic~;G10 G25.5;choroba Huntingtona / pląsawica;0.9
+dystoni~|kręcz~ kark~|kurcz~ powiek|połowicz~ kurcz~ twarzy;G24;dystonia;0.9
+dyskinez~ późn~|późn~ dyskinez~;G24.0;dyskinezy późne;0.9
+drżeni~ samoistn~|drżeni~;G25.0 G25.1 R25.1;drżenie;0.8
+spastycznoś~|wzmożon~ napięci~ mięśni|kurcz~ mięśni|przykurcz~ mięśni|napięci~ mięśni;R25.2 M62.4 G80-G83;spastyczność / wzmożone napięcie mięśni;0.6
+mózgow~ porażeni~ dziecięc~;G80;mózgowe porażenie dziecięce;0.9
+migren~|przeciwmigrenow~;G43;migrena;0.9
+klasterow~ ból~ głowy|ból~ głowy klasterow~;G44.0;klasterowy ból głowy;0.9
+ból~ głowy|bólu głowy|bólach głowy;G44 R51;ból głowy;0.8
+neuralgi~ nerwu trójdzielnego|nerwob~ nerwu trójdzielnego|ból~ nerwu trójdzielnego;G50.0;neuralgia nerwu trójdzielnego;0.9
+nerwob~|neuralgi~;M79.2;nerwobóle;0.7
+ból~ neuropatyczn~|neuropatyczn~ ból~|bólu neuropatycznego;M79.2 G62.9 G64;ból neuropatyczny;0.8
+polineuropati~|neuropati~ obwodow~|neuropati~;G60-G64;polineuropatia;0.8
+porażeni~ nerwu twarzow~|porażeni~ bell~;G51.0;porażenie nerwu twarzowego;0.9
+zawrot~ głowy|zawrotów głowy;R42 H81;zawroty głowy;0.8
+chorob~ meniere~|ménière~|meniere~;H81.0;choroba Ménière'a;0.9
+szum~ uszn~|szum~ w uszach;H93.1;szumy uszne;0.9
+narkolepsj~|katapleksj~;G47.4;narkolepsja;0.9
+bezsennoś~|bezsenności|zaburze~ (zasypiania|snu)|nasenn~;G47.0 F51.0;bezsenność;0.9
+nadmiern~ senności|nadmiern~ senność;G47.1;nadmierna senność;0.9
+obturacyjn~ bezdech~|bezdech~ senn~;G47.3;bezdech senny;0.9
+obrzęk~ mózgu;G93.6;obrzęk mózgu;0.9
+encefalopati~ (niedotlenieniow~|niedokrwienno)|niedotleni~ mózgu;G93.1 P91.6;encefalopatia niedotlenieniowa;0.8
+chorob~ (naczyń )?mózgow~|niewydolnoś~ krążenia mózgowego|zaburze~ krążenia mózgowego;I60-I69;choroby naczyń mózgowych;0.8
+uraz~ (głowy|czaszkowo mózgow~|mózgu)|wstrząśnieni~ mózgu;S06;uraz głowy;0.9
+# --- psychiatria
+schizofreni~|przeciwpsychotyczn~;F20 F21 F25;schizofrenia;0.9
+zaburze~ schizoafektywn~|schizoafektywn~;F25;zaburzenia schizoafektywne;0.9
+psychoz~|zaburze~ psychotyczn~|objaw~ psychotyczn~|urojeni~|omam~;F20-F29;psychozy;0.9
+zaburze~ (psychiczn~ )?u pacjentów z otępieniem|zaburze~ psychiczn~ (inne niż wymienione w chpl )?u (pacjentów|chorych) z otępieniem|zaburzeni~ zachowania w otępieniu|behawioraln~ i psychologiczn~ objaw~ otępienia;F00-F03 F05.1;zaburzenia psychiczne w otępieniu;0.8
+chorob~ afektywn~ dwubiegunow~|zaburze~ afektywn~ dwubiegunow~|zaburzeń afektywnych dwubiegunowych;F31;choroba afektywna dwubiegunowa;0.9
+(epizod~ )?mani~|maniakaln~|stan~ maniakaln~|hipomani~;F30 F31;epizod maniakalny;0.9
+depresj~|depresyjn~|przeciwdepresyjn~|duż~ epizod~ depresyjn~|ciężk~ epizod~ depresyjn~;F32 F33;depresja;0.9
+dystymi~;F34.1;dystymia;0.9
+zaburze~ lękow~|lęk~ uogólnion~|uogólnion~ zaburze~ lękow~|stan~ lękow~|niepokój~ (psychiczn~|ruchow~)?|przeciwlękow~|anksjolityczn~|lęku;F41;zaburzenia lękowe;0.8
+zaburze~ lękow~ z napadami lęku|lęk~ napadow~|napad~ (paniki|lęku)|zesp~ lęku napadowego|zaburze~ panicz~|lęk~ panicz~;F41.0;zespół lęku napadowego;0.9
+fobi~ społeczn~|lęk~ społeczn~|zaburze~ lęku społecznego;F40.1;fobia społeczna;0.9
+agorafobi~;F40.0;agorafobia;0.9
+zaburze~ obsesyjno|obsesyjno kompulsyjn~|natręctw~;F42;zaburzenia obsesyjno-kompulsyjne;0.9
+zaburze~ stresow~ pourazow~|zesp~ stresu pourazowego;F43.1;PTSD;0.9
+zaburze~ adaptacyjn~|reakcj~ na ciężki stres;F43;reakcja na stres i zaburzenia adaptacyjne;0.9
+tiki|tik~ |zesp~ tourette~|tourette~;F95;tiki;0.9
+nadpobudliwoś~ psychoruchow~|zesp~ nadpobudliwości|deficyt~ uwagi|zaburze~ hiperkinetyczn~|zaburzeń hiperkinetycznych;F90;ADHD;0.9
+hiperkinetyczn~ zaburze~ motoryczn~|zaburze~ motoryczn~ hiperkinetyczn~;G25.5 G25.8;hiperkinetyczne zaburzenia ruchowe;0.8
+autyzm~|zaburze~ ze spektrum autyzmu|całościow~ zaburze~ rozwoj~;F84;autyzm;0.9
+jadłowstręt~ psychiczn~|anoreksj~ psychiczn~|anorexia nervosa;F50.0 F50.1;jadłowstręt psychiczny;0.9
+żarłoczn~ psychiczn~|bulimi~;F50.2 F50.3;bulimia;0.9
+zaburze~ odżywiani~|zaburze~ (jedzenia|łaknienia);F50;zaburzenia odżywiania;0.9
+uzależnieni~ od alkoholu|alkoholow~ zesp~ abstynencyjn~|alkoholiz~|zesp~ abstynencyjn~ (alkoholow~|u alkoholików)|choroby alkoholowej|picia alkoholu|spożywani~ alkoholu;F10;zaburzenia spowodowane alkoholem;0.9
+uzależnieni~ od opioid~|opioidow~ uzależnieni~|uzależnionych od opioid~|leczeni~ substytucyjn~ (uzależnienia )?(od )?opioid~|leczenia substytucyjnego;F11.2;uzależnienie od opioidów;0.9
+uzależnieni~ od nikotyn~|rzucani~ palenia|zaprzestani~ palenia|uzależnieni~ od tytoniu|odzwyczajani~ od palenia;F17.2;uzależnienie od nikotyny;0.9
+zesp~ abstynencyjn~|objaw~ odstawienn~;F19.3 F10.3;zespół abstynencyjny;0.8
+zaburze~ zachowania|agresj~|pobudzeni~ psychoruchow~|pobudzeni~;F91 R45.1 R46;zaburzenia zachowania / pobudzenie;0.6
+zaburze~ preferencji seksualn~|parafili~|obniżeni~ popędu|nadmiern~ popęd~ płciow~|dewiacj~ seksualn~;F65 F52.7;zaburzenia preferencji seksualnych;0.9
+upośledzeni~ umysłow~|niepełnosprawnoś~ intelektualn~;F70-F79;upośledzenie umysłowe;0.9
+majaczeni~|delirium;F05;majaczenie;0.9
+zaburze~ psychiczn~|chorob~ psychiczn~;F00-F99;zaburzenia psychiczne;0.6
+# --- układ ruchu, reumatologia
+reumatoidaln~ zapaleni~ stawów|reumatoidalnego zapalenia stawów;M05 M06;reumatoidalne zapalenie stawów;0.9
+młodzieńcz~ (idiopatyczn~ )?zapaleni~ stawów|młodzieńczego (idiopatycznego )?zapalenia stawów|miz~;M08;młodzieńcze idiopatyczne zapalenie stawów;0.9
+zesztywniają~ zapaleni~ stawów kręgosłupa|osiow~ spondyloartropati~|spondyloartropati~ osiow~|spondyloartropati~;M45 M46.8;zesztywniające zapalenie stawów kręgosłupa;0.9
+łuszczycow~ zapaleni~ stawów|łuszczycowego zapalenia stawów;L40.5 M07;łuszczycowe zapalenie stawów;0.9
+reaktywn~ zapaleni~ stawów;M02;reaktywne zapalenie stawów;0.9
+zapaleni~ stawów|zapalnych chorób stawów|zapaln~ chorob~ reumatyczn~|chorob~ reumatyczn~|chorób reumatycznych|reumatyzm~|reumatycz~;M00-M25 M79.0;zapalenie stawów / choroby reumatyczne;0.6
+chorob~ zwyrodnieniow~ stawów|choroby zwyrodnieniowej stawów|osteoartroz~|choroby zwyrodnieniow~|zmian~ zwyrodnieniow~|artroz~|zwyrodnieni~ stawów|choroba zwyrodnieniowa stawów|gonartroz~|koksartroz~;M15-M19;choroba zwyrodnieniowa stawów;0.9
+chorob~ zwyrodnieniow~ kręgosłupa|zwyrodnieni~ kręgosłupa|spondyloz~|dyskopati~;M47 M51;choroba zwyrodnieniowa kręgosłupa;0.9
+ból~ (krzyża|pleców|kręgosłupa|odcinka lędźwiow~|odcinka krzyżowo|krzyżowo lędźwiow~|lędźwiow~)|lumbago|bólu krzyża|bólu pleców;M54;bóle kręgosłupa;0.9
+rw~ kulszow~|rwy kulszowej|ból~ korzeniow~|zesp~ korzeniow~;M54.1 M54.3 M54.4;rwa kulszowa / zespoły korzeniowe;0.9
+toczeń~ rumieniowat~ układow~|toczni~ rumieniowat~ układow~|toczeń|toczniem|tocznia;M32;toczeń rumieniowaty układowy;0.9
+toczeń~ (rumieniowat~ )?krążkow~|toczeń~ skórn~;L93;toczeń krążkowy;0.9
+twardzin~|twardzinow~|układow~ stwardnieni~;M34;twardzina układowa;0.9
+zapaleni~ skórno mięśniow~|zapaleni~ wielomięśniow~|zapaleni~ mięśni (autoimmunologiczn~|zapaln~)|miopati~ zapaln~;M33;zapalenie skórno-mięśniowe / wielomięśniowe;0.9
+zapaleni~ naczyń|zapaleniem naczyń|zapaleniu naczyń|vasculitis;M30-M31 I77.6 L95;zapalenie naczyń;0.8
+olbrzymiokomórkow~ zapaleni~ tętnic|zapaleni~ tętnicy skroniowej|chorob~ hortona;M31.5 M31.6;olbrzymiokomórkowe zapalenie tętnic;0.9
+polimialgi~ reumatyczn~|polimialgia;M35.3;polimialgia reumatyczna;0.9
+ziarniniakowatoś~ (z zapaleniem naczyń|wegenera)|wegener~;M31.3;ziarniniakowatość z zapaleniem naczyń;0.9
+guzkow~ zapaleni~ tętnic;M30.0;guzkowe zapalenie tętnic;0.9
+zesp~ (sjögrena|sjogrena|sjoegrena)|sjögren~|sjogren~;M35.0;zespół Sjögrena;0.9
+chorob~ behçeta|behceta|behçet~;M35.2;choroba Behçeta;0.9
+chorob~ (autoimmun~|autoimmunizacyjn~|autoimmunologiczn~)|chorób autoimmun~|chorobach autoimmun~|mieszan~ chorob~ tkanki łącznej|układow~ chorob~ tkanki łącznej|kolagenoz~|chorob~ tkanki łącznej;M35.9 M35.1 D89.9;choroby autoimmunologiczne / tkanki łącznej;0.6
+zapaleni~ kaletek|zapaleni~ kaletki|zapaleniu kaletek;M70 M71;zapalenie kaletek maziowych;0.9
+zapaleni~ (pochew~ )?ścięgien|zapaleni~ pochewki|zapaleni~ ścięgna|tendinopati~|entezopati~|zapaleni~ przyczepów|łokieć tenisist~|stan~ zapaln~ ścięgien;M65 M75-M77;zapalenie ścięgien / entezopatie;0.9
+zapaleni~ okołostawow~|zapaleni~ tkanek okołostawowych|bark~ zamrożon~|zapaleni~ (stawu )?barkowo;M75 M77.9;zapalenie tkanek okołostawowych;0.9
+reumatyzm~ tkanek miękkich|tkanek miękkich okołostawowych|zesp~ bólow~ mięśniow~|ból~ mięśni|mialgi~|fibromialgi~|ból~ mięśniow~;M79;choroby tkanek miękkich / bóle mięśni;0.8
+skręceni~|zwichnięci~|naderwani~|stłuczeni~|urazy? (tkanek miękkich|narządu ruchu|sportow~|mechaniczn~)|bezpośredni~ uraz~|obrażeni~|pourazow~;T14 S00-T14;urazy;0.7
+złamani~|złamań;T14.2 M80 M84;złamania;0.7
+unieruchomieni~ (kończyny dolnej|w opatrunku|w gipsie)|opatrunk~ gipsow~;Z47.8 S80-S99;unieruchomienie kończyny;0.7
+alloplastyk~|endoprotez~|wymian~ stawu|protezoplastyk~|artroplastyk~;Z96.6;stan po alloplastyce stawu;0.8
+operacj~ ortopedyczn~|zabieg~ ortopedyczn~|zabiegach ortopedycznych|zabieg~ chirurgiczn~|operacj~|zabieg~ operacyjn~|okołooperacyjn~|pooperacyjn~|chirurgi~;Z98.8 T81;okres okołooperacyjny;0.4
+ból~ pooperacyjn~|bólu pooperacyjnego;R52.0 T81.8;ból pooperacyjny;0.8
+ból~ zęba|ekstrakcj~ zęba|bóle zębów|zabieg~ stomatologiczn~|stomatolog~;K08.8 K04;bóle zębów / zabiegi stomatologiczne;0.8
+ból~ (o (dużym|umiarkowanym|silnym) nasileniu|silny|przewlekł~|ostr~|umiarkowan~|ciężk~)|silnego bólu|silnych bólów|przewlekłego bólu|ostrego bólu|przeciwbólow~|analgety~|bólu przewlekłego|bólów;R52;ból;0.6
+ból~ przewlekł~|przewlekł~ ból~|bólu przewlekłego|przewlekłego bólu;R52.1 R52.2;ból przewlekły;0.7
+ból~|bólowy|bólow~ zesp~|dolegliwości bólow~;R52;ból (ogólnie);0.4
+gorączk~|przeciwgorączkow~|stan~ gorączkow~|podwyższon~ temperatur~|gorączce;R50;gorączka;0.7
+kurcz~ (łydek|mięśni nocn~)|kurcz~ mięśni;R25.2;kurcze mięśni;0.8
+dyskopati~|przepuklin~ krążka;M51;choroby krążka międzykręgowego;0.9
+# --- skóra
+łuszczyc~|przeciwłuszczyc~;L40;łuszczyca;0.9
+łuszczyc~ plackowat~|plackowat~ łuszczyc~;L40.0;łuszczyca plackowata;0.9
+łuszczyc~ (owłosionej )?skóry głowy|łuszczyc~ paznokci;L40.8;łuszczyca owłosionej skóry głowy / paznokci;0.9
+trądzik~ (pospolit~|zwykł~|młodzieńcz~)?|acne;L70;trądzik;0.9
+trądzik~ różowat~|różycz~ trądzikow~;L71;trądzik różowaty;0.9
+atopow~ zapaleni~ skóry|wyprysk~ atopow~|egzem~ atopow~;L20;atopowe zapalenie skóry;0.9
+wyprysk~|egzem~|zapaleni~ skóry|dermatoz~|zmian~ skórn~|stan~ zapaln~ skóry|chorob~ skóry|choroby dermatologiczne|świądow~ dermatoz~|nieżyt~ skóry;L20-L30;wypryski i zapalenia skóry;0.7
+kontaktow~ zapaleni~ skóry|alergiczn~ (kontaktow~ )?zapaleni~ skóry;L23 L24 L25;kontaktowe zapalenie skóry;0.9
+łojotokow~ zapaleni~ skóry|łojotok~|łupież~;L21;łojotokowe zapalenie skóry;0.9
+pokrzywk~;L50;pokrzywka;0.9
+świąd~|swędzeni~|przeciwświądow~;L29;świąd;0.8
+pęcherzyc~|pemfigus;L10;pęcherzyca;0.9
+pemfigoid~|pęcherzow~ (zapaleni~ skóry|dermatoz~)|chorob~ pęcherzow~;L12 L13;pemfigoid / dermatozy pęcherzowe;0.9
+liszaj~ płask~|lichen planus;L43;liszaj płaski;0.9
+liszaj~ twardzinow~|liszaj~ twardzinowy;L90.0;liszaj twardzinowy;0.9
+łysieni~|wypadani~ włosów;L63-L65;łysienie;0.9
+łysieni~ plackowat~;L63;łysienie plackowate;0.9
+bielactw~;L80;bielactwo;0.9
+rogowaceni~ słoneczn~|rogowaceni~ starcz~|rogowaceni~ posłoneczn~;L57.0;rogowacenie słoneczne;0.9
+nadmiern~ rogowaceni~|rogowaceni~|rybi~ łusk~|hiperkeratoz~;L85 Q80;zaburzenia rogowacenia;0.8
+owrzodzeni~ (podudzi|goleni|żylakow~|skóry)|owrzodzeń (podudzi|skóry)|odleżyn~|trudno gojąc~ (się )?ran~|ran~ przewlekł~;L97 L89 I83.0 L98.4;owrzodzenia skóry i odleżyny;0.9
+oparzeni~;T20-T32;oparzenia;0.9
+odmrożeni~;T33-T35;odmrożenia;0.9
+ran~|skaleczeni~|otarci~ naskórka|uszkodzeni~ skóry;T14.0 T14.1;rany;0.6
+blizn~|bliznowc~|keloid~;L90.5 L91.0;blizny;0.9
+zapaleni~ mieszków włosowych|zapaleni~ (mieszków|mieszka) włos~;L73.9 L02;zapalenie mieszków włosowych;0.8
+nadmiern~ pocenie|nadpotliwoś~|hiperhydroz~;R61 L74;nadpotliwość;0.9
+przebarwi~|ostud~|melasm~|hiperpigmentacj~;L81;przebarwienia skóry;0.9
+pieluszkow~ zapaleni~ skóry|odparzeni~;L22 L30.4;pieluszkowe zapalenie skóry;0.9
+ukąszeni~ (owadów|przez owady)|użądleni~;T63.4 W57;ukąszenia owadów;0.8
+# --- oczy
+jaskr~|przeciwjaskrow~;H40 H42;jaskra;0.9
+jaskr~ (z otwartym kątem|otwartego kąta|prost~)|otwart~ kąt~;H40.1;jaskra z otwartym kątem;0.9
+jaskr~ (z zamkniętym kątem|zamkniętego kąta)|zamknięt~ kąt~;H40.2;jaskra z zamkniętym kątem;0.9
+zesp~ suchego oka|suchoś~ oka|suchego oka|suche oko|keratoconjunctivitis sicca|niedob~ łez|niedostateczn~ wydzielani~ łez;H04.1 H16.2;zespół suchego oka;0.9
+alergiczn~ zapaleni~ spojówek|zapaleni~ spojówek (o podłożu )?alergiczn~|wiosenn~ zapaleni~ spojówek|zapaleni~ spojówek wywołan~ (przez )?pyłk~;H10.1 H10.4;alergiczne zapalenie spojówek;0.9
+zapaleni~ spojówek|zapaleniu spojówek|zapalenia spojówek|zakażeni~ (oka|oczu|spojówek);H10;zapalenie spojówek;0.9
+zapaleni~ rogówki|owrzodzeni~ rogówki|keratitis;H16;zapalenie rogówki;0.9
+zapaleni~ (brzegów powiek|powiek)|jęczmie~|gradówk~;H01.0 H00;zapalenie powiek;0.9
+zapaleni~ błony naczyniow~|zapaleni~ tęczówki|zapaleni~ (tęczówki i )?ciała rzęskowego|uveitis|zapaleni~ naczyniówki;H20 H30;zapalenie błony naczyniowej;0.9
+zwyrodnieni~ plamki|zwyrodnieni~ plamki związan~ z wiekiem;H35.3;zwyrodnienie plamki;0.9
+obrzęk~ plamki|cukrzycow~ obrzęk~ plamki;H35.8 H36.0;obrzęk plamki;0.9
+zapaleni~ (wewnątrz)?oczn~|stan~ zapaln~ (oka|po zabiegach okulistycznych)|zabieg~ okulistyczn~|operacj~ zaćmy|po operacji zaćmy;H57.8 Z96.1;stany zapalne oka po zabiegach;0.7
+zaćm~;H25 H26;zaćma;0.9
+krótkowzroczn~;H52.1;krótkowzroczność;0.9
+rozszerzeni~ źrenicy|rozszerzając~ źrenic~|mydriaz~|badani~ dna oka|wziernikowani~ dna oka|porażeni~ akomodacji|diagnostyk~ okulistyczn~;Z01.0;rozszerzenie źrenicy do badania;0.6
+# --- alergia, immunologia
+wstrząs~ anafilaktyczn~|reakcj~ anafilaktyczn~|anafilaksj~|anafilaktoidaln~|reakcj~ nadwrażliwości|ciężk~ reakcj~ alergiczn~;T78.2 T78.0 T88.6;anafilaksja;0.9
+obrzęk~ naczynioruchow~|obrzęk~ quinckego|quinckego;T78.3;obrzęk naczynioruchowy;0.9
+dziedziczn~ obrzęk~ naczynioruchow~|wrodzon~ obrzęk~ naczynioruchow~|niedob~ (inhibitora )?c1;D84.1;dziedziczny obrzęk naczynioruchowy;0.9
+alergi~ na jad|jad~ (owadów|błonkówek|pszczoły|osy)|nadwrażliwoś~ na jad;T63.4 Z91.0;alergia na jad owadów błonkoskrzydłych;0.9
+alergi~|uczuleni~|alergiczn~|przeciwhistaminow~|nadwrażliwoś~ (typu i)?|atopi~;T78.4;alergia;0.6
+odczul~|immunoterapi~ alergenow~|immunoterapi~ swoist~|desensytyzacj~;Z51.6 T78.4;immunoterapia alergenowa;0.8
+chorob~ przeszczep~ przeciwko gospodarzowi;T86.0;choroba przeszczep przeciwko gospodarzowi;0.9
+odrzuceni~ (przeszczep~|narząd~)|przeszczepien~|przeszczep~|transplantacj~|immunosupresj~|biorc~ przeszczepu|po przeszczepie|przeszczepach;Z94 T86;przeszczepienie narządu / immunosupresja;0.8
+przeszczep~ (nerki|nerek)|nerki przeszczepionej;Z94.0 T86.1;przeszczepienie nerki;0.9
+przeszczep~ (wątroby)|wątroby przeszczepionej;Z94.4 T86.4;przeszczepienie wątroby;0.9
+przeszczep~ serca;Z94.1 T86.2;przeszczepienie serca;0.9
+przeszczep~ płuc;Z94.2 T86.8;przeszczepienie płuc;0.9
+przeszczep~ (szpiku|komórek krwiotwórczych|macierzystych komórek|komórek macierzystych)|przeszczepienia komórek krwiotwórczych|autologiczn~|allogeniczn~;Z94.8 T86.0;przeszczepienie komórek krwiotwórczych;0.9
+szczepieni~|uodpornieni~|immunizacj~|profilaktyk~ (czynn~ )?(przeciw|zakażeń)|zapobiegani~ zakażeniom;Z23-Z29;szczepienia / profilaktyka zakażeń;0.6
+# --- różne
+zatruci~|przedawkowani~|odtrutk~|antidotum;T36-T65;zatrucia;0.8
+przedawkowani~ opioid~|zatruci~ opioid~|depresj~ oddechow~ (wywołan~ )?(przez )?opioid~;T40.0 T40.2;zatrucie opioidami;0.9
+zatruci~ paracetamol~;T39.1;zatrucie paracetamolem;0.9
+chorob~ wysokogórsk~|chorob~ górsk~;T70.2;choroba wysokogórska;0.9
+chorob~ (lokomocyjn~|morsk~);T75.3;choroba lokomocyjna;0.9
+znieczuleni~|anestezj~|premedykacj~|sedacj~|uspokojeni~ (przed|do) zabieg~;Z01.8 Z51.8;znieczulenie / premedykacja;0.5
+obrzęk~ (w przebiegu|pochodzenia) (sercow~|nerkow~|wątrobow~)|obrzęk~|zatrzymani~ płynów|moczopędn~;R60 I50.0;obrzęki;0.5
+nietolerancj~ laktozy|niedob~ laktazy;E73;nietolerancja laktozy;0.9
+zaburze~ czynnościow~ przewodu pokarmowego|wzdęci~|kolk~ jelitow~|kolk~ niemowlęc~|skurcz~ (mięśni gładkich|jelit)|stan~ spastyczn~ (przewodu pokarmowego|dróg żółciowych)|kolk~ (nerkow~|żółciow~);K59.9 R10.4 R14 N23 K80;dolegliwości spastyczne przewodu pokarmowego / kolka;0.6
+brak~ łaknienia|utrat~ łaknienia|jadłowstręt~|pobudzeni~ apetytu;R63.0;brak łaknienia;0.7
+osłabieni~|zmęczeni~|astenia|rekonwalescencj~|wyczerpani~;R53 Z54;osłabienie / rekonwalescencja;0.5
+chorob~ wieku podeszłego|starcz~;R54;starość;0.4
+# --- uzupełnienia po pierwszym przebiegu
+zapaleni~ trzustki;K85 K86;zapalenie trzustki;0.8
+wodogłowi~;G91;wodogłowie;0.9
+nieneurogenn~ dysfunkcj~ pęcherza|dysfunkcj~ pęcherza;N31.9 N32.8 N39.8;dysfunkcja pęcherza moczowego;0.8
+dysplazj~ oskrzelowo płucn~;P27.1;dysplazja oskrzelowo-płucna;0.9
+tachyarytmi~ nadkomorow~;I47.1 I48;tachyarytmie nadkomorowe;0.9
+tachyarytmi~ komorow~;I47.2 I49.0;tachyarytmie komorowe;0.9
+tachyarytmi~|tachykardi~;I47 R00.0;tachyarytmia;0.7
+zdarze~ sercowo naczyniow~|incydent~ sercowo naczyniow~|zachorowalnoś~ (i umieralnoś~ )?z przyczyn sercowo|ryzyk~ sercowo naczyniow~|chorob~ sercowo naczyniow~|chorobą sercowo naczyniową|chorób sercowo naczyniowych|incydent~ niedokrwien~;I20-I25 I63 I70;choroba sercowo-naczyniowa / prewencja zdarzeń;0.6
+statyn~|ezetymib~;E78;leczenie hipolipemizujące;0.6
+klirens~ kreatyniny;N18;obniżony eGFR;0.6
+nieprawidłow~ krwawie~ z macicy|czynnościow~ krwawie~ (z dróg rodnych|maciczn~)|krwawie~ z dróg rodnych|krwawie~ maciczn~;N92 N93;nieprawidłowe krwawienia z macicy;0.9
+hormonaln~ terapi~ zastępcz~|hormonaln~ leczeni~ zastępcz~;N95.1 E28.3;hormonalna terapia zastępcza;0.7
+napad~ anoksemiczn~|omdleni~;R55;napady anoksemiczne / omdlenia;0.7
+angiomatoz~;D18.0 Q82.8;angiomatoza;0.7
+gruczolak~ przysadki|prolaktynom~|gruczolak~ wydzielając~ prolaktynę|mikrogruczolak~|makrogruczolak~;D35.2 E22.1;gruczolak przysadki;0.9
+syntetaz~ fosforybozylopirofosforan~|fosforybozylotransferaz~|amidotransferaz~ fosforybozylopirofosforan~|zaburze~ metabolizmu puryn;E79;zaburzenia metabolizmu puryn;0.8
+androgenizacj~|wirylizacj~|objaw~ androgen~|hiperandrogeni~;E28.1 L68.0;hiperandrogenizm;0.8
+dur~ (brzuszn~|rzekom~);A01;dur brzuszny i rzekomy;0.9
+gośc~ (stawow~|przewlekł~)?;M05 M06 M79.0;gościec;0.7
+ukąszeni~ (przez )?zwierz~|pogryzieni~;T14.1;ukąszenia przez zwierzęta;0.7
+dławic~ (prinzmetala|naczynioskurczow~|odmienn~)|naczynioskurczow~ dławic~;I20.1;dławica Prinzmetala;0.9
+hiperplazj~ nadnerczy;E25.0;wrodzona hiperplazja nadnerczy;0.9
+chorob~ posurowicz~;T80.6;choroba posurowicza;0.9
+zapaleni~ (w obrębie )?(przedniego )?odcinka (przedniego )?oka|odcink~ przedni~ oka;H20 H10 H16;zapalenie przedniego odcinka oka;0.7
+zesp~ l(ö|oe|o)fflera;J82;zespół Löfflera;0.9
+zapaleni~ nadkłykci~|łok~ (tenisisty|golfisty);M77.0 M77.1;zapalenie nadkłykcia;0.9
+płonic~|szkarlatyn~;A38;płonica;0.9
+neuroblastom~|nerwiak~ niedojrzał~;C74.9 C47;nerwiak zarodkowy;0.9
+mięśniakomięsak~|rhabdomyosarcom~;C49;mięśniakomięsak prążkowanokomórkowy;0.9
+kostniakomięsak~|mięsak~ ewinga|osteosarcom~;C40 C41;mięsaki kości;0.9
+guz~ wilmsa|nerczak~ zarodkow~;C64;guz Wilmsa;0.9
+siatkówczak~|retinoblastom~;C69.2;siatkówczak;0.9
+niedob~ erytroblastów|aplazj~ czerwonokrwinkow~|aplazj~ układu czerwonokrwinkowego;D60;aplazja czerwonokrwinkowa;0.9
+kryptosporydioz~|cryptosporidium;A07.2;kryptosporydioza;0.9
+rozrost~ endometrium|przerost~ endometrium|hiperplazj~ endometrium;N85.0;rozrost endometrium;0.9
+uszkodze~ powysiłkow~|przeciążeni~ (mięśni|stawów|tkanek);T14.3 M70.9;uszkodzenia powysiłkowe;0.6
+wypadnięci~ jądra miażdżyst~|przepuklin~ jądra miażdżyst~;M51.2;wypadnięcie jądra miażdżystego;0.9
+in vitro|zapłodnieni~ pozaustrojow~;N97 Z31.2;zapłodnienie in vitro;0.9
+kokcydioidomikoz~;B38;kokcydioidomikoza;0.9
+histoplazmoz~;B39;histoplazmoza;0.9
+blastomykoz~;B40;blastomykoza;0.9
+sporotrychoz~;B42;sporotrychoza;0.9
+chromomykoz~;B43;chromomykoza;0.9
+zapaleni~ rozcięgien|zapaleni~ rozścięgien|guz~ torbielowat~|torbiel~ galaretowat~|ganglion~;M72 M67.4;zapalenie rozcięgien / torbiel galaretowata;0.8
+test~ schillinga|badani~ wchłaniania;Z01.7;badanie diagnostyczne;0.5
+ciśnieni~ tętnicz~|ciśnieni~ krwi|kontrol~ ciśnienia;I10-I15;kontrola ciśnienia tętniczego;0.7
+metformin~|sulfonylomocznik~|insulin~|gliptyn~|flozyn~|glutyd~|glikemi~|glikemię;E11 E10-E14;leczenie cukrzycy (kontekst);0.7
+dn~ samoistn~;M10.0;dna samoistna;0.9
+kamic~ moczanow~;N20.0 E79.0;kamica moczanowa;0.9
+nefropati~ moczanow~;N17 E79.0;nefropatia moczanowa;0.8
+parakokcydioidom(i|y)koz~;B41;parakokcydioidomikoza;0.9
+kokcydioidom(i|y)koz~;B38;kokcydioidomikoza;0.9
+erytrodermi~|złuszczając~ zapaleni~ skóry;L26 L53.9;erytrodermia;0.8
+zesp~ s(é|e)zar~;C84.1;zespół Sézary'ego;0.9
+zesp~ tolosa;H49.8;zespół Tolosy-Hunta;0.7
+stan~ stresow~ po długotrwał~ (leczeniu|terapii) kortykosteroid~;E27.3;wtórna niedoczynność kory nadnerczy po steroidach;0.8
+mobilizacj~ komórek (progenitorowych|macierzystych);Z52.0;mobilizacja komórek progenitorowych;0.7
+szczepionk~;Z23-Z27;szczepienie;0.6
+opioidow~ terapi~ podtrzymując~|leczeni~ podtrzymując~ opioid~|opioidowej terapii podtrzymującej;R52.1 R52.2;ból przewlekły leczony opioidami;0.5
+# --- skróty: „!” = dopasowanie z rozróżnieniem wielkości liter w oryginalnym tekście, jako całe słowo
+!NYHA;I50;niewydolność serca (skrót);0.9
+!STEMI|NSTEMI;I21 I22 I25.2;zawał serca (skrót);0.9
+!WPW;I45.6;zespół WPW (skrót);0.9
+!TIA;G45;TIA (skrót);0.8
+!PAD;I70.2 I73.9;choroba tętnic obwodowych (skrót);0.8
+!T2DM;E11;cukrzyca typu 2 (skrót);0.9
+!ITP;D69.3;immunologiczna małopłytkowość (skrót);0.9
+!MDS;D46;zespół mielodysplastyczny (skrót);0.9
+!GIST;C49 C48;mięsak (skrót);0.9
+!CML;C92.1;przewlekła białaczka szpikowa (skrót);0.9
+!CLL;C91.1;przewlekła białaczka limfocytowa (skrót);0.9
+!ALL;C91.0;ostra białaczka limfoblastyczna (skrót);0.9
+!AML;C92.0;ostra białaczka szpikowa (skrót);0.9
+!NET;C17 C25.4 E34.0;nowotwory neuroendokrynne (skrót);0.8
+!PEComa;D48.1;PEComa (skrót);0.7
+!POChP|COPD|POCHP;J44;POChP (skrót);0.9
+!RSV;J21.0 J12.1 B97.4;zakażenie RSV (skrót);0.9
+!COVID;U07.1 U07.2;COVID-19 (skrót);0.9
+!GERD;K21;choroba refluksowa przełyku (skrót);0.9
+!EOE;K20;eozynofilowe zapalenie przełyku (skrót);0.9
+!IBS;K58;zespół jelita drażliwego (skrót);0.9
+!PBC;K74.3;pierwotne żółciowe zapalenie dróg żółciowych (skrót);0.9
+!NAFLD|NASH;K76.0 K75.8;stłuszczenie wątroby (skrót);0.9
+!HBV;B16 B18.0 B18.1;WZW typu B (skrót);0.9
+!HCV;B17.1 B18.2;WZW typu C (skrót);0.9
+!PCHN|CKD;N18;przewlekła choroba nerek (skrót);0.9
+!BPH;N40;łagodny rozrost gruczołu krokowego (skrót);0.9
+!IVF|ICSI;N97 N46;niepłodność (skrót);0.9
+!PCOS;E28.2;zespół policystycznych jajników (skrót);0.9
+!HIV|AIDS;B20-B24 Z21;zakażenie HIV (skrót);0.9
+!CMV;B25;zakażenie CMV (skrót);0.9
+!HSV;B00 A60;opryszczka (skrót);0.9
+!PCP;B59;pneumocystoza (skrót);0.9
+!RLS;G25.8;zespół niespokojnych nóg (skrót);0.9
+!MS;G35;stwardnienie rozsiane (skrót);0.9
+!SLA|ALS;G12.2;stwardnienie zanikowe boczne (skrót);0.9
+!SMA;G12.0 G12.1;rdzeniowy zanik mięśni (skrót);0.9
+!CHAD;F31;choroba afektywna dwubiegunowa (skrót);0.9
+!OCD;F42;zaburzenia obsesyjno-kompulsyjne (skrót);0.9
+!PTSD;F43.1;PTSD (skrót);0.9
+!ADHD;F90;ADHD (skrót);0.9
+!RZS;M05 M06;reumatoidalne zapalenie stawów (skrót);0.9
+!ZZSK;M45 M46.8;zesztywniające zapalenie stawów kręgosłupa (skrót);0.9
+!ŁZS;L40.5 M07;łuszczycowe zapalenie stawów (skrót);0.9
+!SLE;M32;toczeń rumieniowaty układowy (skrót);0.9
+!AZS;L20;atopowe zapalenie skóry (skrót);0.9
+!AMD;H35.3;zwyrodnienie plamki (skrót);0.9
+!HAE;D84.1;dziedziczny obrzęk naczynioruchowy (skrót);0.9
+!GVHD;T86.0;choroba przeszczep przeciwko gospodarzowi (skrót);0.9
+!eGFR|EGFR;N18;obniżony eGFR (skrót);0.6
+!HbA1c|HBA1C;E11 E10-E14;leczenie cukrzycy (kontekst) (skrót);0.7
+!PBPC;Z52.0;mobilizacja komórek progenitorowych (skrót);0.7

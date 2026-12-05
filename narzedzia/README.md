@@ -65,3 +65,43 @@ produkty: [
   (projekt użytkownika); bez nich symulator pokazuje komunikat o braku ankiety, jak w podręczniku CeZ.
 - Leki nierefundowane nie mają ceny (RPL jej nie zawiera) — tak samo jak w gabinecie
   („Sugerowana cena podawana jest tylko dla leków refundowanych”).
+
+## Słownik ICD-10 i powiązanie wskazań z kodami
+
+**Słownik** – `symulator_icd10.json` (schemat `symulator-icd10/1`): polska wersja ICD-10 (ICD-10-2008-PL v7) z Rejestru
+Systemów Kodowania Centrum e-Zdrowia, plik XML z dane.gov.pl. Pobiera i konwertuje go workflow **Słownik ICD-10**
+(`.github/workflows/icd10.yml`, skrypt `narzedzia/konwersja_icd10.py`). Pola: `k` kod, `n` nazwa, `r` kod nadrzędny,
+`t` typ (`r` rozdział, `b` blok, `k` kategoria, `p` podkategoria), `oz` znak †/*, `z: 1` – podkategoria uzupełniona
+ze wspólnego podziału bloku (E10–E14, F10–F19, K25–K28 .0–.9 są w pliku źródłowym opisane tylko przy bloku).
+
+**Dopasowanie** – `python narzedzia/dopasuj_icd10.py` (kilka sekund, bez sieci). Dopasowuje wszystkie wskazania:
+z obwieszczenia, pozarejestracyjne i z ChPL (pkt 4.1). Korzysta z `narzedzia/leksykon_icd10.csv`, czyli
+leksykonu pojęć klinicznych z wzorcami, kodami i pewnością. Leksykon można poprawiać w każdym edytorze;
+po zmianie wystarczy ponownie uruchomić skrypt.
+
+Pliki wynikowe (w katalogu głównym):
+
+| plik | do czego |
+|---|---|
+| `dopasowania_icd10.csv` | **do weryfikacji w innym środowisku** (Excel, R, Python, inny model językowy). UTF-8 z BOM, separator `;`, wiersz = para (wskazanie, kod) |
+| `wskazania_icd10.json` | to samo w JSON: wskazanie → lista produktów i dopasowań |
+| `symulator_icd_wskazania.json` | skrót dla symulatora: tekst wskazania → kody rozpoznania głównego |
+
+Kolumny CSV:
+
+| kolumna | znaczenie |
+|---|---|
+| `id_wskazania` | `W` + 10 znaków SHA-1 z tekstu wskazania (UTF-8) – stały identyfikator do łączenia wyników weryfikacji |
+| `zrodlo` | `obwieszczenie`, `pozarejestracyjne`, `chpl` (kilka rozdzielonych `\|`) |
+| `id_produktu` | wypełnione tylko dla metody `kontekst_produktu` |
+| `kod`, `nazwa_icd`, `typ_kodu` | kod ICD-10 lub zakres (`I10-I15`, typ `b`/`zakres`); kod 3-znakowy obejmuje swoje podkategorie |
+| `glowne` | 1 – rozpoznanie główne wskazania; 0 – pojęcie z dalszej części tekstu (kryteria, choroby współistniejące) |
+| `metoda` | `kod_w_tekscie` (1.0), `leksykon`, `nazwa_icd` (0.5), `kontekst_produktu` (0.3), `odeslanie_chpl`, `brak` |
+| `fragment`, `pozycja` | dopasowany fragment tekstu i jego położenie (znak od 0) |
+| `pojecie`, `linia_leksykonu` | które pojęcie leksykonu zadziałało (numer wiersza w `leksykon_icd10.csv`) |
+| `pewnosc` | 0–1 |
+| `liczba_produktow`, `tekst` | ilu produktów dotyczy wskazanie i jego pełna treść |
+
+Weryfikacja w innym silniku polega na tym, że dla każdego `id_wskazania` ocenia się, czy kody z `glowne = 1` są właściwe.
+Wynik warto zapisać jako CSV z kolumnami `id_wskazania;kod;ocena(ok/zle/brakuje);kod_poprawny;uwagi`. Taki plik
+można wczytać z powrotem i nadpisać nim wynik automatyczny.
