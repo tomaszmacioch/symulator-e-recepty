@@ -51,7 +51,7 @@ def pobierz(url, proby=4):
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/pdf,*/*'})
             with urllib.request.urlopen(req, timeout=90) as odp:
                 dane = odp.read()
-            if not (dane.startswith(b'%PDF') or dane.startswith(b'PK') or dane.startswith(b'\xd0\xcf\x11\xe0')):
+            if not (b'%PDF' in dane[:4096] or dane.startswith(b'PK') or dane.startswith(b'\xd0\xcf\x11\xe0')):
                 raise ValueError('nieznany format pliku: ' + repr(dane[:40]))
             return dane
         except Exception as e:  # noqa: BLE001 – każdy błąd sieci ponawiamy
