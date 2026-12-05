@@ -1,0 +1,48 @@
+name: Wskazania z ChPL
+
+# Pobiera ChPL leków refundowanych „we wszystkich zarejestrowanych wskazaniach”, wycina punkt 4.1
+# i zapisuje wskazania_chpl.json w gałęzi main. Uruchamiany ręcznie (zakładka Actions → Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Ile ChPL pobrać (puste = wszystkie brakujące)'
+        required: false
+        default: ''
+      od_nowa:
+        description: 'Pobrać wszystko od nowa (tak/nie)'
+        required: false
+        default: 'nie'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wskazania-chpl
+  cancel-in-progress: false
+
+jobs:
+  wskazania:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Narzędzia PDF
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Pobranie ChPL i wycięcie punktu 4.1
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ github.event.inputs.limit }}"; fi
+          if [ "${{ github.event.inputs.od_nowa }}" = "tak" ]; then ARGS="$ARGS --od-nowa"; fi
+          python narzedzia/wskazania_chpl.py symulator_leki.json wskazania_chpl.json $ARGS
+      - name: Zapis wyniku w repozytorium
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wskazania_chpl.json
+          if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
+          git commit -m "Wskazania z ChPL (pkt 4.1) – aktualizacja automatyczna"
+          git push

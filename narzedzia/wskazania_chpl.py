@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Wskazania z ChPL (punkt 4.1) dla leków refundowanych „we wszystkich zarejestrowanych wskazaniach”.
+
+Uruchamiany na GitHubie (workflow „Wskazania z ChPL”), bo wymaga internetu:
+  1. z symulator_leki.json wybiera produkty, których refundowane opakowania mają w obwieszczeniu
+     wskazanie „We wszystkich zarejestrowanych wskazaniach na dzień wydania decyzji”;
+  2. pobiera ich ChPL (PDF z Rejestru Produktów Leczniczych lub EMA) – każdy adres raz;
+  3. wycina punkt 4.1 „Wskazania do stosowania” (pdftotext z poppler-utils) i dzieli go na wskazania;
+  4. zapisuje wskazania_chpl.json (schemat symulator-wskazania-chpl/1):
+
+  {"meta": {...},
+   "chpl": {"<adres ChPL>": {"status": "ok"|"brak_4_1"|"blad_pobierania"|..., "tekst": "<pkt 4.1>",
+                             "wskazania": [{"t": "...", "wiek": "dorosli"|"dzieci"|""}]}},
+   "produkty": {"<id produktu>": "<adres ChPL>"}}
+
+Użycie: python narzedzia/wskazania_chpl.py [symulator_leki.json] [wskazania_chpl.json] [--limit N]
+Wznawianie: wpisy „ok” z istniejącego pliku wynikowego nie są pobierane ponownie (chyba że --od-nowa).
+"""
+import concurrent.futures as cf
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+FRAZA = re.compile(r'wszystkich\s+zarejestrowanych\s+wskazaniach', re.I)
+UA = 'Mozilla/5.0 (symulator-e-recepty; narzędzie szkoleniowe; https://github.com/tomaszmacioch/symulator-e-recepty)'
+
+
+def wybierz(leki):
+    produkty = {}
+    for p in leki['produkty']:
+        if not p.get('chpl'):
+            continue
+        for o in p.get('op', []):
+            r = o.get('r')
+            if r and any(FRAZA.search(w.get('t', '')) for z in r.get('poz', []) for w in z.get('w', [])):
+                produkty[str(p['id'])] = p['chpl']
+                break
+    return produkty
+
+
+def pobierz(url, proby=4):
+    ostatni = None
+    for i in range(proby):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/pdf,*/*'})
+            with urllib.request.urlopen(req, timeout=90) as odp:
+                dane = odp.read()
+            if not dane.startswith(b'%PDF'):
+                raise ValueError('odpowiedź nie jest plikiem PDF')
+            return dane
+        except Exception as e:  # noqa: BLE001 – każdy błąd sieci ponawiamy
+            ostatni = e
+            time.sleep(2 * (i + 1))
+    raise RuntimeError(f'{type(ostatni).__name__}: {ostatni}')
+
+
+def tekst_pdf(dane):
+    with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as f:
+        f.write(dane)
+        sciezka = f.name
+    try:
+        # bez -layout: tekst w kolejności czytania; ChPL ma 4.1 na pierwszych stronach
+        wynik = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-l', '12', sciezka, '-'], capture_output=True, timeout=120)
+        return wynik.stdout.decode('utf-8', 'replace')
+    finally:
+        os.unlink(sciezka)
+
+
+POCZATEK = re.compile(r'^\s*4\.1\.?\s*(Wskazania\s+do\s+stosowania|Wskazania)\b.*$', re.I | re.M)
+KONIEC = re.compile(r'^\s*4\.2\.?\s*(Dawkowanie|Dawkowanie\s+i\s+spos[oó]b\s+podawania)\b', re.I | re.M)
+
+
+def wytnij_41(tekst):
+    m = POCZATEK.search(tekst)
+    if not m:
+        return None
+    k = KONIEC.search(tekst, m.end())
+    fragment = tekst[m.end(): k.start() if k else m.end() + 6000]
+    fragment = re.sub(r'\f', '\n', fragment)
+    fragment = re.sub(r'^\s*\d+\s*$', '', fragment, flags=re.M)              # numery stron
+    fragment = re.sub(r'[ \t]+', ' ', fragment)
+    fragment = re.sub(r'\n{3,}', '\n\n', fragment)
+    return fragment.strip()
+
+
+PUNKT = re.compile(r'^\s*(?:[•●▪◦\-–—]|\d+[.)]|[a-z][.)]|\(\w\))\s+')
+DOROSLI = re.compile(r'doros[łl]', re.I)
+DZIECI = re.compile(r'dziec|dzieci|młodzież|pediatr|noworod|niemowl', re.I)
+WSTEP_PRODUKTU = re.compile(r'^(?:Produkt(?:\s+leczniczy)?\s+)?(?:[\w\-®/]+\s+){0,5}?(?:jest|są)\s+wskazan[yae]\s+(?:do\s+stosowania\s+)?', re.I)
+
+
+def wiek(t):
+    """dorosli / dzieci – gdy tekst wspomina tylko jedną grupę wiekową; '' gdy obie albo żadną."""
+    d, k = bool(DOROSLI.search(t)), bool(DZIECI.search(t))
+    return 'dorosli' if d and not k else 'dzieci' if k and not d else ''
+
+
+def _koniec_zdania(t):
+    return t.rstrip().endswith(('.', ':', ';'))
+
+
+def podziel(fragment):
+    """Dzieli tekst 4.1 na wskazania.
+    Linie łączone w bloki (zdania/punkty); nowy blok zaczyna punktor, pusta linia albo wielka litera po końcu zdania.
+    Krótkie nagłówki bez kropki (np. „Nadciśnienie tętnicze”) są pomijane; zdanie zakończone dwukropkiem jest
+    wstępem do kolejnych punktów. Początek „Produkt X jest wskazany …” jest obcinany (jak w gabinecie)."""
+    bloki, biezacy, pusta = [], [], False
+    for surowa in fragment.split('\n'):
+        l = surowa.strip()
+        if not l:
+            pusta = True
+            continue
+        naglowek = (len(biezacy) == 1 and len(biezacy[0]) < 70 and not _koniec_zdania(biezacy[0]) and biezacy[0][:1].isupper())
+        nowy = (not biezacy or PUNKT.match(l) or pusta or (_koniec_zdania(biezacy[-1]) and l[:1].isupper()) or (naglowek and l[:1].isupper()))
+        if nowy and biezacy:
+            bloki.append(biezacy)
+            biezacy = []
+        biezacy.append(l)
+        pusta = False
+    if biezacy:
+        bloki.append(biezacy)
+    teksty = [re.sub(r'(\w)- (\w)', r'\1\2', re.sub(r'\s+', ' ', ' '.join(b)).strip()) for b in bloki]
+    wynik, wstep = [], ''
+    for i, t in enumerate(teksty):
+        punkt = bool(PUNKT.match(t))
+        czysty = PUNKT.sub('', t).strip()
+        if len(czysty) < 4:
+            continue
+        if not punkt and len(czysty) < 80 and not _koniec_zdania(czysty) and i + 1 < len(teksty):
+            continue                                                            # nagłówek sekcji
+        if not punkt and czysty.endswith(':'):
+            wstep = czysty.rstrip(':').strip()
+            continue
+        if not punkt:
+            wstep = ''
+        czysty = czysty.rstrip(' ;,.')
+        bez = WSTEP_PRODUKTU.sub('', czysty, count=1) if WSTEP_PRODUKTU.match(czysty[:120]) else czysty
+        if len(bez) >= 10:
+            czysty = bez
+        czysty = czysty[:1].upper() + czysty[1:]
+        poz = {'t': czysty, 'wiek': wiek(czysty + ' ' + wstep)}
+        if punkt and wstep:
+            poz['wstep'] = wstep
+        wynik.append(poz)
+    return wynik
+
+
+def przetworz(url):
+    try:
+        dane = pobierz(url)
+    except Exception as e:  # noqa: BLE001
+        return url, {'status': 'blad_pobierania', 'blad': str(e)[:300]}
+    try:
+        tekst = tekst_pdf(dane)
+    except Exception as e:  # noqa: BLE001
+        return url, {'status': 'blad_pdf', 'blad': str(e)[:300]}
+    if len(tekst.strip()) < 200:
+        return url, {'status': 'brak_tekstu', 'blad': 'PDF bez warstwy tekstowej (skan?)'}
+    fr = wytnij_41(tekst)
+    if not fr:
+        return url, {'status': 'brak_4_1', 'poczatek': tekst[:1500]}
+    return url, {'status': 'ok', 'tekst': fr[:8000], 'wskazania': podziel(fr)}
+
+
+def main():
+    arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+    zrodlo = arg[0] if arg else 'symulator_leki.json'
+    cel = arg[1] if len(arg) > 1 else 'wskazania_chpl.json'
+    limit = None
+    if '--limit' in sys.argv:
+        limit = int(sys.argv[sys.argv.index('--limit') + 1])
+    with open(zrodlo, encoding='utf-8') as f:
+        leki = json.load(f)
+    produkty = wybierz(leki)
+    adresy = sorted(set(produkty.values()))
+    stary = {}
+    if os.path.exists(cel) and '--od-nowa' not in sys.argv:
+        with open(cel, encoding='utf-8') as f:
+            stary = json.load(f).get('chpl', {})
+    do_pobrania = [u for u in adresy if stary.get(u, {}).get('status') != 'ok']
+    if limit:
+        do_pobrania = do_pobrania[:limit]
+    print(f'Produkty: {len(produkty)}, ChPL: {len(adresy)}, do pobrania: {len(do_pobrania)}', flush=True)
+    wynik = {u: stary[u] for u in adresy if u in stary}
+    with cf.ThreadPoolExecutor(max_workers=4) as pula:
+        for i, (url, w) in enumerate(pula.map(przetworz, do_pobrania), 1):
+            wynik[url] = w
+            if i % 50 == 0 or w['status'] != 'ok':
+                print(f'[{i}/{len(do_pobrania)}] {w["status"]} {url} {w.get("blad", "")}', flush=True)
+    statusy = {}
+    for w in wynik.values():
+        statusy[w['status']] = statusy.get(w['status'], 0) + 1
+    dane = {
+        'meta': {'schemat': 'symulator-wskazania-chpl/1', 'utworzono': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                 'zrodlo_leki': leki.get('meta', {}), 'produkty': len(produkty), 'chpl': len(adresy), 'statusy': statusy},
+        'chpl': {u: wynik[u] for u in sorted(wynik)},
+        'produkty': dict(sorted(produkty.items())),
+    }
+    with open(cel, 'w', encoding='utf-8') as f:
+        json.dump(dane, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+    print('Statusy:', statusy)
+
+
+if __name__ == '__main__':
+    main()
