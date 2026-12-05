@@ -359,6 +359,11 @@ function sel(k, v, opcje, pusta, extra) {
   return '<select data-k="' + k + '"' + (extra || '') + '>' + (pusta !== false ? '<option value="">' + (pusta || 'Wybierz z listy') + '</option>' : '') +
     opcje.map(function (o) { var w = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(w) + '"' + (String(v) === String(w) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
 }
+/** Częstotliwość jak w gabinecie: „Wybierz z listy” tylko jako podpowiedź w pustym polu, nie jako pozycja listy. */
+function selCzest(k, v, opcje, extra) {
+  return '<select data-k="' + k + '"' + (extra || '') + '><option value="" disabled hidden' + (v ? '' : ' selected') + '>Wybierz z listy</option>' +
+    opcje.map(function (o) { return '<option value="' + esc(o) + '"' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+}
 function chk(k, v, tekst, extra) { return '<label class="check"><input type="checkbox" data-k="' + k + '"' + (v ? ' checked' : '') + (extra || '') + '> ' + tekst + '</label>'; }
 function rad(k, v, wart, tekst, extra) { return '<label class="radio' + (extra && /disabled/.test(extra) ? ' wyl' : '') + '"><input type="radio" name="' + k + '" data-k="' + k + '" value="' + esc(wart) + '"' + (String(v) === String(wart) ? ' checked' : '') + (extra || '') + '> ' + tekst + '</label>'; }
 function szybkie(k, wartosci, akt, akcja) {
@@ -666,7 +671,7 @@ function renderOkres(l, i) {
     }).join('');
   } else {
     h += '<div class="wiersz-pol">' + pole(P + 'dawka', wym('Dawka i jednostka leku'), renderDawka(l, L + 'dawka', ok.dawka)) +
-      pole(P + 'czest', wym('Częstotliwość'), sel(L + 'czest', ok.czest, ok.typ === 'miesieczne' ? CZEST_MIESIECZNE : CZEST_DZIENNE, null, ' data-po="licz"')) + '</div>';
+      pole(P + 'czest', wym('Częstotliwość'), selCzest(L + 'czest', ok.czest, ok.typ === 'miesieczne' ? CZEST_MIESIECZNE : CZEST_DZIENNE, ' data-po="licz"')) + '</div>';
     if (ok.czest === 'Co x godzin') h += pole(P + 'coIleGodzin', wym('Co ile godzin'), licznikPole(L + 'coIleGodzin', ok.coIleGodzin, ' data-live="licz"'), 'max-width:320px');
     if (ok.czest === 'Co x dni') h += pole(P + 'coIleDni', wym('Co ile dni'), licznikPole(L + 'coIleDni', ok.coIleDni, ' data-live="licz"'), 'max-width:320px');
     if (ok.czest === 'X razy miesięcznie') h += pole(P + 'razyMies', wym('Ile razy miesięcznie'), licznikPole(L + 'razyMies', ok.razyMies, ' data-live="licz"'), 'max-width:320px');
@@ -678,21 +683,23 @@ function renderOkres(l, i) {
     h += '<div class="warunek"><div class="wiersz-pol" style="align-items:flex-end">' + pole(q + 'opis', wym('Opis warunku zmiany dawkowania'), inp(k + 'opis', w.opis), 'flex:3 1 300px') +
       '<button class="btn obrys" type="button" data-a="usunWarunek" data-l="' + l.id + '" data-arg="' + j + '" title="Usuń warunek" style="margin-bottom:16px">🗑</button></div><div class="wiersz-pol">' +
       pole(q + 'dawka', wym('Dawka i jednostka leku'), renderDawka(l, k + 'dawka', w.dawka)) +
-      pole(q + 'czest', wym('Częstotliwość'), sel(k + 'czest', w.czest, ok.typ === 'miesieczne' ? CZEST_MIESIECZNE : CZEST_DZIENNE, null, ' data-po="licz"')) + '</div></div>';
+      pole(q + 'czest', wym('Częstotliwość'), selCzest(k + 'czest', w.czest, ok.typ === 'miesieczne' ? CZEST_MIESIECZNE : CZEST_DZIENNE, ' data-po="licz"')) + '</div></div>';
   });
   if (!ok.auto) h += '<button class="btn obrys" type="button" data-a="dodajWarunek" data-l="' + l.id + '" data-arg="' + i + '">Dodaj warunek zmiany dawkowania</button>';
   return h + '</div>';
 }
 function renderDawka(l, k, v) {
   var j = jednostkaDawki(l);
-  return '<div class="dawka-wiersz">' + licznikPole(k, v, ' data-live="licz"') + '<select disabled><option>' + esc(j) + '</option></select></div>' +
+  return '<div class="dawka-wiersz"><div class="spin">' + licznikPole(k, v, ' data-live="licz" data-krok="1"') +
+    '<span class="strzalki"><button type="button" tabindex="-1" data-a="krok" data-k="' + k + '" data-arg="1" title="Zwiększ">▲</button>' +
+    '<button type="button" tabindex="-1" data-a="krok" data-k="' + k + '" data-arg="-1" title="Zmniejsz">▼</button></span></div><select disabled><option>' + esc(j) + '</option></select></div>' +
     (czyPoliczalna(j) ? szybkie(k, ULAMKI, null, 'ulamek') : '');
 }
 function renderUproszczone(l) {
   var L = 'L' + l.id + '.dawk.upr.', P = 'L' + l.id + ':', u = l.dawk.upr;
   var h = '<div class="etykieta-pola" style="margin-top:10px">Dawkowanie ' + info(TOOLTIPY.dawkUpr) + '</div><div class="wiersz-pol">' +
     pole('', 'Dawka i jednostka leku', renderDawka(l, L + 'dawka', u.dawka)) +
-    pole(P + 'uprCzest', 'Częstotliwość<span class="wym"></span><span style="color:var(--blad)">*</span>', sel(L + 'czest', u.czest, CZEST_UPROSZCZONE, null, ' data-po="render"')) + '</div>';
+    pole(P + 'uprCzest', 'Częstotliwość<span class="wym"></span><span style="color:var(--blad)">*</span>', selCzest(L + 'czest', u.czest, CZEST_UPROSZCZONE, ' data-po="render"')) + '</div>';
   if (u.czest === 'Co x godzin') h += pole('', 'Co ile godzin', licznikPole(L + 'coIleGodzin', u.coIleGodzin), 'max-width:320px');
   h += pole(P + 'uprOpis', 'Opis słowny dawkowania<span style="color:var(--blad)">**</span> ' + info(TOOLTIPY.opisSlowny), '<textarea data-k="' + L + 'opis">' + esc(u.opis) + '</textarea>');
   h += '<div class="ramka-info">ⓘ Opcjonalne doprecyzowanie sposobu użycia leku możliwe jest w polu Informacje dla pacjenta</div>';
@@ -900,8 +907,23 @@ formEl.addEventListener('mousedown', function (e) {
     renderFormularz();
   }
 });
+/** Strzałka w górę/w dół: dawka ±1 (nie mniej niż 0), część ułamkowa zostaje. */
+function zmienOKrok(v, d) {
+  var n = liczba(v);
+  if (isNaN(n)) n = 0;
+  return fmtLiczba(Math.max(0, Math.round((n + d) * 100) / 100));
+}
 formEl.addEventListener('keydown', function (e) {
-  var t = e.target, id = t.getAttribute && t.getAttribute('data-szukaj');
+  var t = e.target;
+  if (t.getAttribute && t.getAttribute('data-krok') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault();
+    var kk = t.getAttribute('data-k');
+    t.value = zmienOKrok(t.value, e.key === 'ArrowUp' ? 1 : -1);
+    ustaw(kk, t.value);
+    odswiezWyliczenia(lekPoId(/^L(\d+)\./.exec(kk)[1]));
+    return;
+  }
+  var id = t.getAttribute && t.getAttribute('data-szukaj');
   if (!id) return;
   var l = lekPoId(id), lista = $('pod-' + id);
   if (!lista || lista.classList.contains('ukryte') || !l._wyniki) return;
@@ -936,6 +958,7 @@ formEl.addEventListener('click', function (e) {
       if (lk) odswiezWyliczenia(lk);
       break;
     case 'ustawLop': { var ll = lekPoId(/^L(\d+)\./.exec(k)[1]); ll.liczbaOp = String(arg).replace('.', ','); if (ll.dawk.okresy[0].auto) odswiezWyliczenia(ll); break; }
+    case 'krok': { var lkr = lekPoId(/^L(\d+)\./.exec(k)[1]); ustaw(k, zmienOKrok(wez(k), Number(arg))); odswiezWyliczenia(lkr); break; }
     case 'ulamek': { var lu = lekPoId(/^L(\d+)\./.exec(k)[1]); var nv = Math.round(((liczba(wez(k)) || 0) + Number(arg)) * 100) / 100; ustaw(k, fmtLiczba(nv)); odswiezWyliczenia(lu); break; }
     case 'przelaczUpr': if (e.target.closest('button')) return; F.uprOtw = !F.uprOtw; break;
     case 'usunUpr': F.upr = F.upr.filter(function (x) { return x !== arg; }); poZmianieUprawnien(); break;

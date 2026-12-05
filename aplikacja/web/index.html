@@ -210,7 +210,13 @@
   textarea { width: 100%; min-height: 76px; padding: 8px 12px; border: 1px solid #8e99a4; border-radius: 3px; font: inherit; resize: vertical; }
   .pole.blad textarea, .pole.blad .multi-pole, .pole.blad .szybkie + input { border-color: var(--blad); }
   .dawka-wiersz { display: flex; gap: 0; max-width: 420px; }
-  .dawka-wiersz input { border-radius: 3px 0 0 3px; }
+  .dawka-wiersz input { border-radius: 3px 0 0 3px; padding-right: 30px; }
+  .dawka-wiersz .spin { position: relative; flex: 1; display: flex; }
+  .dawka-wiersz .spin input { flex: 1; width: 100%; }
+  .dawka-wiersz .strzalki { position: absolute; right: 2px; top: 2px; bottom: 2px; display: flex; flex-direction: column; width: 24px; }
+  .dawka-wiersz .strzalki button { flex: 1; border: none; background: #eef1f4; color: var(--przycisk); font-size: 9px; line-height: 1; padding: 0; cursor: pointer; }
+  .dawka-wiersz .strzalki button:hover { background: #dde5ee; }
+  .dawka-wiersz .strzalki button + button { border-top: 1px solid #fff; }
   .dawka-wiersz select { max-width: 130px; border-radius: 0 3px 3px 0; border-left: none; }
   .badge { display: inline-block; border-radius: 12px; padding: 2px 12px; font-size: 13px; font-weight: 600; color: #fff; background: #111; }
   .badge.wyst { background: var(--sukces); }

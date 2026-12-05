@@ -97,6 +97,15 @@ with sync_playwright() as p:
     assert pg.locator('input[value=automatyczne]').is_disabled()
     # --- dawkowanie rozszerzone: 30 dni × 2 × 1 tabl. = 60 tabl., 2 opakowania
     pg.click('button[data-a=ustaw][data-arg="30"][data-k$="okresy.0.dni"]')
+    # częstotliwość: „Wybierz z listy” tylko jako podpowiedź, nie pozycja listy
+    widoczne = pg.locator('select[data-k$="okresy.0.czest"] option').evaluate_all('l=>l.filter(o=>!o.hidden).map(o=>o.text)')
+    assert 'Wybierz z listy' not in widoczne and widoczne[0] == 'Raz dziennie', widoczne
+    # strzałki ±1 w dawce
+    pg.click('button[data-a=krok][data-arg="1"][data-k$="okresy.0.dawka"]'); pg.click('button[data-a=krok][data-arg="1"][data-k$="okresy.0.dawka"]')
+    assert pg.input_value('input[data-k$="okresy.0.dawka"]') == '2'
+    pg.click('button[data-a=krok][data-arg="-1"][data-k$="okresy.0.dawka"]')
+    pg.focus('input[data-k$="okresy.0.dawka"]'); pg.keyboard.press('ArrowUp'); pg.keyboard.press('ArrowDown'); pg.keyboard.press('ArrowDown'); pg.keyboard.press('ArrowDown')
+    assert pg.input_value('input[data-k$="okresy.0.dawka"]') == '0'
     wpisz(pg, 'input[data-k$="okresy.0.dawka"]', '1')
     pg.select_option('select[data-k$="okresy.0.czest"]', '2 x dziennie')
     box = pg.inner_text('.box-ilosc'); print('box:', box.replace('\n', ' | '))
