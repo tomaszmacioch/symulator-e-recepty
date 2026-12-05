@@ -28,7 +28,7 @@ import time
 import urllib.request
 
 FRAZA = re.compile(r'wszystkich\s+zarejestrowanych\s+wskazaniach', re.I)
-UA = 'Mozilla/5.0 (symulator-e-recepty; narzędzie szkoleniowe; https://github.com/tomaszmacioch/symulator-e-recepty)'
+UA = 'Mozilla/5.0 (symulator-e-recepty; training tool; https://github.com/tomaszmacioch/symulator-e-recepty)'
 
 
 def wybierz(leki):
