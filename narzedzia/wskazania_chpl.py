@@ -111,9 +111,15 @@ def wytnij_41(tekst):
     k = KONIEC.search(tekst, m.end()) if m else None
     if not m:
         m = POCZATEK2.search(tekst)
+        k = KONIEC2.search(tekst, m.end()) if m else None
+    if not m:
+        # układ „4. 4.1 SZCZEGÓŁOWE DANE KLINICZNE Wskazania do stosowania …” – numery oddzielone od tytułów
+        m = re.search(r'Wskazania\s+do\s+stosowania', tekst, re.I)
         if not m:
             return None
-        k = KONIEC2.search(tekst, m.end())
+        k = re.search(r'Dawkowanie\s+i\s+spos[oó]b\s+podawania|(?<![\w.])4\.\s?2\.?\s', tekst[m.end():], re.I)
+        if k:
+            k = re.compile(r'(?s).').search(tekst, m.end() + k.start())
     fragment = tekst[m.end(): k.start() if k else m.end() + 6000]
     fragment = re.sub(r'\f', '\n', fragment)
     fragment = re.sub(r'^\s*\d+\s*$', '', fragment, flags=re.M)              # numery stron
@@ -169,8 +175,9 @@ def podziel(fragment):
         czysty = PUNKT.sub('', t).strip()
         if len(czysty) < 4:
             continue
-        if not punkt and len(czysty) < 80 and not _koniec_zdania(czysty) and i + 1 < len(teksty):
-            continue                                                            # nagłówek sekcji
+        nast = PUNKT.sub('', teksty[i + 1]).strip() if i + 1 < len(teksty) else ''
+        if not punkt and len(czysty) < 80 and not _koniec_zdania(czysty) and nast and (_koniec_zdania(nast) or len(nast) >= 80):
+            continue                                                            # nagłówek sekcji przed zdaniem
         if not punkt and czysty.endswith(':'):
             wstep = czysty.rstrip(':').strip()
             continue
