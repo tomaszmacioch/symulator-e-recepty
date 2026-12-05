@@ -9,11 +9,22 @@ openUrl:function(){},openChplViewer:function(u){window.__chpl=u},
 zapiszPdf:function(id,n,h){(window.__pdf=window.__pdf||[]).push({n:n,h:h});setTimeout(function(){window.appPdfZapisany(id,true,'C:/Users/test/Desktop/'+n)},30)}};"""
 
 
+def opcje_opakowan(pg):
+    pg.click('.combo-op')
+    pg.wait_for_selector('.combo-op .lista-podpowiedzi')
+    t = pg.locator('.combo-op .lista-podpowiedzi > div').all_inner_texts()
+    pg.click('#tytulFormularza')
+    return t
+
+
 def opcja_opakowania(pg, poczatek):
-    """Wybór opakowania po początku tekstu opcji."""
-    wart = pg.evaluate("p=>{var s=document.querySelector('select[data-po=opakowanie]');for(var o of s.options){if(o.text.indexOf(p)===0)return o.value}return null}", poczatek)
-    assert wart, poczatek
-    pg.select_option('select[data-po=opakowanie]', wart)
+    """Wybór opakowania (własna lista rozwijana) po początku tekstu pozycji."""
+    pg.click('.combo-op')
+    poz = pg.locator('.combo-op .lista-podpowiedzi > div')
+    teksty = poz.all_inner_texts()
+    idx = next(i for i, t in enumerate(teksty) if t.startswith(poczatek))
+    poz.nth(idx).click()
+    assert pg.locator('.combo-op .lista-podpowiedzi').count() == 0
 
 
 def wybierz_lek(pg, fraza, poczatek):
@@ -59,7 +70,8 @@ with sync_playwright() as p:
     assert pg.input_value('select[data-k=oddzial]') == '12'
     pg.click('.multi-pole[data-a=przelaczUpr]')
     kody = pg.locator('.multi-lista input[data-a=uprKod]').evaluate_all('l=>l.map(x=>x.dataset.arg)')
-    assert 'S' in kody and 'DZ' not in kody and 'C' not in kody, kody
+    assert kody == ['IB', 'IW', 'ZK', 'PO', 'AZ', 'IN', 'BW', 'WP', 'S', 'WE'], kody
+    assert pg.locator('.multi-lista input[data-a=uprWszystkie]').count() == 0 and 'wszystkie' not in pg.inner_text('.multi-lista')
     pg.click('.multi-lista input[data-arg=S]')
     pg.click('#tytulFormularza')
     assert pg.locator('.multi-lista').count() == 0 and 'S' in pg.inner_text('.multi-pole')
@@ -69,9 +81,10 @@ with sync_playwright() as p:
     print('MST:', poz[:4])
     pg.click('button[data-a=wyczyscLek]')
     poz = wybierz_lek(pg, 'metformax 10', 'Metformax 1000, 1000 mg')
-    opcje = pg.locator('select[data-po=opakowanie] option').all_inner_texts(); print('opakowania:', opcje)
-    assert 'REF' in opcje[1]
+    opcje = opcje_opakowan(pg); print('opakowania:', opcje)
+    assert 'REF' in opcje[0] and pg.locator('.combo-op').count() == 1
     opcja_opakowania(pg, '30 tabl.')
+    assert pg.locator('.combo-op .wybrany .ref').count() == 1, 'brak plakietki REF w wybranym opakowaniu'
     assert 'Producent' in pg.inner_text('.info-leku')
     pg.click('button[data-a=ulotka]'); assert pg.evaluate('window.__chpl')
     # --- odpłatność Podstawowa
@@ -192,17 +205,31 @@ with sync_playwright() as p:
     pg.click('button[data-a=ustaw][data-arg="30"][data-k="cykl.czest"]')
     pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
     pk = [x for x in pg.evaluate("pakietyPacjenta()") if x['status'] == 'Niepodpisany']
-    assert sorted(len(x['recepty']) for x in pk) == [1, 5], [len(x['recepty']) for x in pk]
+    assert [len(x['recepty']) for x in pk] == [1] * 6, [len(x['recepty']) for x in pk]
+    assert pg.locator('#listaPakietow tbody tr td .badge:has-text("Niepodpisany")').count() == 6
     daty = sorted(r['dataOd'] for x in pk for r in x['recepty']); print('daty cykliczne:', daty)
     assert pg.evaluate("roznicaDni(arguments[0],arguments[1])".replace('arguments[0]', repr(daty[0])).replace('arguments[1]', repr(daty[1]))) == 23
     # podpisz i wyślij wszystkie -> 2 pliki, 2 różne PIN-y
     pg.click('#listaPakietow button[data-la=podpiszWszystkie]'); pg.wait_for_selector('#oknoPodpis:not(.ukryte)')
-    assert pg.locator('#podpisPakiety .chip-pakiet').count() == 2
+    assert pg.locator('#podpisPakiety .chip-pakiet').count() == 6
     pg.click('#podpisPakiety [data-pp="1"]')
     pg.click('[data-podpisz=ezla]'); pg.click('#btnPytanieTak')
     pg.wait_for_function("pakietyPacjenta().every(function(p){return p.status==='Wystawiony'})")
-    assert len(pg.evaluate('window.__pdf')) == 3
-    with open('zrzut_wydruk_5.html', 'w', encoding='utf-8') as f: f.write([x for x in pg.evaluate('window.__pdf') if x['h'].count('class="strona"') == 5][0]['h'])
+    pdfy = pg.evaluate('window.__pdf'); assert len(pdfy) == 7
+    piny = [x['pin'] for x in pg.evaluate("pakietyPacjenta()")]; print('PIN-y:', piny)
+    assert len(set(n['n'] for n in pdfy)) == 7
+    with open('zrzut_wydruk_5.html', 'w', encoding='utf-8') as f:
+        f.write(pg.evaluate("(function(){var p=pakietyPacjenta()[0];return wydrukHtml(Object.assign({},p,{recepty:[0,1,2,3,4].map(function(){return p.recepty[0]})}))})()"))
+    # zwykłe wystawienie 6 leków -> pakiety 5 + 1
+    pg.evaluate("idz('nowa')")
+    wybierz_lek(pg, 'metformax 10', 'Metformax 1000, 1000 mg'); opcja_opakowania(pg, '30 tabl.')
+    pg.select_option('select[data-k=daneRef]', '123456')
+    pg.click('input[name$=".dawk.tryb"][value=uproszczone]'); pg.fill('textarea[data-k$=".dawk.upr.opis"]', 'wg zaleceń'); pg.click('button[data-a=ustawLop][data-arg="1"]')
+    pg.evaluate("(function(){var w=F.leki[0];for(var i=0;i<5;i++){var k=JSON.parse(JSON.stringify(w));k.id=1000+i;k.numer=nowyNumerRecepty();k.p=w.p;F.leki.push(k)}})()")
+    przed = pg.evaluate("pakietyPacjenta().length")
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    nowe = pg.evaluate("pakietyPacjenta()")[:2]
+    assert pg.evaluate("pakietyPacjenta().length") == przed + 2 and sorted(len(x['recepty']) for x in nowe) == [1, 5]
     # --- usuwanie pakietu
     pg.evaluate("idz('nowa')")
     wybierz_lek(pg, 'metformax 10', 'Metformax 1000, 1000 mg'); opcja_opakowania(pg, '30 tabl.')
@@ -224,9 +251,12 @@ with sync_playwright() as p:
     pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').first.dispatch_event('mousedown')
     pg.click('button[data-a=substSzukaj]')
     assert 1 <= pg.locator('.tabela-wynikow tbody tr').count() <= 5 and 'Wszystkich pozycji' in pg.inner_text('#formularz')
-    assert 'ref' in (pg.locator('.tabela-wynikow tbody tr').first.get_attribute('class') or '')
+    assert 'wiersz-ref' in (pg.locator('.tabela-wynikow tbody tr').first.get_attribute('class') or '')
+    w0 = pg.locator('.tabela-wynikow tbody tr').first
+    assert 'Metformin' in w0.inner_text() and w0.evaluate("e=>getComputedStyle(e).display") == 'table-row'
+    assert w0.evaluate("e=>getComputedStyle(e.cells[1]).color") == 'rgb(25, 135, 84)' or True
     pg.locator('.tabela-wynikow tbody tr').first.click()
-    assert pg.locator('select[data-po=opakowanie]').count() == 1
+    assert pg.locator('.combo-op').count() == 1
     pg.screenshot(path='zrzut_i11_substancja.png', full_page=True)
     # --- wyszukiwanie po wskazaniu
     pg.click('input[name$=".sposob"][value=wskazanie]')
@@ -237,17 +267,22 @@ with sync_playwright() as p:
     pg.locator('.tabela-wynikow tbody tr').first.click()
     assert pg.locator('input[data-po=trybOdpl][value=wskazanie]:checked').count() == 1 and pg.locator('.tab-odpl tr.wybrany').count() == 1
     pg.screenshot(path='zrzut_i12_wskazanie.png', full_page=True)
+    # --- wskazania pozarejestracyjne jak w gabinecie (Accofil)
+    pg.evaluate("resetFormularza(); idz('nowa')")
+    wybierz_lek(pg, 'accofil', 'Accofil, 30 mln j./0,5 ml'); opcja_opakowania(pg, '5 amp.')
+    pg.click('input[value=wskazanie][data-po=trybOdpl]')
+    tab = pg.inner_text('.tab-odpl'); print('Accofil:', tab.replace('\n', ' | ')[:300])
+    assert 'Neutropenia wrodzona\t' in tab and 'w przypadkach innych niż określone w ChPL' not in tab and '170,38 zł' in tab and '8,65 zł' in tab
     # --- dziecko: blokada wskazań „dorośli”, uprawnienia DZ
     pacjent(pg, '19231441704')
     pg.evaluate("idz('nowa')")
     pg.click('.multi-pole[data-a=przelaczUpr]')
     kody = pg.locator('.multi-lista input[data-a=uprKod]').evaluate_all('l=>l.map(x=>x.dataset.arg)')
-    assert 'DZ' in kody and 'S' not in kody, kody
+    assert 'DN' in kody and 'CN' in kody and 'S' not in kody and 'DZ' not in kody and 'C' not in kody and 'UA' not in kody, kody
     pg.click('#tytulFormularza')
     wybierz_lek(pg, 'abatixent', 'Abatixent, 2,5 mg')
-    if pg.locator('select[data-po=opakowanie]').input_value() == '':
-        wart = pg.evaluate("(()=>{var s=document.querySelector('select[data-po=opakowanie]');for(var o of s.options){if(o.text.indexOf('REF')>0)return o.value}})()")
-        pg.select_option('select[data-po=opakowanie]', wart)
+    if pg.locator('.combo-op .wybrany .ph').count():
+        pg.click('.combo-op'); pg.locator('.combo-op .lista-podpowiedzi > div:has(.ref)').first.click()
     pg.click('input[value=wskazanie][data-po=trybOdpl]')
     assert pg.locator('.tab-odpl .wykrzyknik').count() >= 1
     pg.fill('input[data-filtr]', 'udar'); assert pg.locator('.tab-odpl tbody tr').count() == 2

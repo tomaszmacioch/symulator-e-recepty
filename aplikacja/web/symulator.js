@@ -6,7 +6,7 @@
 'use strict';
 /* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz */
 
-var WERSJA_INTERFEJSU = '0.2';
+var WERSJA_INTERFEJSU = '0.3';
 var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
 var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 
@@ -118,6 +118,13 @@ function zaladujDane(komunikat) {
   });
 }
 
+/** Treść wskazania jak w gabinecie: bez końcowego „- w przypadkach innych niż określone w ChPL”, od wielkiej litery. */
+var KONIEC_CHPL = /\s*[-–]?\s*w przypadkach innych niż (?:określone |określono |wymienione )?w ChPL\s*$/i;
+function porzadkujWskazanie(t) {
+  t = String(t || '').replace(KONIEC_CHPL, '').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
 function przygotujLeki(dane) {
   stan.metaLeki = dane.meta || {};
   var produkty = (dane.produkty || []).filter(function (p) { return p.wazne !== false && p.op && p.op.length; });
@@ -129,6 +136,9 @@ function przygotujLeki(dane) {
     p._pl = p.op.some(function (o) { return o.r && o.r.pl; });
     p._subst = (p.s || '').split(/\s*\+\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
     p._subst.forEach(function (s) { substancje[s] = 1; });
+    p.op.forEach(function (o) {
+      if (o.r && o.r.poz) o.r.poz.forEach(function (z) { (z.w || []).forEach(function (w) { w.t = porzadkujWskazanie(w.t); }); });
+    });
     (p.dp || []).forEach(function (d) { drogi[d] = 1; });
     licznik[p._szukaj] = (licznik[p._szukaj] || 0) + 1;
   });

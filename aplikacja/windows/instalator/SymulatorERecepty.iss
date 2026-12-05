@@ -5,7 +5,7 @@
 ; Instalacja nie wymaga uprawnień administratora (folder użytkownika), skrót w menu Start i opcjonalnie na pulpicie.
 
 #define Nazwa "Symulator e-recepty"
-#define Wersja "0.2"
+#define Wersja "0.3"
 #define Exe "SymulatorERecepty.exe"
 
 [Setup]

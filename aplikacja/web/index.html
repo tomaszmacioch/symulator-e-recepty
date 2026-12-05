@@ -180,7 +180,11 @@
   .panel { background: #fff; border: 1px solid var(--ramka); padding: 16px 18px; margin: 12px 0; max-width: 900px; }
   .panel .przyciski { margin-top: 10px; }
   .tabela-wynikow { margin: 10px 0; max-width: 900px; overflow-x: auto; }
-  .tabela-wynikow tr.ref td { color: var(--ref); font-weight: 600; }
+  .tabela-wynikow tr.wiersz-ref td { color: var(--ref); font-weight: 600; }
+  .tabela-wynikow tr.wiersz-ref td:first-child { box-shadow: inset 4px 0 0 var(--ref); }
+  .tabela-wynikow tr td:first-child { box-shadow: inset 4px 0 0 var(--przycisk); }
+  .combo.combo-op { cursor: pointer; }
+  .combo.combo-op .wybrany .ph { color: var(--jasny); }
   .tabela-wynikow tr.wyl td { color: #9aa3ab; }
   .tabela-wynikow tr { cursor: pointer; }
   .stronicowanie { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--szary); margin-top: 6px; max-width: 900px; }

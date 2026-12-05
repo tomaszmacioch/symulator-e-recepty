@@ -110,11 +110,20 @@ def podziel_srednikami(t):
     return wynik
 
 
+KONIEC_CHPL = re.compile(r'\s*[-–]?\s*w przypadkach innych niż (?:określone |określono |wymienione )?w ChPL\s*$', re.I)
+
+
+def porzadkuj(t):
+    """Jak w gabinecie: bez końcowego '- w przypadkach innych niż określone w ChPL', od wielkiej litery."""
+    t = KONIEC_CHPL.sub('', t).strip()
+    return t[:1].upper() + t[1:]
+
+
 def wskazania(n, o):
     wynik = []
-    for t in rozbij_wskazania(n):
+    for t in [porzadkuj(x) for x in rozbij_wskazania(n)]:
         wynik.append({'t': t, 'poza': False, 'wiek': wiek(t), 'icd': kody_icd(t)})
-    for t in rozbij_wskazania(o):
+    for t in [porzadkuj(x) for x in rozbij_wskazania(o)]:
         wynik.append({'t': t, 'poza': True, 'wiek': wiek(t), 'icd': kody_icd(t)})
     return wynik
 

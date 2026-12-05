@@ -80,7 +80,7 @@ function naglowekPakietu(Fs) {
   };
 }
 
-/** Wystawienie: każdy lek to recepta (recepta cykliczna – N recept), pakiety po maks. 5 recept. */
+/** Wystawienie: każdy lek to recepta; pakiety po maks. 5 recept; recepta cykliczna – N osobnych pakietów. */
 function wystawRecepty(Fs) {
   var recepty = [];
   Fs.leki.forEach(function (l) {
@@ -93,8 +93,10 @@ function wystawRecepty(Fs) {
     } else recepty.push(zbudujRecepte(l, l.dataOd, l.numer));
   });
   var nag = naglowekPakietu(Fs), wszystkie = pobierzPakiety(), czas = teraz();
-  for (var s = 0; s < recepty.length; s += MAKS_RECEPT_W_PAKIECIE) {
-    var czesc = recepty.slice(s, s + MAKS_RECEPT_W_PAKIECIE);
+  // Recepta cykliczna (pacjent przewlekle chory): każda recepta to osobny pakiet z własnym PIN-em.
+  var naPakiet = Fs.przewlekle ? 1 : MAKS_RECEPT_W_PAKIECIE;
+  for (var s = 0; s < recepty.length; s += naPakiet) {
+    var czesc = recepty.slice(s, s + naPakiet);
     var ids = czesc.map(function (r) { return r.lekId; });
     var form = migawkaFormularza(Fs);
     form.leki = form.leki.filter(function (l) { return ids.indexOf(l.id) >= 0; });
@@ -325,7 +327,7 @@ function podpiszPakiety(ids) {
     pokaz('oknoPodpis', false);
     listaStan.zaznaczone = {};
     idz('lista');
-    if (pliki.length) tost('Recepty zostały podpisane i wysłane. Zapisano: ' + pliki.join('; '), 'sukces', 12000);
+    if (pliki.length) tost('Recepty zostały podpisane i wysłane. ' + (pliki.length > 2 ? 'Zapisano ' + pliki.length + ' pliki PDF na pulpicie.' : 'Zapisano: ' + pliki.join('; ')), 'sukces', 12000);
     if (bledy.length) tost('Nie udało się zapisać pliku PDF – pakiet pozostaje niepodpisany. ' + bledy.join('; '), 'blad', 15000);
   });
 }

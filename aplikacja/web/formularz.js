@@ -104,7 +104,7 @@ function otworzFormularz(pakietId) {
     if (!pk || pk.status !== 'Niepodpisany') { tost('Edytować można tylko niepodpisany pakiet recept.', 'blad'); idz('lista'); return; }
     F = JSON.parse(JSON.stringify(pk.formularz));
     F.edycja = pk.id; F.pokazBledy = false; F.uprOtw = false;
-    F.leki.forEach(function (l) { l.p = znajdzProdukt(l.pid); licznikLekow = Math.max(licznikLekow, l.id); });
+    F.leki.forEach(function (l) { l.opOtw = false; l.uszczOtw = false; l.p = znajdzProdukt(l.pid); licznikLekow = Math.max(licznikLekow, l.id); });
   } else if (!F || F.edycja) {
     F = nowyFormularz();
   }
@@ -408,21 +408,32 @@ function renderNaglowek() {
   }
   return h + '</div>';
 }
+/** Kody uprawnień dodatkowych wg NFZ (nfz.gov.pl → Recepty i leki → Uprawnienia dodatkowe), w kolejności z tej strony. */
+var KODY_NFZ = ['IB', 'IW', 'ZK', 'PO', 'AZ', 'CN', 'DN', 'IN', 'BW', 'WP', 'S', 'WE'];
+var OPISY_NFZ = {
+  IB: 'inwalidzi wojenni i represjonowani, ich małżonkowie pozostający na ich utrzymaniu, wdowy i wdowcy uprawnieni do renty rodzinnej oraz cywilne niewidome ofiary działań wojennych',
+  IW: 'inwalidzi wojskowi',
+  ZK: 'Honorowi Dawcy Krwi i Zasłużeni Dawcy Przeszczepu',
+  PO: 'osoby wykonujące obowiązek obrony Ojczyzny',
+  AZ: 'pracownicy i byli pracownicy zakładów produkujących wyroby zawierające azbest',
+  CN: 'nieubezpieczone kobiety w okresie ciąży, porodu i połogu',
+  DN: 'nieubezpieczone osoby poniżej 18 roku życia, posiadające obywatelstwo polskie i zamieszkujące w Polsce',
+  IN: 'osoby nieubezpieczone, uprawnione do świadczeń na podstawie odrębnych przepisów',
+  BW: 'osoby uprawnione do świadczeń na podstawie decyzji wójta, burmistrza lub prezydenta miasta właściwego ze względu na miejsce zamieszkania',
+  WP: 'żołnierze w czynnej służbie wojskowej w czasie mobilizacji i wojny oraz żołnierze zawodowi',
+  S: 'osoby, które ukończyły 65 rok życia',
+  WE: 'weteran poszkodowany, którego ustalony procentowy uszczerbek na zdrowiu wynosi co najmniej 30%'
+};
 function tooltipUprawnien() {
-  return ['AZ', 'BW', 'DN', 'DZ', 'IB', 'IN', 'IW', 'PO', 'S', 'WE', 'WP', 'ZK'].map(function (k) {
-    return k + ' – ' + ({ AZ: 'pacjent posiadający uprawnienia z ustawy o zakazie stosowania azbestu', BW: 'pacjenci, którzy posiadają prawo do świadczeń opieki zdrowotnej na podstawie decyzji gminy właściwej ze względu na miejsce zamieszkania',
-      DN: 'dziecko nieubezpieczone do 18 r.z.', DZ: 'osoba do ukończenia 18. roku życia', IB: 'inwalida wojenny', IN: 'inny niż ubezpieczony', IW: 'inwalida wojskowy',
-      PO: 'uprawnieni żołnierze służby zasadniczej lub kandydackiej', S: "osoba, która ukończyła 65 r.z. Uprawnienie dodatkowe 'S' nie może współistnieć z uprawnieniami 'CN', 'DN', 'DZ', 'WP' oraz 'C'",
-      WE: 'weteran poszkodowany', WP: 'żołnierze zawodowi w trakcie szkoleń i działań wojennych', ZK: 'honorowy zasłużony dawca krwi' })[k];
-  }).join('\n');
+  return KODY_NFZ.map(function (k) { return k + ' – ' + OPISY_NFZ[k]; }).join('\n');
 }
-/** Kody dostępne dla pacjenta – jak w gabinecie: dorosły (18–64) nie widzi S/DZ/DN/C/CN; S tylko od 65 lat; DZ/DN tylko poniżej 18 lat. */
+/** Kody dostępne dla pacjenta: 12 kodów NFZ; S od 65 lat, DN poniżej 18 lat, CN tylko kobiety. */
 function dostepneUprawnienia() {
   var wiek = wiekPacjenta(), pl = stan.wizyta.pacjent.plec;
-  return ['IW', 'WE', 'AZ', 'BW', 'IB', 'IN', 'WP', 'ZK', 'UA', 'PO', 'DZ', 'DN', 'C', 'CN', 'S'].filter(function (k) {
-    if (k === 'S') return wiek >= 65;
-    if (k === 'DZ' || k === 'DN') return wiek < 18;
-    if (k === 'C' || k === 'CN') return wiek < 18 && pl === 'K';
+  return KODY_NFZ.filter(function (k) {
+    if (k === 'S') return wiek !== null && wiek >= 65;
+    if (k === 'DN') return wiek !== null && wiek < 18;
+    if (k === 'CN') return pl === 'K';
     return true;
   });
 }
@@ -432,8 +443,8 @@ function renderUprawnienia() {
   var h = '<div class="multi"><div class="multi-pole" data-a="przelaczUpr">' + (F.upr.length > 3 ? '<span>Wybrano pozycji <b>' + F.upr.length + '</b></span>' : (chipy || '<span class="placeholder">Wybierz z listy</span>')) +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>';
   if (F.uprOtw) {
-    h += '<div class="multi-lista"><label class="check"><input type="checkbox" data-a="uprWszystkie"' + (F.upr.length === kody.length ? ' checked' : '') + '> wszystkie</label>' +
-      kody.map(function (k) { return '<label class="check" title="' + esc(UPRAWNIENIA[k] || '') + '"><input type="checkbox" data-a="uprKod" data-arg="' + k + '"' + (F.upr.indexOf(k) >= 0 ? ' checked' : '') + '> ' + k + '</label>'; }).join('') + '</div>';
+    h += '<div class="multi-lista">' +
+      kody.map(function (k) { return '<label class="check" title="' + esc(OPISY_NFZ[k] || '') + '"><input type="checkbox" data-a="uprKod" data-arg="' + k + '"' + (F.upr.indexOf(k) >= 0 ? ' checked' : '') + '> ' + k + '</label>'; }).join('') + '</div>';
   }
   return h + '</div>';
 }
@@ -468,8 +479,7 @@ function renderLek(l, idx) {
     h += '<div class="wiersz-pol" style="margin-top:12px">';
     if (l.sposob === 'nazwa') h += pole(P + 'lek', wym('Nazwa leku'), renderComboLek(l), 'flex:1 1 380px');
     else h += pole(P + 'lek', 'Nazwa leku', '<div style="padding:9px 0"><b>' + esc(l.p._nazwa) + '</b> ' + (l.p._pl ? '<span class="flaga" title="Produkt polski"></span> ' : '') + (l.p.ref ? '<span class="ref">REF</span>' : '') + '</div>', 'flex:1 1 380px');
-    if (l.p) h += pole(P + 'opakowanie', wym('Opakowanie'), sel(L + 'g', l.g, l.p.op.slice().sort(function (a, b) { return (b.r ? 1 : 0) - (a.r ? 1 : 0); })
-      .map(function (o) { return [o.g, o.o + (o.r && o.r.pl ? '  · PL' : '') + (o.r ? '  · REF' : '')]; }), null, ' data-po="opakowanie"'), 'flex:1 1 300px');
+    if (l.p) h += pole(P + 'opakowanie', wym('Opakowanie'), renderComboOpakowanie(l), 'flex:1 1 300px');
     h += '</div>';
   }
   h += '</div>';
@@ -495,6 +505,22 @@ function renderComboLek(l) {
   return h + '<button class="strzalka" type="button" tabindex="-1">⌄</button><div class="lista-podpowiedzi ukryte" id="pod-' + l.id + '"></div></div>';
 }
 
+/** Opakowanie jak w gabinecie: lista rozwijana z zieloną plakietką REF i flagą produktu polskiego. */
+function oznaczeniaOp(o) { return (o.r && o.r.pl ? ' <span class="flaga" title="Produkt polski"></span>' : '') + (o.r ? ' <span class="ref">REF</span>' : ''); }
+function renderComboOpakowanie(l) {
+  var o = opakowanie(l);
+  var lista = l.p.op.slice().sort(function (a, b) { return (b.r ? 1 : 0) - (a.r ? 1 : 0); });
+  var h = '<div class="combo combo-op" id="op-' + l.id + '" data-a="przelaczOp" data-l="' + l.id + '">' +
+    '<div class="wybrany">' + (o ? '<span class="nazwa">' + esc(o.o) + '</span>' + oznaczeniaOp(o) : '<span class="ph">Wybierz z listy</span>') + '</div>' +
+    '<button class="strzalka" type="button" tabindex="-1">' + (l.opOtw ? '⌃' : '⌄') + '</button>';
+  if (l.opOtw) {
+    h += '<div class="lista-podpowiedzi">' + lista.map(function (x) {
+      return '<div data-a="wybierzOp" data-l="' + l.id + '" data-arg="' + esc(x.g) + '"' + (o && o.g === x.g ? ' class="akt"' : '') + '><span class="nazwa">' + esc(x.o) + '</span>' + oznaczeniaOp(x) + '</div>';
+    }).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+
 function renderSzukajSubstancja(l) {
   var L = 'L' + l.id + '.', s = l.subst;
   var h = '<div class="panel"><div class="wiersz-pol">' +
@@ -507,7 +533,7 @@ function renderSzukajSubstancja(l) {
     var strona = stronicuj(s.wyniki, s.strona, s.naStronie);
     h += '<div class="stronicowanie"><span></span><span>Wszystkich pozycji <b>' + s.wyniki.length + '</b></span></div><div class="tabela-wynikow"><table><thead><tr><th>Wybierz</th><th>Lek</th><th>Substancje czynne</th><th>Moc</th><th>Podmiot odpowiedzialny</th></tr></thead><tbody>' +
       (strona.length ? strona.map(function (p) {
-        return '<tr class="' + (p.ref ? 'ref' : '') + '" data-a="substWybierz" data-l="' + l.id + '" data-arg="' + esc(p.id) + '"><td><input type="radio" name="sw' + l.id + '"' + (l.p && l.p.id === p.id ? ' checked' : '') + '></td><td>' + esc(p.n) + '</td><td>' + esc(p.s) + '</td><td>' + esc(p.m) + '</td><td>' + esc(p.pod) + '</td></tr>';
+        return '<tr class="' + (p.ref ? 'wiersz-ref' : '') + '" data-a="substWybierz" data-l="' + l.id + '" data-arg="' + esc(p.id) + '"><td><input type="radio" name="sw' + l.id + '"' + (l.p && l.p.id === p.id ? ' checked' : '') + '></td><td>' + esc(p.n) + '</td><td>' + esc(p.s) + '</td><td>' + esc(p.m) + '</td><td>' + esc(p.pod) + '</td></tr>';
       }).join('') : '<tr><td colspan="5" class="pusta">Brak elementów na liście</td></tr>') + '</tbody></table></div>' + renderStronicowanie(l, 'subst', s);
   }
   return h;
@@ -891,6 +917,7 @@ document.addEventListener('click', function (e) {
   var sciezka = e.composedPath ? e.composedPath() : [];
   var w = function (cls) { return sciezka.some(function (n) { return n.classList && n.classList.contains(cls); }); };
   if (!w('combo') && !w('z-podpowiedziami')) Array.prototype.forEach.call(document.querySelectorAll('#formularz .lista-podpowiedzi'), function (x) { x.classList.add('ukryte'); });
+  if (!w('combo-op') && F.leki.some(function (l) { return l.opOtw; })) { F.leki.forEach(function (l) { l.opOtw = false; }); renderFormularz(); }
   if (!w('multi')) {
     var zmiana = F.uprOtw || F.leki.some(function (l) { return l.uszczOtw; });
     if (zmiana) { F.uprOtw = false; F.leki.forEach(function (l) { l.uszczOtw = false; }); renderFormularz(); }
@@ -912,7 +939,6 @@ formEl.addEventListener('click', function (e) {
     case 'ulamek': { var lu = lekPoId(/^L(\d+)\./.exec(k)[1]); var nv = Math.round(((liczba(wez(k)) || 0) + Number(arg)) * 100) / 100; ustaw(k, fmtLiczba(nv)); odswiezWyliczenia(lu); break; }
     case 'przelaczUpr': if (e.target.closest('button')) return; F.uprOtw = !F.uprOtw; break;
     case 'usunUpr': F.upr = F.upr.filter(function (x) { return x !== arg; }); poZmianieUprawnien(); break;
-    case 'uprWszystkie': F.upr = a.checked ? dostepneUprawnienia() : []; poZmianieUprawnien(); break;
     case 'uprKod': F.upr = a.checked ? F.upr.concat([arg]) : F.upr.filter(function (x) { return x !== arg; }); poZmianieUprawnien(); break;
     case 'dodajLek': F.leki.push(nowyLek()); break;
     case 'usunLek': F.leki = F.leki.filter(function (x) { return x !== l; }); break;
@@ -950,6 +976,8 @@ formEl.addEventListener('click', function (e) {
     case 'usunOkres': l.dawk.okresy.splice(Number(arg), 1); l.dawk.aktywny = Math.max(0, Number(arg) - 1); odswiezWyliczenia(l); break;
     case 'dodajWarunek': l.dawk.okresy[Number(arg)].warunki.push({ opis: '', dawka: '', czest: 'Raz dziennie' }); l.dawk.okresy[0].auto = false; break;
     case 'usunWarunek': l.dawk.okresy[l.dawk.aktywny].warunki.splice(Number(arg), 1); odswiezWyliczenia(l); break;
+    case 'przelaczOp': if (e.target.closest('[data-a=wybierzOp]')) return; F.leki.forEach(function (x) { if (x !== l) x.opOtw = false; }); l.opOtw = !l.opOtw; break;
+    case 'wybierzOp': l.opOtw = false; if (l.g !== arg) { l.g = arg; l.odpl = { tryb: 'podstawowa', klucz: '100%|' }; poWyborzeOpakowania(l); } break;
     case 'przelaczUszcz': if (e.target.closest('button')) return; l.uszczOtw = !l.uszczOtw; break;
     case 'usunUszcz': l.uszcz = l.uszcz.filter(function (x) { return x !== arg; }); break;
     case 'uszczKod': l.uszcz = a.checked ? l.uszcz.concat([arg]) : l.uszcz.filter(function (x) { return x !== arg; }); break;
