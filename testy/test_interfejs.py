@@ -385,6 +385,8 @@ with sync_playwright() as p:
     pg.click('input[value=wskazanie][data-po=trybOdpl]')
     tab = pg.inner_text('.tab-odpl'); print('Accofil:', tab.replace('\n', ' | ')[:300])
     assert 'Neutropenia wrodzona\t' in tab and 'w przypadkach innych niż określone w ChPL' not in tab and '170,38 zł' in tab and '8,65 zł' in tab
+    # „We wszystkich zarejestrowanych wskazaniach…” zastąpione wskazaniami z ChPL (pkt 4.1)
+    assert 'We wszystkich zarejestrowanych' not in tab and 'neutropenii' in tab.lower() and tab.count('R (ryczałt)') >= 6, tab
     # --- dziecko: blokada wskazań „dorośli”, uprawnienia DZ
     pacjent(pg, '19231400000')
     pg.evaluate("idz('nowa')")

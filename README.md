@@ -19,6 +19,7 @@ Symulator obejmuje recepty na **leki gotowe** i **leki recepturowe**.
 | Plik | Zawartość |
 | --- | --- |
 | `symulator_leki.json` | baza leków symulatora: produkty z Rejestru Produktów Leczniczych, opakowania (GTIN, kategoria dostępności), refundacja z obwieszczenia MZ (ceny, limity, poziomy odpłatności, wskazania, uprawnienia DZ / S / C, produkt polski) |
+| `narzedzia/wskazania_chpl.py` + workflow „Wskazania z ChPL” (`.github/workflows/wskazania-chpl.yml`) | wskazania z ChPL (pkt 4.1) dla leków refundowanych „we wszystkich zarejestrowanych wskazaniach”; uruchamiane na GitHubie (Actions → Wskazania z ChPL → Run workflow); wynik: `wskazania_chpl.json` (pełny, z tekstem 4.1) i `symulator_wskazania_chpl.json` (dla programu). Ponowny podział bez pobierania: `python narzedzia/wskazania_chpl.py --przelicz` |
 | `narzedzia/konwersja_surowce.py` | słownik surowców farmaceutycznych dla leków recepturowych (`symulator_surowce.json`) z eksportu RPL „Surowce farmaceutyczne” (XML) |
 | `narzedzia/konwersja_symulator.py` | skrypt, który tworzy bazę z załącznika do obwieszczenia (XLSX) i eksportu RPL (XML); opis struktury w `narzedzia/README.md` |
 | `pacjenci.json` | fikcyjni pacjenci (schemat `symulator-pacjenci/1`); zmieniany wyłącznie przez serwer administracji po zatwierdzeniu kodem e-mail |

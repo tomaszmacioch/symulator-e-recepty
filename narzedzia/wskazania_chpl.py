@@ -106,6 +106,10 @@ POCZATEK2 = re.compile(r'(?<![\w.])4\s?\.\s?1\.?\s*W\s*S?\s*kazania(?:\s+do\s+st
 KONIEC2 = re.compile(r'(?<![\w.])4\s?\.\s?2\.?\s*Dawkowanie', re.I)
 
 
+# początek punktu 4.2, gdy jego nagłówek nie został rozpoznany (dawkowanie „wpada” do wskazań)
+STOP = re.compile(r'^\s*(?:4\.2\.?\s+Dawkowanie\b|Dawkowanie\b|Dawka\s+(?:początkowa|zalecana|dobowa)|Sposób\s+podawania|Dawki\s+\w+\s+należy\s+ustalać)', re.M)
+
+
 def wytnij_41(tekst):
     m = POCZATEK.search(tekst)
     k = KONIEC.search(tekst, m.end()) if m else None
@@ -122,6 +126,9 @@ def wytnij_41(tekst):
             k = re.compile(r'(?s).').search(tekst, m.end() + k.start())
     fragment = tekst[m.end(): k.start() if k else m.end() + 6000]
     fragment = re.sub(r'\f', '\n', fragment)
+    stop = STOP.search(fragment)
+    if stop:
+        fragment = fragment[:stop.start()]
     fragment = re.sub(r'^\s*\d+\s*$', '', fragment, flags=re.M)              # numery stron
     fragment = re.sub(r'[ \t]+', ' ', fragment)
     fragment = re.sub(r'\n{3,}', '\n\n', fragment)
@@ -176,15 +183,19 @@ def podziel(fragment):
         if len(czysty) < 4:
             continue
         nast = PUNKT.sub('', teksty[i + 1]).strip() if i + 1 < len(teksty) else ''
-        if not punkt and len(czysty) < 80 and not _koniec_zdania(czysty) and nast and (_koniec_zdania(nast) or len(nast) >= 80):
+        if (not punkt and len(czysty) < 80 and not _koniec_zdania(czysty) and nast and (_koniec_zdania(nast) or len(nast) >= 80)
+                and not NIE_WSKAZANIE.match(nast)):
             continue                                                            # nagłówek sekcji przed zdaniem
-        if not punkt and czysty.endswith(':'):
+        if czysty.endswith(':'):
             wstep = czysty.rstrip(':').strip()
             continue
+        if len(czysty) < 15 and t.strip()[:1].islower():
+            continue                                                            # urwany fragment zdania
         if not punkt:
             wstep = ''
         czysty = czysty.rstrip(' ;,.')
-        if not re.search(r'[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}', czysty) or NIE_WSKAZANIE.match(czysty):
+        if (not re.search(r'[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}', czysty) or NIE_WSKAZANIE.match(czysty)
+                or re.match(r'^(Dorośli|Dzieci|Młodzież|Dzieci i młodzież|Pacjenci w podeszłym wieku|Populacja dziecięca|Wszystkie wskazania)$', czysty, re.I)):
             continue
         bez = WSTEP_PRODUKTU.sub('', czysty, count=1) if WSTEP_PRODUKTU.match(czysty[:120]) else czysty
         if len(bez) >= 10:
@@ -199,6 +210,10 @@ def podziel(fragment):
             if punkt and wstep:
                 poz['wstep'] = wstep
             wynik.append(poz)
+    if not wynik:                                                               # nic nie przeszło filtrów – pierwszy blok tekstu
+        pierwszy = next((PUNKT.sub('', t).strip(' ;,.:') for t in teksty if re.search(r'[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}', t)), '')
+        if pierwszy:
+            wynik.append({'t': pierwszy[:1].upper() + pierwszy[1:], 'wiek': wiek(pierwszy)})
     return wynik
 
 
@@ -238,6 +253,18 @@ def plik_symulatora(dane, cel):
 
 
 def main():
+    if '--przelicz' in sys.argv:                 # bez pobierania: ponowny podział zapisanych tekstów pkt 4.1
+        with open('wskazania_chpl.json', encoding='utf-8') as f:
+            dane = json.load(f)
+        for c in dane['chpl'].values():
+            if c.get('status') == 'ok':
+                st = STOP.search(c['tekst'])
+                c['wskazania'] = podziel(c['tekst'][:st.start()] if st else c['tekst'])
+        with open('wskazania_chpl.json', 'w', encoding='utf-8') as f:
+            json.dump(dane, f, ensure_ascii=False, separators=(',', ':'))
+            f.write('\n')
+        plik_symulatora(dane, 'symulator_wskazania_chpl.json')
+        return
     if '--tylko-symulator' in sys.argv:          # bez pobierania: wskazania_chpl.json → symulator_wskazania_chpl.json
         with open('wskazania_chpl.json', encoding='utf-8') as f:
             plik_symulatora(json.load(f), 'symulator_wskazania_chpl.json')

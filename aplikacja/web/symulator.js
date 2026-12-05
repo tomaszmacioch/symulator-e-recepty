@@ -6,7 +6,7 @@
 'use strict';
 /* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz */
 
-var WERSJA_INTERFEJSU = '0.5';
+var WERSJA_INTERFEJSU = '0.6';
 var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
 var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 
