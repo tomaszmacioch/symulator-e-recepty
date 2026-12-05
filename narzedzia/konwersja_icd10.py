@@ -2,8 +2,9 @@
 """Słownik ICD-10 (polska wersja, Centrum e-Zdrowia – Rejestr Systemów Kodowania) → symulator_icd10.json.
 
 Wyjście (schemat symulator-icd10/1):
-  {"meta": {...}, "kody": [{"k": "E11", "n": "Cukrzyca insulinoniezależna", "r": "E10-E14"}, {"k": "E11.0", "n": "Ze śpiączką", "r": "E11"}, ...]}
-  k – kod, n – nazwa polska, r – kod nadrzędny (blok lub kategoria) – używany do „doszczegółowienia”.
+  {"meta": {...}, "kody": [{"k": "E11", "n": "Cukrzyca insulinoniezależna", "r": "E10-E14", "t": "k"}, ...]}
+  k – kod, n – nazwa polska, r – kod nadrzędny, t – typ: r rozdział, b blok, k kategoria, p podkategoria
+  (podkategorie służą do „doszczegółowienia” rozpoznania).
 
 Użycie: python narzedzia/konwersja_icd10.py PLIK.xml [symulator_icd10.json]
         python narzedzia/konwersja_icd10.py PLIK.xml --diagnoza      # struktura pliku (do dopasowania konwertera)
@@ -49,33 +50,30 @@ KOD = re.compile(r'^[A-Z]\d{2}(?:\.\d{1,2})?$')
 
 
 def konwertuj(root):
-    """Uniwersalny odczyt: element z atrybutem/podelementem będącym kodem ICD-10 oraz nazwą polską;
-    hierarchia z zagnieżdżenia elementów."""
+    """Format Rejestru Systemów Kodowania (hcd 00CD10): node[@code] / name / attributes / nodes / node…
+    Zwraca rozdziały (A00-B99), bloki (A00-A09), kategorie (A00) i podkategorie (A00.0) z kodem nadrzędnym."""
     wynik, widziane = [], set()
 
-    def tekst(e, nazwy):
-        for n in nazwy:
-            v = e.attrib.get(n)
-            if v:
-                return v.strip()
-        for c in e:
-            if lokalna(c.tag).lower() in nazwy and (c.text or '').strip():
-                return c.text.strip()
-        return ''
-
-    def chodz(e, rodzic):
-        kod = tekst(e, ('code', 'kod', 'Code', 'Kod', 'id', 'value'))
-        nazwa = tekst(e, ('name', 'nazwa', 'display', 'Name', 'Nazwa', 'description', 'opis', 'title'))
-        nowy_rodzic = rodzic
-        if kod and nazwa and (KOD.match(kod) or re.match(r'^[A-Z]\d{2}-[A-Z]\d{2}$', kod)):
-            if kod not in widziane:
+    def chodz(nodes, rodzic):
+        for n in nodes:
+            if lokalna(n.tag) != 'node':
+                continue
+            kod = (n.attrib.get('code') or '').strip().replace('–', '-').replace('—', '-').replace(' ', '')
+            nazwa = ''
+            for c in n:
+                if lokalna(c.tag) == 'name':
+                    nazwa = re.sub(r'\s+', ' ', c.text or '').strip()
+            typ = 'r' if nazwa.lower().startswith('rozdział') else 'b' if '-' in kod else 'k' if '.' not in kod else 'p'
+            if kod and kod not in widziane:
                 widziane.add(kod)
-                wynik.append({'k': kod, 'n': nazwa, 'r': rodzic or ''})
-            nowy_rodzic = kod
-        for c in e:
-            chodz(c, nowy_rodzic)
+                wynik.append({'k': kod, 'n': nazwa, 'r': rodzic, 't': typ})
+            for c in n:
+                if lokalna(c.tag) == 'nodes':
+                    chodz(list(c), kod)
 
-    chodz(root, '')
+    for c in root:
+        if lokalna(c.tag) == 'nodes':
+            chodz(list(c), '')
     return wynik
 
 
@@ -91,7 +89,8 @@ def main():
         diagnoza(root)
         sys.exit(f'Za mało kodów ({len(kody)}) – sprawdź strukturę pliku.')
     dane = {'meta': {'schemat': 'symulator-icd10/1', 'zrodlo': 'ICD-10, polska wersja – Centrum e-Zdrowia (Rejestr Systemów Kodowania, dane.gov.pl)',
-                     'liczba': len(kody)}, 'kody': kody}
+                     'wersja': (root.findtext('{http://rsk.rejestrymedyczne.csioz.gov.pl}name') or '') + ' v' + root.attrib.get('version', ''),
+                     'liczba': len(kody), 'typy': dict(collections.Counter(k['t'] for k in kody))}, 'kody': kody}
     with open(cel, 'w', encoding='utf-8') as f:
         json.dump(dane, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
