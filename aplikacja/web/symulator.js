@@ -6,7 +6,7 @@
 'use strict';
 /* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz */
 
-var WERSJA_INTERFEJSU = '0.3';
+var WERSJA_INTERFEJSU = '0.4';
 var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
 var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 
@@ -16,7 +16,8 @@ var PLACOWKA = {
   nazwa: 'Przychodnia Szkoleniowa POZ', podmiot: 'Podmiot Szkoleniowy POZ', kodJednostki: '01',
   kodResortowy: '000000000000-01', regon: '00000000000000', adres: 'ul. Szkoleniowa 1, 00-001 Warszawa',
   kontakt: 'tel: 000000000/email: rejestracja@przychodnia-szkoleniowa.example (rejestracja)',
-  umowa: '123456', oddzialUmowy: '07', regonUmowy: '000000000'
+  umowa: '123456', oddzialUmowy: '07', regonUmowy: '000000000',
+  rodzajSwiadczen: 'POZ'   // rodzaj świadczeń z umowy refundacyjnej (wiąże wybór POZ/NISOZ przy lekach Rpw)
 };
 
 var stan = {
@@ -175,12 +176,12 @@ window.appReloadFromBridge = function (tekst) {
 };
 
 // ------------------------------------------------------------------ nawigacja
-var WIDOKI = { glowna: 'widokGlowna', pacjent: 'widokPacjent', nowa: 'widokNowa', lista: 'widokLista', podglad: 'widokPodglad' };
+var WIDOKI = { glowna: 'widokGlowna', pacjent: 'widokPacjent', nowa: 'widokNowa', lista: 'widokLista', podglad: 'widokPodglad', anuluj: 'widokAnuluj' };
 var biezacy = 'glowna';
 
 /** Przejście do widoku; arg – parametr widoku (np. identyfikator pakietu). */
 function idz(widok, arg) {
-  if ((widok === 'nowa' || widok === 'lista' || widok === 'podglad') && !stan.wizyta) {
+  if ((widok === 'nowa' || widok === 'lista' || widok === 'podglad' || widok === 'anuluj') && !stan.wizyta) {
     tost(widok === 'nowa' ? 'Aby wystawić receptę, najpierw wprowadź dane pacjenta.' : 'Najpierw wprowadź dane pacjenta.', 'info');
     widok = 'pacjent';
   }
@@ -194,6 +195,7 @@ function idz(widok, arg) {
   if (widok === 'nowa') otworzFormularz(arg || null);
   if (widok === 'lista') rysujListePakietow();
   if (widok === 'podglad') rysujPodgladPakietu(arg);
+  if (widok === 'anuluj') rysujAnulowaniePakietu(arg);
   window.scrollTo(0, 0);
 }
 function odswiezWidok() { if (biezacy === 'glowna') rysujGlowna(); }

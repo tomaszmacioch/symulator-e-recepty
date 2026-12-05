@@ -177,6 +177,25 @@ with sync_playwright() as p:
     lista = pg.inner_text('#listaPakietow'); assert 'Wystawiony' in lista and pin in lista and 'Edytuj' not in lista
     with open('zrzut_wydruk.html', 'w', encoding='utf-8') as f: f.write(pdf[0]['h'])
     pg.screenshot(path='zrzut_i09_podpisany.png', full_page=True)
+    # menu „…” widoczne w całości (lista bez przewijanego kontenera)
+    pg.click('#listaPakietow a[data-la=menu]')
+    box = pg.locator('#listaPakietow .menu-akcji .lista').bounding_box(); karta = pg.locator('#widokLista .karta').bounding_box()
+    assert box and box['y'] + box['height'] <= karta['y'] + karta['height'] + 1, (box, karta)
+    assert pg.evaluate("(function(){var b=document.querySelector('#listaPakietow .menu-akcji .lista button:last-child').getBoundingClientRect();return document.elementFromPoint(b.x+20,b.y+b.height/2).closest('.lista')!==null})()")
+    pg.click('#listaPakietow a[data-la=menu]')
+    # wydruk i anulowanie wystawionej recepty
+    assert pg.locator('#listaPakietow a[data-la=wydruk]').count() == 1 and pg.locator('#listaPakietow a[data-la=anuluj]').count() == 1
+    pg.click('#listaPakietow a[data-la=wydruk]'); pg.wait_for_selector('#oknoWydruk:not(.ukryte)'); pg.evaluate("pokaz('oknoWydruk',false)")
+    pg.click('#listaPakietow a[data-la=anuluj]'); pg.wait_for_selector('#widokAnuluj:not(.ukryte)')
+    assert 'Anuluj receptę' in pg.inner_text('#widokAnuluj') and 'Wystawiona' in pg.inner_text('#anulujPakiet')
+    pg.click('#anulujPakiet button[data-pa=anulujRecepte]'); pg.wait_for_selector('#oknoPytanie:not(.ukryte)')
+    pg.click('#btnPytanieTak'); pg.wait_for_selector('.tost.blad >> text=powód')
+    pg.wait_for_selector('#powodAnulowania'); pg.fill('#powodAnulowania', 'Błędna dawka'); pg.click('#btnPytanieTak')
+    pg.wait_for_selector('#oknoPytanie:not(.ukryte) >> text=dokument anulujący'); pg.click('#btnPytanieTak')
+    pg.wait_for_selector('#widokLista:not(.ukryte)')
+    assert pg.evaluate("pobierzPakiety()[0].status") == 'Anulowany' and 'Anulowany' in pg.inner_text('#listaPakietow')
+    assert pg.locator('#listaPakietow a[data-la=anuluj]').count() == 0
+    pg.screenshot(path='zrzut_i09b_anulowany.png', full_page=True)
     # --- lek Rpw: blok POZ/NISOZ, łączna dawka słownie, limit 90 dni, brak „Dodaj kolejny lek”
     pg.click('#listaPakietow button[data-idz=nowa]'); pg.wait_for_selector('#widokNowa:not(.ukryte)')
     assert pg.inner_text('#tytulFormularza') == 'Wystaw nową receptę'
@@ -184,10 +203,23 @@ with sync_playwright() as p:
     tekst = pg.inner_text('#formularz')
     assert 'Określ, czy świadczenie jest realizowane w ramach świadczenia usług POZ lub NISOZ' in tekst and 'Dodaj kolejny lek' not in tekst
     assert 'Substancje odurzające i psychotropowe' not in pg.inner_text('.opcje-recepty')
+    pg.select_option('select[data-k=daneRef]', '123456')
     pg.click('input[name="narko.rodzaj"][value=NISOZ]')
     assert 'Określ tryb badania pacjenta' in pg.inner_text('#formularz')
+    assert 'niezgodny z umową refundacyjną' in pg.inner_text('#formularz')
+    pg.click('input[name="narko.rodzaj"][value=Inna]')
+    pg.click('input[name="narko.tryb"][value="Wywiad zdalny"]')
+    t = pg.inner_text('#formularz'); assert 'na podstawie wywiadu zdalnego' in t and 'niezgodny z umową' in t
+    pg.click('input[name="narko.tryb"][value="Badanie osobiste"]')
+    assert 'na podstawie wywiadu zdalnego' not in pg.inner_text('#formularz')
+    pg.click('input[name="refundacja"], input[data-k=refundacja]')
+    assert 'niezgodny z umową' not in pg.inner_text('#formularz')
+    pg.click('input[name="narko.tryb"][value="Wywiad zdalny"]')
+    assert 'na podstawie wywiadu zdalnego' in pg.inner_text('#formularz')
+    pg.click('input[data-k=refundacja]')
     pg.click('input[name="narko.rodzaj"][value=POZ]')
-    assert 'Określ tryb badania pacjenta' not in pg.inner_text('#formularz')
+    t = pg.inner_text('#formularz')
+    assert 'Określ tryb badania pacjenta' not in t and 'niezgodny z umową' not in t and 'wywiadu zdalnego' not in t
     wpisz(pg, 'input[data-k$=".psych.dawka"]', '150'); pg.select_option('select[data-k$=".psych.jedn"]', 'mg')
     assert pg.input_value('input[id^=psl-]') == 'sto pięćdziesiąt miligramów', pg.input_value('input[id^=psl-]')
     wpisz(pg, 'input[data-k$=".psych.dawka"]', '2,5')
@@ -226,7 +258,7 @@ with sync_playwright() as p:
     assert pg.locator('#podpisPakiety .chip-pakiet').count() == 6
     pg.click('#podpisPakiety [data-pp="1"]')
     pg.click('[data-podpisz=ezla]'); pg.click('#btnPytanieTak')
-    pg.wait_for_function("pakietyPacjenta().every(function(p){return p.status==='Wystawiony'})")
+    pg.wait_for_function("pakietyPacjenta().every(function(p){return p.status!=='Niepodpisany'})")
     pdfy = pg.evaluate('window.__pdf'); assert len(pdfy) == 7
     piny = [x['pin'] for x in pg.evaluate("pakietyPacjenta()")]; print('PIN-y:', piny)
     assert len(set(n['n'] for n in pdfy)) == 7

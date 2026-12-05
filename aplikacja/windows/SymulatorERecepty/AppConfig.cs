@@ -9,7 +9,7 @@ namespace SymulatorERecepty
     /// </summary>
     internal static class AppConfig
     {
-        public const string Wersja = "0.3";
+        public const string Wersja = "0.4";
 
         // =====================================================================
         //  ADRES PLIKÓW Z DANYMI — repozytorium tomaszmacioch/symulator-e-recepty.

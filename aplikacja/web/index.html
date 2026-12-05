@@ -227,6 +227,8 @@
   .badge.anul { background: #8a939c; }
   .akcje a { margin-right: 14px; }
   .menu-akcji { position: relative; display: inline-block; }
+  .tabela-pakietow { overflow: visible; }
+  #widokLista .karta { min-height: calc(100vh - 300px); }
   .menu-akcji .lista { position: absolute; right: 0; top: 24px; background: #fff; border: 1px solid var(--ramka); box-shadow: 0 6px 18px rgba(0,0,0,.15); z-index: 15; min-width: 240px; }
   .menu-akcji .lista button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: var(--tekst); }
   .menu-akcji .lista button:hover { background: #eef4fa; }
@@ -387,6 +389,13 @@
     <div class="data" data-dzis></div>
     <h1>Lista pakietów recept</h1>
     <div class="karta"><div class="karta-tresc" id="listaPakietow"></div></div>
+  </section>
+
+  <!-- ===================== ANULOWANIE RECEPT ===================== -->
+  <section id="widokAnuluj" class="ukryte">
+    <div class="data" data-dzis></div>
+    <h1>Anuluj receptę</h1>
+    <div id="anulujPakiet"></div>
   </section>
 
   <!-- ===================== PODGLĄD PAKIETU ===================== -->

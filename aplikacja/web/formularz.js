@@ -270,6 +270,19 @@ function dawkaSlownie(dawka, jedn) {
 }
 
 // ------------------------------------------------------------------ walidacja
+/** Leki Rpw – reguły symulatora (pokazywane od razu, nie dopiero po „Wystaw”):
+ *  rodzaj świadczenia musi być zgodny z umową refundacyjną (umowa szkoleniowa = POZ);
+ *  wywiad zdalny wyklucza wystawienie recepty na środek odurzający / substancję psychotropową. */
+function bledyNarko() {
+  var b = {};
+  if (!F || !F.leki.some(czyRpw)) return b;
+  var r = F.narko.rodzaj, wymagany = PLACOWKA.rodzajSwiadczen;
+  if (r && F.refundacja && F.daneRef && r !== wymagany)
+    b['h:narkoRodzaj'] = 'Wybrany rodzaj świadczenia jest niezgodny z umową refundacyjną ' + F.daneRef + ', zawartą na świadczenia ' + wymagany + '. Wybierz „' + wymagany + '”.';
+  if ((r === 'Inna' || r === 'NISOZ') && F.narko.tryb === 'Wywiad zdalny')
+    b['h:narkoTryb'] = 'Nie można wystawić recepty na środek odurzający lub substancję psychotropową na podstawie wywiadu zdalnego. Wymagane jest badanie osobiste.';
+  return b;
+}
 function walidacja() {
   var b = {};
   function blad(k, t) { if (!b[k]) b[k] = t; }
@@ -293,6 +306,8 @@ function walidacja() {
     if (!F.narko.rodzaj) blad('h:narkoRodzaj', WYM);
     else if ((F.narko.rodzaj === 'Inna' || F.narko.rodzaj === 'NISOZ') && !F.narko.tryb) blad('h:narkoTryb', WYM);
   }
+  var bn = bledyNarko();
+  Object.keys(bn).forEach(function (k) { blad(k, bn[k]); });
   F.leki.forEach(function (l) {
     var p = 'L' + l.id + ':';
     if (!l.dataOd) blad(p + 'dataOd', WYM);
@@ -377,7 +392,7 @@ function licznikPole(k, v, extra) { return '<input type="text" inputmode="decima
 // ------------------------------------------------------------------ rysowanie – formularz
 function renderFormularz() {
   if (!F) return;
-  B = F.pokazBledy ? walidacja() : {};
+  B = F.pokazBledy ? walidacja() : bledyNarko();
   var akt = document.activeElement, aktK = akt && akt.getAttribute && akt.getAttribute('data-k'), poz = null;
   try { poz = akt && akt.selectionStart; } catch (e) { poz = null; }
   var psychGdziekolwiek = F.leki.some(maPsych);

@@ -150,7 +150,10 @@ function pakietyPacjenta() {
   var pesel = stan.wizyta ? stan.wizyta.pacjent.pesel : null;
   return pobierzPakiety().filter(function (p) { return p.pesel === pesel; }).sort(function (a, b) { return a.utworzono < b.utworzono ? 1 : -1; });
 }
-function badge(status) { return '<span class="badge' + (status === 'Wystawiony' ? ' wyst' : '') + '">' + esc(status) + '</span>'; }
+function badge(status) { return '<span class="badge' + (status === 'Wystawiony' ? ' wyst' : /nulowany/.test(status) ? ' anul' : '') + '">' + esc(status) + '</span>'; }
+/** Status recepty w pakiecie (pole r.status: Niepodpisana / Wystawiona / Anulowana). */
+function statusRecepty(p, r) { return r.status === 'Anulowana' ? 'Anulowana' : (p.status === 'Niepodpisany' ? 'Niepodpisana' : 'Wystawiona'); }
+function czyMoznaAnulowac(p) { return p.status === 'Wystawiony' || p.status === 'Częściowo anulowany'; }
 function rysujListePakietow() {
   var lista = pakietyPacjenta();
   var niepodp = lista.filter(function (p) { return p.status === 'Niepodpisany'; });
@@ -159,14 +162,15 @@ function rysujListePakietow() {
     '<span style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn pelny" data-la="podpiszWybrane"' + (zazn.length ? '' : ' disabled') + '>Podpisz i wyślij wybrane</button>' +
     '<button class="btn pelny" data-la="podpiszWszystkie"' + (niepodp.length ? '' : ' disabled') + '>Podpisz i wyślij wszystkie</button></span></div>' +
     '<p style="text-align:right;color:var(--szary);font-size:14px">Wszystkich pozycji <b>' + lista.length + '</b></p>' +
-    '<div style="overflow-x:auto"><table><thead><tr><th></th><th></th><th>Data wystawienia</th><th>Liczba recept</th><th>Rodzaj</th><th>Status</th><th>PIN</th><th>Akcje</th></tr></thead><tbody>';
+    '<div class="tabela-pakietow"><table><thead><tr><th></th><th></th><th>Data wystawienia</th><th>Liczba recept</th><th>Rodzaj</th><th>Status</th><th>PIN</th><th>Akcje</th></tr></thead><tbody>';
   if (!lista.length) h += '<tr><td colspan="8" class="pusta">Brak elementów na liście</td></tr>';
   lista.forEach(function (p) {
     var np = p.status === 'Niepodpisany';
     h += '<tr><td><input type="checkbox" data-la="zaznacz" data-id="' + p.id + '"' + (listaStan.zaznaczone[p.id] && np ? ' checked' : '') + (np ? '' : ' disabled') + '></td>' +
       '<td><span class="info-ikona" data-la="rozwin" data-id="' + p.id + '" title="Szczegóły pakietu">i</span></td>' +
       '<td>' + esc(dataGodz(p.utworzono)) + '</td><td>' + p.recepty.length + '</td><td class="rodzaj">' + ikonyPakietu(p) + '</td><td>' + badge(p.status) + '</td><td><b>' + esc(p.pin || '') + '</b></td>' +
-      '<td class="akcje"><a href="#" data-la="zobacz" data-id="' + p.id + '">Zobacz</a>' + (np ? '<a href="#" data-la="edytuj" data-id="' + p.id + '">Edytuj</a><a href="#" data-la="podpisz" data-id="' + p.id + '">Podpisz</a>' : '') +
+      '<td class="akcje"><a href="#" data-la="zobacz" data-id="' + p.id + '">Zobacz</a>' + (np ? '<a href="#" data-la="edytuj" data-id="' + p.id + '">Edytuj</a><a href="#" data-la="podpisz" data-id="' + p.id + '">Podpisz</a>' :
+        (czyMoznaAnulowac(p) ? '<a href="#" data-la="anuluj" data-id="' + p.id + '">Anuluj</a>' : '') + '<a href="#" data-la="wydruk" data-id="' + p.id + '">Wydruk</a>') +
       '<span class="menu-akcji"><a href="#" data-la="menu" data-id="' + p.id + '" title="Więcej akcji">•••</a>' +
       (listaStan.menu === p.id ? '<div class="lista"><button data-la="weryfikacja" data-id="' + p.id + '">Wyniki weryfikacji pakietu</button><button data-la="usun" data-id="' + p.id + '"' + (np ? '' : ' disabled') + '>Usuń pakiet recept</button></div>' : '') + '</span></td></tr>';
     if (listaStan.rozwiniete[p.id]) {
@@ -188,6 +192,8 @@ $('listaPakietow').addEventListener('click', function (e) {
     case 'rozwin': listaStan.rozwiniete[id] = !listaStan.rozwiniete[id]; break;
     case 'zobacz': idz('podglad', id); return;
     case 'edytuj': idz('nowa', id); return;
+    case 'anuluj': idz('anuluj', id); return;
+    case 'wydruk': pokazWydruk(pobierzPakiet(id)); return;
     case 'podpisz': otworzPodpis([id]); return;
     case 'podpiszWybrane': otworzPodpis(pakietyPacjenta().filter(function (p) { return p.status === 'Niepodpisany' && listaStan.zaznaczone[p.id]; }).map(function (p) { return p.id; })); return;
     case 'podpiszWszystkie': otworzPodpis(pakietyPacjenta().filter(function (p) { return p.status === 'Niepodpisany'; }).map(function (p) { return p.id; })); return;
@@ -211,12 +217,11 @@ $('listaPakietow').addEventListener('click', function (e) {
   rysujListePakietow();
 });
 
-// ------------------------------------------------------------------ podgląd pakietu
-function rysujPodgladPakietu(id) {
-  var p = pobierzPakiet(id);
-  if (!p) { $('podgladPakietu').innerHTML = '<p>Nie znaleziono pakietu.</p>'; return; }
+// ------------------------------------------------------------------ podgląd pakietu i anulowanie recept
+/** Podgląd pakietu; przy trybie anulowania (jak „Anuluj receptę” w gabinecie) każda wystawiona recepta ma przycisk „Anuluj receptę”. */
+function htmlPodgladu(p, anuluj) {
   var o = oddzialNfz((WOJEWODZTWA.filter(function (w) { return w[1] === p.naglowek.oddzial; })[0] || [])[0]);
-  var h = '<button class="btn obrys" data-idz="lista" style="margin-bottom:16px">← Przejdź do listy pakietów recept</button>' +
+  var h = '<button class="btn obrys" data-idz="lista" style="margin-bottom:16px">↶ Przejdź do listy pakietów recept</button>' +
     '<div class="karta"><div class="karta-tresc"><div class="siatka4">' +
     '<div><div class="etk">Data wystawienia</div>' + esc(dataGodz(p.utworzono)) + '</div>' +
     '<div><div class="etk">Oddział NFZ pacjenta</div>' + esc(o ? o.nazwa : (p.naglowek.oddzial || '—')) + '</div>' +
@@ -225,9 +230,10 @@ function rysujPodgladPakietu(id) {
     '<div><div class="etk">Uprawnienia dodatkowe</div>' + esc(p.naglowek.upr.join(', ') || '—') + '</div>' +
     (p.pin ? '<div><div class="etk">PIN</div><b>' + esc(p.pin) + '</b></div>' : '') + '</div></div></div>';
   p.recepty.forEach(function (r, i) {
+    var st = statusRecepty(p, r), kolor = st === 'Wystawiona' ? '#e8a51a' : st === 'Anulowana' ? '#8a939c' : '';
     var okres = r.ds.map(function (x, j) { return '<div><div class="etk">Dawkowanie – Okres ' + (j + 1) + '</div>' + esc(x.tekst) + '</div><div><div class="etk">Liczba dni</div>' + esc(x.dni || '—') + '</div>'; }).join('');
     h += '<div class="karta-recepty"><h3>Recepta ' + (i + 1) + ' <span class="ikonka" data-pa="kopiuj" data-arg="' + esc(r.numer) + '" title="Kopiuj numer recepty" style="cursor:pointer;color:var(--przycisk)">⧉</span>' +
-      '<span style="font-size:14px;font-weight:normal"><span class="kropka-stat"' + (p.status === 'Wystawiony' ? ' style="background:var(--sukces)"' : '') + '></span>' + (p.status === 'Wystawiony' ? 'Wystawiona' : 'Niepodpisana') + '</span></h3>' +
+      '<span style="font-size:14px;font-weight:normal"><span class="kropka-stat"' + (kolor ? ' style="background:' + kolor + '"' : '') + '></span>' + st + '</span></h3>' +
       '<div class="siatka4"><div><b>' + esc(r.nazwa + ' ' + r.moc) + '</b><br><span class="etk">' + esc(r.postac) + '</span></div>' +
       '<div><div class="etk">Data realizacji od</div>' + dataPL(r.dataOd) + '</div>' +
       '<div><div class="etk">e-recepta do realizacji na 365 dni</div>' + (r.d365 ? 'Tak' : 'Nie') + '</div>' +
@@ -237,26 +243,69 @@ function rysujPodgladPakietu(id) {
       '<div><div class="etk">Nie zamieniać</div>' + (r.nz ? 'Tak' : 'Nie') + '</div>' +
       '<div><div class="etk">Substancje odurzające i psychotropowe</div>' + (r.psych ? 'Tak' : 'Nie') + '</div></div>' +
       '<div class="siatka4" style="border-top:1px solid var(--linia);margin-top:14px;padding-top:12px">' + okres + '</div>' +
-      '<div class="przyciski"><button class="btn pelny" data-pa="zobacz" data-arg="' + i + '">Zobacz</button></div></div>';
+      (r.anulowanie ? '<div class="ramka-info" style="margin-top:12px">Recepta anulowana ' + esc(dataGodz(r.anulowanie.data)) + '. Powód: ' + esc(r.anulowanie.powod) + '</div>' : '') +
+      '<div class="przyciski" style="justify-content:space-between"><button class="btn pelny" data-pa="zobacz" data-arg="' + i + '">Zobacz</button>' +
+      (anuluj && st === 'Wystawiona' ? '<button class="btn obrys" data-pa="anulujRecepte" data-arg="' + i + '">Anuluj receptę</button>' : '') + '</div></div>';
   });
-  $('podgladPakietu').innerHTML = h;
-  $('podgladPakietu').setAttribute('data-id', id);
+  return h;
 }
-$('podgladPakietu').addEventListener('click', function (e) {
+function rysujPodgladPakietu(id) { rysujPakietW($('podgladPakietu'), id, false); }
+function rysujAnulowaniePakietu(id) { rysujPakietW($('anulujPakiet'), id, true); }
+function rysujPakietW(el, id, anuluj) {
+  var p = pobierzPakiet(id);
+  el.setAttribute('data-id', id);
+  el.innerHTML = p ? htmlPodgladu(p, anuluj) : '<p>Nie znaleziono pakietu.</p>';
+}
+function obsluzPodglad(e) {
   var a = e.target.closest('[data-pa]');
   if (!a) return;
-  var p = pobierzPakiet($('podgladPakietu').getAttribute('data-id'));
-  if (a.getAttribute('data-pa') === 'kopiuj') {
+  var el = e.currentTarget, p = pobierzPakiet(el.getAttribute('data-id'));
+  var akcja = a.getAttribute('data-pa');
+  if (akcja === 'kopiuj') {
     var nr = a.getAttribute('data-arg');
     try { navigator.clipboard.writeText(nr).then(function () { tost('Skopiowano numer recepty ' + nr, 'sukces'); }, function () { tost('Wystąpił błąd podczas kopiowania numeru recepty ' + nr, 'blad'); }); }
     catch (er) { tost('Wystąpił błąd podczas kopiowania numeru recepty ' + nr, 'blad'); }
     return;
   }
-  var r = p.recepty[Number(a.getAttribute('data-arg'))];
-  $('ramkaWydruku').srcdoc = wydrukHtml(p, [r]);
+  var i = Number(a.getAttribute('data-arg'));
+  if (akcja === 'anulujRecepte') { anulujRecepte(p.id, i); return; }
+  $('ramkaWydruku').srcdoc = wydrukHtml(p, [p.recepty[i]]);
   pokaz('oknoWydruk', true);
   dopasujRamke($('ramkaWydruku'));
-});
+}
+$('podgladPakietu').addEventListener('click', obsluzPodglad);
+$('anulujPakiet').addEventListener('click', obsluzPodglad);
+
+/** Wydruk pakietu (lista: akcja „Wydruk”) – podgląd wydruku wszystkich recept pakietu. */
+function pokazWydruk(p) {
+  if (!p) return;
+  $('ramkaWydruku').srcdoc = wydrukHtml(p);
+  pokaz('oknoWydruk', true);
+  dopasujRamke($('ramkaWydruku'));
+}
+
+/** Anulowanie recepty (symulacja): powód → potwierdzenie podpisu dokumentu anulującego → status „Anulowana”. */
+function anulujRecepte(pakietId, i) {
+  var formularzPowodu = '<p>Podaj powód anulowania recepty.</p><div class="pole"><label class="etykieta-pola">Powód anulowania<span class="wym"></span></label>' +
+    '<textarea id="powodAnulowania" maxlength="500"></textarea></div>';
+  zapytaj('Anulowanie recepty', formularzPowodu, 'Potwierdź', 'Anuluj').then(function (ok) {
+    if (!ok) return;
+    var powod = ($('powodAnulowania').value || '').trim();
+    if (!powod) { tost('Podaj powód anulowania recepty.', 'blad'); anulujRecepte(pakietId, i); return; }
+    zapytaj('Podpis dokumentu anulującego', '<p>Czy podpisać i wysłać dokument anulujący receptę?</p>', 'Tak', 'Anuluj').then(function (tak) {
+      if (!tak) return;
+      var wszystkie = pobierzPakiety(), p = wszystkie.filter(function (x) { return x.id === pakietId; })[0];
+      if (!p) return;
+      p.recepty[i].status = 'Anulowana';
+      p.recepty[i].anulowanie = { powod: powod, data: teraz() };
+      var anul = p.recepty.filter(function (r) { return r.status === 'Anulowana'; }).length;
+      p.status = anul === p.recepty.length ? 'Anulowany' : 'Częściowo anulowany';
+      zapiszPakiety(wszystkie);
+      tost('Recepta została anulowana.', 'sukces');
+      if (p.status === 'Anulowany') idz('lista'); else rysujAnulowaniePakietu(pakietId);
+    });
+  });
+}
 $('btnXml').onclick = function () { tost('Dokument XML nie jest dostępny w symulatorze.', 'info'); };
 function dopasujRamke(ramka) {
   var szer = ramka.parentElement.clientWidth - 28, skala = Math.min(1, szer / 794);

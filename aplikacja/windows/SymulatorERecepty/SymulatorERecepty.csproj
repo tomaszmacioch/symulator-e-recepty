@@ -14,8 +14,8 @@
     <Description>Symulator e-recepty – program szkoleniowy do nauki wystawiania recept elektronicznych</Description>
     <Company>TomMacMed</Company>
     <Copyright>© Tomasz Macioch</Copyright>
-    <Version>0.3.0</Version>
-    <InformationalVersion>0.3</InformationalVersion>
+    <Version>0.4.0</Version>
+    <InformationalVersion>0.4</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>pl</SatelliteResourceLanguages>
   </PropertyGroup>
