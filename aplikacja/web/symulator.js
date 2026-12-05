@@ -6,7 +6,7 @@
 'use strict';
 /* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz */
 
-var WERSJA_INTERFEJSU = '0.4';
+var WERSJA_INTERFEJSU = '0.5';
 var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
 var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 
@@ -94,8 +94,11 @@ function pobierzJson(plik) {
 
 function zaladujDane(komunikat) {
   wczytywanie(komunikat || 'Wczytywanie bazy leków i pacjentów…');
-  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json')]).then(function (w) {
+  var surowce = pobierzJson('symulator_surowce.json').catch(function () { return { surowce: [] }; });   // brak słownika nie blokuje programu
+  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json'), surowce]).then(function (w) {
     przygotujLeki(w[0]);
+    stan.surowce = (w[2] && w[2].surowce) || [];
+    stan.skladniki = null;   // słownik składników leku recepturowego budowany przy pierwszym użyciu
     stan.pacjenci = (w[1].pacjenci || []).slice();
     stan.metaPacjenci = w[1].meta || {};
     if (stan.wizyta) {   // odśwież dane bieżącego pacjenta po aktualizacji bazy
@@ -260,7 +263,7 @@ function rysujGlowna() {
 
 // ------------------------------------------------------------------ dane pacjenta
 WOJEWODZTWA.forEach(function (w) { $('woj').insertAdjacentHTML('beforeend', '<option value="' + w[0] + '">' + w[0].toUpperCase() + '</option>'); });
-$('woj').insertAdjacentHTML('afterbegin', '<option value=""></option>');
+$('woj').insertAdjacentHTML('afterbegin', '<option value="" disabled hidden selected>Wybierz z listy</option>');
 
 function znajdzPacjenta(pesel) { return stan.pacjenci.filter(function (p) { return p.pesel === pesel; })[0] || null; }
 function wiekPacjenta() { if (!stan.wizyta) return null; var i = peselInfo(stan.wizyta.pacjent.pesel); return i.ok ? wiekNaDzien(i.data) : null; }

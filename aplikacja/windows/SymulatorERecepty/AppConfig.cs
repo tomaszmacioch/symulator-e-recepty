@@ -9,7 +9,7 @@ namespace SymulatorERecepty
     /// </summary>
     internal static class AppConfig
     {
-        public const string Wersja = "0.4";
+        public const string Wersja = "0.5";
 
         // =====================================================================
         //  ADRES PLIKÓW Z DANYMI — repozytorium tomaszmacioch/symulator-e-recepty.
@@ -20,7 +20,7 @@ namespace SymulatorERecepty
             "https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/";
 
         /// <summary>Pliki danych: baza leków (obwieszczenie + RPL) i fikcyjni pacjenci.</summary>
-        public static readonly string[] PlikiDanych = { "symulator_leki.json", "pacjenci.json" };
+        public static readonly string[] PlikiDanych = { "symulator_leki.json", "pacjenci.json", "symulator_surowce.json" };
 
         /// <summary>
         /// Wirtualny adres interfejsu. Domena .example jest zarezerwowana (nigdy nie istnieje

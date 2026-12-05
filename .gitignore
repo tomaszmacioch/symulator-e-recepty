@@ -27,3 +27,6 @@ Thumbs.db
 zrzut_*.png
 zrzut_*.html
 zrzut_*.pdf
+
+# Źródło słownika surowców (eksport RPL)
+Surowce_Farmaceutyczne*.xml

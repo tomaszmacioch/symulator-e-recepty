@@ -52,14 +52,33 @@ function liniaDS(l) {
     return { dni: dni > 0 ? fmtLiczba(dni) + ' dni' : '', tekst: t };
   });
 }
+/** Recepta na lek recepturowy – migawka danych receptury. */
+function zbudujRecepteRecepturowa(l, dataOd, numer, cykl) {
+  var r = l.rec, psych = r.skladniki.filter(function (s) { return s.psych; });
+  return {
+    rodzaj: 'recepturowy', numer: numer, lekId: l.id, dataOd: dataOd, cykl: cykl || null,
+    nazwa: 'Lek recepturowy', moc: 'M.f. ' + r.postac, postac: r.postac, kategoria: r.kat,
+    skladniki: r.skladniki.map(function (s) {
+      return { nazwa: s.nazwa, lac: s.lac || s.nazwa, skroty: s.skroty.slice(), ilosc: s.ilosc, jedn: s.jedn, psych: s.psych,
+        pDawka: s.pDawka, pJedn: s.pJedn, pSlownie: s.pSlownie, przekr: s.przekr, zeSlownika: czyZeSlownika(s) };
+    }),
+    skrotDawek: r.skrotDawek, iloscDawek: r.iloscDawek, liczbaOp: r.iloscOp === '' ? null : Number(r.iloscOp),
+    dawka: r.dawka, czest: r.czest, coIleGodzin: r.coIleGodzin, opis: r.opis,
+    odplatnosc: r.odpl, odplatnoscOpis: r.odpl === 'R' ? 'R (Ryczałt)' : '100% (pełnopłatne)',
+    cito: r.cito, d365: r.d365, nz: false, uwagi: r.uwagi,
+    psych: psych.length ? { dawka: psych[0].pDawka, jedn: psych[0].pJedn, slownie: psych[0].pSlownie } : null,
+    ds: [], status: 'Niepodpisana'
+  };
+}
 function zbudujRecepte(l, dataOd, numer, cykl) {
+  if (czyRecepturowy(l)) return zbudujRecepteRecepturowa(l, dataOd, numer, cykl);
   var o = opakowanie(l), odpl = wybranaOdplatnosc(l), w = oblicz(l);
   return {
     numer: numer, lekId: l.id, dataOd: dataOd, cykl: cykl || null,
     nazwa: l.p.n, moc: l.p.m, postac: l.p.f, pod: l.p.pod, opakowanie: o.o, gtin: o.g, kategoria: o.k, refundowany: !!o.r,
     odplatnosc: POZIOMY[odpl.poziom].k, odplatnoscOpis: POZIOMY[odpl.poziom].d, cena: odpl.cena, wskazanie: odpl.t && odpl.t !== '—' ? odpl.t : '', trybOdpl: l.odpl.tryb,
     d365: l.opcje.d365, cito: l.opcje.cito, nz: l.opcje.nz,
-    psych: maPsych(l) ? { dawka: l.psych.dawka, jedn: l.psych.jedn, slownie: l.psych.slownie } : null,
+    rodzaj: 'gotowy', psych: maPsych(l) ? { dawka: l.psych.dawka, jedn: l.psych.jedn, slownie: l.psych.slownie } : null,
     dawkowanie: l.dawk.tryb, ds: liniaDS(l), dniTerapii: l.dawk.tryb === 'rozszerzone' ? w.dni : null,
     liczbaOp: liczba(l.liczbaOp), droga: l.droga, info: l.info, uszcz: l.uszcz.slice(), uwagi: l.uwagi,
     status: 'Niepodpisana'
@@ -93,15 +112,22 @@ function wystawRecepty(Fs) {
     } else recepty.push(zbudujRecepte(l, l.dataOd, l.numer));
   });
   var nag = naglowekPakietu(Fs), wszystkie = pobierzPakiety(), czas = teraz();
-  // Recepta cykliczna (pacjent przewlekle chory): każda recepta to osobny pakiet z własnym PIN-em.
+  // Podział na pakiety jak w gabinecie: leki gotowe po maks. 5 recept; każdy lek recepturowy i każda
+  // recepta cykliczna (pacjent przewlekle chory) to osobny pakiet z własnym PIN-em.
+  var grupy = [], gotowe = recepty.filter(function (r) { return r.rodzaj !== 'recepturowy'; });
   var naPakiet = Fs.przewlekle ? 1 : MAKS_RECEPT_W_PAKIECIE;
-  for (var s = 0; s < recepty.length; s += naPakiet) {
-    var czesc = recepty.slice(s, s + naPakiet);
+  for (var s = 0; s < gotowe.length; s += naPakiet) grupy.push(gotowe.slice(s, s + naPakiet));
+  recepty.filter(function (r) { return r.rodzaj === 'recepturowy'; }).forEach(function (r) { grupy.push([r]); });
+  grupy.forEach(function (czesc) {
     var ids = czesc.map(function (r) { return r.lekId; });
     var form = migawkaFormularza(Fs);
     form.leki = form.leki.filter(function (l) { return ids.indexOf(l.id) >= 0; });
-    wszystkie.push({ id: losowyId(), pesel: nag.pacjent.pesel, utworzono: czas, status: 'Niepodpisany', pin: '', naglowek: nag, recepty: czesc, formularz: form });
-  }
+    var ostrz = [];
+    Fs.leki.filter(function (l) { return ids.indexOf(l.id) >= 0; }).forEach(function (l) {
+      ostrzezeniaReceptury(l).forEach(function (t) { czesc.forEach(function (r) { if (r.lekId === l.id) ostrz.push({ numer: r.numer, tekst: t }); }); });
+    });
+    wszystkie.push({ id: losowyId(), pesel: nag.pacjent.pesel, utworzono: czas, status: 'Niepodpisany', pin: '', naglowek: nag, recepty: czesc, formularz: form, ostrzezenia: ostrz });
+  });
   zapiszPakiety(wszystkie);
 }
 
@@ -120,7 +146,9 @@ function zaktualizujPakiet(Fs) {
   nag.przewlekle = stary.naglowek.przewlekle;
   var form = migawkaFormularza(Fs);
   form.edycja = null;
-  var nowy = { id: losowyId(), pesel: stary.pesel, utworzono: teraz(), status: 'Niepodpisany', pin: '', naglowek: nag, recepty: recepty, formularz: form };
+  var ostrz = [];
+  Fs.leki.forEach(function (l) { ostrzezeniaReceptury(l).forEach(function (t) { recepty.forEach(function (r) { if (r.lekId === l.id) ostrz.push({ numer: r.numer, tekst: t }); }); }); });
+  var nowy = { id: losowyId(), pesel: stary.pesel, utworzono: teraz(), status: 'Niepodpisany', pin: '', naglowek: nag, recepty: recepty, formularz: form, ostrzezenia: ostrz };
   zapiszPakiety(wszystkie.filter(function (p) { return p.id !== stary.id; }).concat([nowy]));
 }
 
@@ -148,7 +176,7 @@ function ikonyPakietu(p) {
 var listaStan = { zaznaczone: {}, rozwiniete: {}, menu: null };
 function pakietyPacjenta() {
   var pesel = stan.wizyta ? stan.wizyta.pacjent.pesel : null;
-  return pobierzPakiety().filter(function (p) { return p.pesel === pesel; }).sort(function (a, b) { return a.utworzono < b.utworzono ? 1 : -1; });
+  return pobierzPakiety().filter(function (p) { return p.pesel === pesel; }).sort(function (a, b) { return a.utworzono < b.utworzono ? -1 : a.utworzono > b.utworzono ? 1 : 0; });   // jak w gabinecie: od najstarszego
 }
 function badge(status) { return '<span class="badge' + (status === 'Wystawiony' ? ' wyst' : /nulowany/.test(status) ? ' anul' : '') + '">' + esc(status) + '</span>'; }
 /** Status recepty w pakiecie (pole r.status: Niepodpisana / Wystawiona / Anulowana). */
@@ -172,9 +200,11 @@ function rysujListePakietow() {
       '<td class="akcje"><a href="#" data-la="zobacz" data-id="' + p.id + '">Zobacz</a>' + (np ? '<a href="#" data-la="edytuj" data-id="' + p.id + '">Edytuj</a><a href="#" data-la="podpisz" data-id="' + p.id + '">Podpisz</a>' :
         (czyMoznaAnulowac(p) ? '<a href="#" data-la="anuluj" data-id="' + p.id + '">Anuluj</a>' : '') + '<a href="#" data-la="wydruk" data-id="' + p.id + '">Wydruk</a>') +
       '<span class="menu-akcji"><a href="#" data-la="menu" data-id="' + p.id + '" title="Więcej akcji">•••</a>' +
-      (listaStan.menu === p.id ? '<div class="lista"><button data-la="weryfikacja" data-id="' + p.id + '">Wyniki weryfikacji pakietu</button><button data-la="usun" data-id="' + p.id + '"' + (np ? '' : ' disabled') + '>Usuń pakiet recept</button></div>' : '') + '</span></td></tr>';
+      (listaStan.menu === p.id ? '<div class="lista"><button data-la="usun" data-id="' + p.id + '"' + (np ? '' : ' disabled') + '>Usuń pakiet recept</button><button data-la="weryfikacja" data-id="' + p.id + '">Wyniki weryfikacji pakietu</button></div>' : '') + '</span></td></tr>';
     if (listaStan.rozwiniete[p.id]) {
       h += '<tr class="szczegoly-pakietu"><td></td><td colspan="7">' + p.recepty.map(function (r, i) {
+        if (r.rodzaj === 'recepturowy') return 'Recepta ' + (i + 1) + ': <b>Lek recepturowy</b> (' + esc(r.kategoria + ', M.f. ' + r.postac) + ')' +
+          (r.liczbaOp ? ' × ' + r.liczbaOp + ' op.' : '') + ' – odpłatność ' + esc(r.odplatnosc) + ', realizacja od ' + dataPL(r.dataOd) + ' · nr ' + esc(r.numer);
         return 'Recepta ' + (i + 1) + ': <b>' + esc(r.nazwa + ' ' + r.moc) + '</b>, ' + esc(r.opakowanie) + ' × ' + fmtLiczba(r.liczbaOp) + ' – odpłatność ' + esc(r.odplatnosc) +
           ', realizacja od ' + dataPL(r.dataOd) + ' · nr ' + esc(r.numer);
       }).join('<br>') + '</td></tr>';
@@ -200,7 +230,9 @@ $('listaPakietow').addEventListener('click', function (e) {
     case 'menu': listaStan.menu = listaStan.menu === id ? null : id; break;
     case 'weryfikacja':
       listaStan.menu = null;
-      zapytaj('Wyniki weryfikacji pakietu recept', '<p>Brak ostrzeżeń i błędów</p>', 'Zamknij', 'Wróć');
+      var pw = pobierzPakiet(id), oz = (pw && pw.ostrzezenia) || [];
+      zapytaj('Wyniki weryfikacji pakietu recept', oz.length ? '<p>Ostrzeżenia:</p>' + oz.map(function (o) { return '<p>' + esc(o.numer) + ':</p><ul><li>' + esc(o.tekst) + '</li></ul>'; }).join('')
+        : '<p>Brak ostrzeżeń i błędów</p>', 'Zamknij', 'Wróć');
       break;
     case 'usun':
       listaStan.menu = null;
@@ -225,19 +257,22 @@ function htmlPodgladu(p, anuluj) {
     '<div class="karta"><div class="karta-tresc"><div class="siatka4">' +
     '<div><div class="etk">Data wystawienia</div>' + esc(dataGodz(p.utworzono)) + '</div>' +
     '<div><div class="etk">Oddział NFZ pacjenta</div>' + esc(o ? o.nazwa : (p.naglowek.oddzial || '—')) + '</div>' +
-    '<div><div class="etk">Rodzaj recept w pakiecie</div>Gotowy</div>' +
+    '<div><div class="etk">Rodzaj recept w pakiecie</div>' + (p.recepty.every(function (r) { return r.rodzaj === 'recepturowy'; }) ? 'Recepturowy' : 'Gotowy') + '</div>' +
     '<div><div class="etk">Status pakietu recept</div>' + badge(p.status) + '</div>' +
     '<div><div class="etk">Uprawnienia dodatkowe</div>' + esc(p.naglowek.upr.join(', ') || '—') + '</div>' +
     (p.pin ? '<div><div class="etk">PIN</div><b>' + esc(p.pin) + '</b></div>' : '') + '</div></div></div>';
   p.recepty.forEach(function (r, i) {
     var st = statusRecepty(p, r), kolor = st === 'Wystawiona' ? '#e8a51a' : st === 'Anulowana' ? '#8a939c' : '';
-    var okres = r.ds.map(function (x, j) { return '<div><div class="etk">Dawkowanie – Okres ' + (j + 1) + '</div>' + esc(x.tekst) + '</div><div><div class="etk">Liczba dni</div>' + esc(x.dni || '—') + '</div>'; }).join('');
+    var rec = r.rodzaj === 'recepturowy';
+    var okres = rec ? [r.dawka ? ['Jednorazowa dawka leku', r.dawka + ' szt.'] : null, r.czest ? ['Jak często', r.czest === 'Co x godzin' ? 'co ' + r.coIleGodzin + ' godz.' : r.czest] : null,
+      r.opis ? ['Opis słowny dawkowania', r.opis] : null].filter(Boolean).map(function (x) { return '<div><div class="etk">' + x[0] + '</div>' + esc(x[1]) + '</div>'; }).join('')
+      : r.ds.map(function (x, j) { return '<div><div class="etk">Dawkowanie – Okres ' + (j + 1) + '</div>' + esc(x.tekst) + '</div><div><div class="etk">Liczba dni</div>' + esc(x.dni || '—') + '</div>'; }).join('');
     h += '<div class="karta-recepty"><h3>Recepta ' + (i + 1) + ' <span class="ikonka" data-pa="kopiuj" data-arg="' + esc(r.numer) + '" title="Kopiuj numer recepty" style="cursor:pointer;color:var(--przycisk)">⧉</span>' +
       '<span style="font-size:14px;font-weight:normal"><span class="kropka-stat"' + (kolor ? ' style="background:' + kolor + '"' : '') + '></span>' + st + '</span></h3>' +
-      '<div class="siatka4"><div><b>' + esc(r.nazwa + ' ' + r.moc) + '</b><br><span class="etk">' + esc(r.postac) + '</span></div>' +
+      '<div class="siatka4"><div>' + (rec ? '' : '<b>' + esc(r.nazwa + ' ' + r.moc) + '</b><br><span class="etk">' + esc(r.postac) + '</span>') + '</div>' +
       '<div><div class="etk">Data realizacji od</div>' + dataPL(r.dataOd) + '</div>' +
       '<div><div class="etk">e-recepta do realizacji na 365 dni</div>' + (r.d365 ? 'Tak' : 'Nie') + '</div>' +
-      '<div><div class="etk">Liczba opakowań</div>' + fmtLiczba(r.liczbaOp) + '</div>' +
+      '<div><div class="etk">Liczba opakowań</div>' + (r.liczbaOp === null || r.liczbaOp === undefined ? '—' : fmtLiczba(r.liczbaOp)) + '</div>' +
       '<div><div class="etk">Odpłatność</div>' + esc(r.odplatnoscOpis) + '</div>' +
       '<div><div class="etk">Cito</div>' + (r.cito ? 'Tak' : 'Nie') + '</div>' +
       '<div><div class="etk">Nie zamieniać</div>' + (r.nz ? 'Tak' : 'Nie') + '</div>' +
@@ -324,7 +359,7 @@ function otworzPodpis(ids) {
 function rysujPodpis() {
   $('podpisPakiety').innerHTML = podpisStan.ids.map(function (id, i) {
     var p = pobierzPakiet(id), r = p.recepty[0];
-    return '<button class="chip-pakiet' + (i === podpisStan.akt ? ' akt' : '') + '" data-pp="' + i + '">Pakiet ' + (i + 1) + ' - ' + esc(r.nazwa) + ', ' + esc(r.moc) + '</button>';
+    return '<button class="chip-pakiet' + (i === podpisStan.akt ? ' akt' : '') + '" data-pp="' + i + '">Pakiet ' + (i + 1) + ' - ' + esc(r.rodzaj === 'recepturowy' ? 'Lek recepturowy' : r.nazwa + ', ' + r.moc) + '</button>';
   }).join('');
   var pk = pobierzPakiet(podpisStan.ids[podpisStan.akt]);
   $('ramkaPodpis').srcdoc = wydrukHtml(pk);
@@ -410,22 +445,50 @@ function adresTekst(a, bezdomny) {
   var ul = a.ulica ? 'ul. ' + a.ulica + ' ' : '';
   return ul + (a.nr_domu || '') + (a.nr_lokalu ? '/' + a.nr_lokalu : '') + (a.kod_pocztowy || a.miejscowosc ? ', ' + (a.kod_pocztowy || '') + ' ' + (a.miejscowosc || '') : '');
 }
+/** Liczba na wydruku jak w gabinecie: kropka dziesiętna (0.04). */
+function liczbaWydruk(v) { var n = liczba(v); return isNaN(n) ? String(v || '') : String(n); }
+/** „Data realizacji do” dla e-recepty 365 dni: ten sam dzień za rok (jak w gabinecie). */
+function dataZaRok(iso) {
+  var a = iso.split('-').map(Number), d = new Date(Date.UTC(a[0] + 1, a[1] - 1, a[2]));
+  if (d.getUTCMonth() !== a[1] - 1) d = new Date(Date.UTC(a[0] + 1, a[1], 0));
+  return d.getUTCFullYear() + '-' + dwa(d.getUTCMonth() + 1) + '-' + dwa(d.getUTCDate());
+}
+function linieKoncowe(p, r) {
+  return '<div>Odpłatność <b>' + esc(r.odplatnosc) + '</b></div>' +
+    (r.dataOd !== p.utworzono.substr(0, 10) ? '<div>Data realizacji od ' + dataPL(r.dataOd) + '</div>' : '') +
+    (r.d365 ? '<div>Data realizacji do <span class="czerw">' + dataSlownie(dataZaRok(r.dataOd)) + '</span></div>' : '') +
+    (r.uwagi ? '<div>Informacja dla osoby wydającej lek: ' + esc(r.uwagi) + '</div>' : '');
+}
+/** Blok „Rp.” leku recepturowego – układ wydruku gabinetu. */
+function rpRecepturowy(p, r) {
+  var skl = r.skladniki.map(function (s) {
+    var skroty = s.skroty.filter(function (k) { return k !== 'QS'; }).map(function (k) { return k.toLowerCase(); }).join(', ');
+    var ilosc = s.skroty.indexOf('QS') >= 0 ? 'q.s.' : (s.ilosc !== '' && s.ilosc !== undefined ? liczbaWydruk(s.ilosc) + (s.jedn ? ' ' + s.jedn : '') : '');
+    return '<li>' + esc([s.lac || s.nazwa, skroty, ilosc].filter(Boolean).join(' ')) + '</li>';
+  }).join('');
+  var psych = r.skladniki.filter(function (s) { return s.psych; }).map(function (s) {
+    return '<div>Potwierdzono ilość substancji czynnej <b>' + esc(liczbaWydruk(s.pDawka) + ' ' + s.pJedn) + '</b></div>';
+  }).join('');
+  var czest = r.czest ? (r.czest === 'Co x godzin' ? 'co ' + r.coIleGodzin + ' godz.' : r.czest.charAt(0).toLowerCase() + r.czest.slice(1)) : '';
+  var ds = [czest && r.dawka ? czest + ' po ' + liczbaWydruk(r.dawka) + ' szt.' : czest, r.opis].filter(Boolean).join(' ');
+  return '<div class="rp"><div class="tyt">' + esc(r.kategoria) + '.' + (r.cito ? ' (Cito)' : '') + '</div><ul class="skladniki">' + skl + '</ul>' + psych +
+    '<div>M.f. ' + esc(r.postac) + (r.skrotDawek ? ' ' + esc(r.skrotDawek) + ' No ' + esc(r.iloscDawek) : '') + '</div>' +
+    (r.liczbaOp ? '<div>Wykonaj w liczbie: ' + r.liczbaOp + ' op.</div>' : '') +
+    (ds ? '<div>D.S. <b>' + esc(ds) + '</b></div>' : '') + linieKoncowe(p, r) + '</div>';
+}
 function wydrukHtml(p, tylko) {
   var n = p.naglowek.pacjent, info = peselInfo(n.pesel), recepty = tylko || p.recepty;
   var wiek = info.ok ? wiekNaDzien(info.data, p.utworzono.substr(0, 10)) : '';
   var strony = recepty.map(function (r) {
-    var dataDo = r.d365 ? dodajDni(r.dataOd, 364) : null;
-    var rp = '<div class="rp"><div class="tyt">Rp.' + (r.cito ? ' (Cito)' : '') + '</div>' +
+    var rp = r.rodzaj === 'recepturowy' ? rpRecepturowy(p, r) : '<div class="rp"><div class="tyt">Rp.' + (r.cito ? ' (Cito)' : '') + '</div>' +
       '<div class="lek">' + esc(r.nazwa + ' ' + r.moc + ' ' + r.postac) + (r.nz ? ' <b>NZ</b>' : '') + '</div>' +
       '<div>' + fmtLiczba(r.liczbaOp) + ' op. po ' + esc(r.opakowanie) + '</div>' +
       (r.dniTerapii ? '<div>Okres dawkowania: ' + r.dniTerapii + ' dni</div>' : '') +
       r.ds.map(function (x) { return '<div>D.S. ' + esc(x.dni) + ' <b>' + esc(x.tekst) + '</b></div>'; }).join('') +
-      (r.psych ? '<div>Łączna dawka substancji czynnej: ' + esc(r.psych.dawka + ' ' + r.psych.jedn) + ' (' + esc(r.psych.slownie) + ')</div>' : '') +
+      (r.psych ? '<div>Potwierdzono ilość substancji czynnej <b>' + esc(liczbaWydruk(r.psych.dawka) + ' ' + r.psych.jedn) + '</b></div>' : '') +
       (r.info ? '<div>' + esc(r.info) + '</div>' : '') +
       (r.uszcz && r.uszcz.length ? '<div>' + esc(r.uszcz.join(', ')) + '</div>' : '') +
-      '<div>Odpłatność <b>' + esc(r.odplatnosc) + '</b></div>' +
-      (r.dataOd !== p.utworzono.substr(0, 10) ? '<div>Data realizacji od ' + dataPL(r.dataOd) + '</div>' : '') +
-      (dataDo ? '<div class="czerw">Data realizacji do ' + dataPL(dataDo) + '</div>' : '') + '</div>';
+      linieKoncowe(p, r) + '</div>';
     return '<div class="strona"><div class="k">' +
       '<h1>Recepta</h1><div class="gruba"></div>' +
       '<div class="w-data"><span><b>Data wystawienia</b>&nbsp; ' + dataSlownie(p.utworzono) + ' godz. ' + p.utworzono.substr(11, 8) + '</span>' +
@@ -462,7 +525,7 @@ function wydrukHtml(p, tylko) {
     '.w{font-size:10pt;padding-left:6pt;margin-top:4pt}.w2{font-size:10pt;padding-left:6pt;margin-top:4pt}.w2.male{font-size:9pt}.w3{font-size:10pt;padding-left:9pt;margin-top:3pt}.w3.male{font-size:9pt}' +
     '.prawa .cienka{margin:4pt 0 6pt}' +
     '.rp{padding:10pt 4pt 6pt 4pt;font-size:11pt;line-height:1.55}.rp .tyt{font-size:12pt;font-weight:700;margin-bottom:4pt}.rp .lek{font-size:13pt;padding-left:6pt}.rp div{padding-left:6pt}.rp .tyt{padding-left:0}' +
-    '.czerw{color:#c00}' +
+    '.czerw{color:#c00;font-weight:700}' + '.rp ul.skladniki{margin:2pt 0 2pt 0;padding-left:30pt;line-height:1.1}.rp ul.skladniki li{padding-left:0}' +
     '.ub{padding:8pt 4pt;font-size:11pt}.ub .tyt{font-size:12pt;font-weight:700;margin-bottom:4pt}.ub div{padding-left:6pt}.ub .tyt{padding-left:0}' +
     '.stopka{position:absolute;top:765pt;left:0;width:521pt;text-align:center;font-size:7pt;color:#777}' +
     '</style></head><body>' + strony + '</body></html>';

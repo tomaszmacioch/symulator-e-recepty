@@ -5,7 +5,7 @@ formularza recepty w systemie gabinetowym, ale jest narzędziem wyłącznie eduk
 z żadnym systemem publicznym, nie wystawia prawdziwych recept i działa na fikcyjnych danych
 (fikcyjny lekarz, fikcyjni pacjenci).
 
-Wersja 1 obejmuje recepty na **leki gotowe**. Moduł leków recepturowych to kolejny etap.
+Symulator obejmuje recepty na **leki gotowe** i **leki recepturowe**.
 
 ## Forma
 
@@ -19,6 +19,7 @@ Wersja 1 obejmuje recepty na **leki gotowe**. Moduł leków recepturowych to kol
 | Plik | Zawartość |
 | --- | --- |
 | `symulator_leki.json` | baza leków symulatora: produkty z Rejestru Produktów Leczniczych, opakowania (GTIN, kategoria dostępności), refundacja z obwieszczenia MZ (ceny, limity, poziomy odpłatności, wskazania, uprawnienia DZ / S / C, produkt polski) |
+| `narzedzia/konwersja_surowce.py` | słownik surowców farmaceutycznych dla leków recepturowych (`symulator_surowce.json`) z eksportu RPL „Surowce farmaceutyczne” (XML) |
 | `narzedzia/konwersja_symulator.py` | skrypt, który tworzy bazę z załącznika do obwieszczenia (XLSX) i eksportu RPL (XML); opis struktury w `narzedzia/README.md` |
 | `pacjenci.json` | fikcyjni pacjenci (schemat `symulator-pacjenci/1`); zmieniany wyłącznie przez serwer administracji po zatwierdzeniu kodem e-mail |
 | `wspolne/pacjent.js` | słowniki i walidacja pacjenta (PESEL, adres, oddział NFZ, uprawnienia) – wspólne dla programu i serwera |

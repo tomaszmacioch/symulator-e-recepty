@@ -7,14 +7,14 @@ Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny
 | --- | --- |
 | Powłoka (okno, dane, mostek, podgląd ChPL, zapis PDF) | `SymulatorERecepty/*.cs` (PDF: `PdfDrukarka.cs`) |
 | Mostek JS (`window.SymulatorBridge`) | `SymulatorERecepty/Web/mostek-windows.js` |
-| Interfejs (wbudowywany w exe) | `../web/index.html`, `../web/symulator.js`, `../web/formularz.js`, `../web/pakiety.js`, `../web/administracja.html`, `../../wspolne/pacjent.js` |
+| Interfejs (wbudowywany w exe) | `../web/index.html`, `../web/symulator.js`, `../web/formularz.js`, `../web/pakiety.js`, `../web/receptura.js`, `../web/administracja.html`, `../../wspolne/pacjent.js` |
 | Instalator | `instalator/SymulatorERecepty.iss` (Inno Setup) |
 
 ## Jak działa
 
 - Interfejs jest wbudowany w program i otwierany pod adresem `https://symulator-e-recepty.example/`
   (domena zarezerwowana – nigdy nie trafia do internetu, obsługuje ją sam program).
-- Dane (`symulator_leki.json`, `pacjenci.json`) program pobiera z repozytorium GitHub i trzyma
+- Dane (`symulator_leki.json`, `pacjenci.json`, `symulator_surowce.json`) program pobiera z repozytorium GitHub i trzyma
   w `%LOCALAPPDATA%\SymulatorERecepty\dane`. Później działa **offline**. Przy każdym uruchomieniu
   (i z menu „Aktualizuj dane”) sprawdza, czy są nowe wersje – bazę leków pobiera tylko wtedy,
   gdy się zmieniła (nagłówek ETag), więc zwykle trwa to ułamek sekundy.
@@ -38,7 +38,7 @@ Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny
    ```
    Wynik: `SymulatorERecepty\bin\Publikacja\jeden-plik\SymulatorERecepty.exe`.
 4. Instalator: otwórz `instalator/SymulatorERecepty.iss` w Inno Setup 6 → Build → Compile.
-   Wynik: `instalator\wynik\SymulatorERecepty-0.4-instalator.exe` (instaluje się bez uprawnień
+   Wynik: `instalator\wynik\SymulatorERecepty-0.5-instalator.exe` (instaluje się bez uprawnień
    administratora, skrót w menu Start, odinstalowanie usuwa też pobrane dane).
 
 Po zmianie plików w `aplikacja/web` lub `wspolne` wystarczy zbudować program ponownie – są

@@ -272,7 +272,7 @@ with sync_playwright() as p:
     pg.evaluate("(function(){var w=F.leki[0];for(var i=0;i<5;i++){var k=JSON.parse(JSON.stringify(w));k.id=1000+i;k.numer=nowyNumerRecepty();k.p=w.p;F.leki.push(k)}})()")
     przed = pg.evaluate("pakietyPacjenta().length")
     pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
-    nowe = pg.evaluate("pakietyPacjenta()")[:2]
+    nowe = pg.evaluate("pakietyPacjenta()")[-2:]
     assert pg.evaluate("pakietyPacjenta().length") == przed + 2 and sorted(len(x['recepty']) for x in nowe) == [1, 5]
     # --- usuwanie pakietu
     pg.evaluate("idz('nowa')")
@@ -281,11 +281,79 @@ with sync_playwright() as p:
     pg.click('input[name$=".dawk.tryb"][value=uproszczone]'); pg.fill('textarea[data-k$=".dawk.upr.opis"]', 'wg zaleceń'); pg.click('button[data-a=ustawLop][data-arg="1"]')
     pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
     n = pg.evaluate("pakietyPacjenta().length")
-    pg.click('#listaPakietow tbody tr:first-child a[data-la=menu]'); pg.click('#listaPakietow button[data-la=weryfikacja]')
+    pg.click('#listaPakietow tbody tr:last-child a[data-la=menu]')
+    assert pg.locator('#listaPakietow .menu-akcji .lista button').all_inner_texts() == ['Usuń pakiet recept', 'Wyniki weryfikacji pakietu']
+    pg.click('#listaPakietow button[data-la=weryfikacja]')
     assert 'Brak ostrzeżeń i błędów' in pg.inner_text('#oknoPytanie'); pg.click('#btnPytanieTak')
-    pg.click('#listaPakietow tbody tr:first-child a[data-la=menu]'); pg.click('#listaPakietow button[data-la=usun]')
+    pg.click('#listaPakietow tbody tr:last-child a[data-la=menu]'); pg.click('#listaPakietow button[data-la=usun]')
     assert 'Czy na pewno usunąć wybrany pakiet recept?' in pg.inner_text('#oknoPytanie'); pg.click('#btnPytanieTak')
     pg.wait_for_function("pakietyPacjenta().length===%d" % (n - 1))
+    # --- lek recepturowy
+    pg.evaluate("resetFormularza(); idz('nowa')")
+    pg.select_option('select[data-k=daneRef]', '123456')
+    pg.click('input[name$=".rodzaj"][value=recepturowy]')
+    assert 'Lek recepturowy' in pg.inner_text('#formularz') and 'Szukaj leku' not in pg.inner_text('#formularz')
+    pg.select_option('select[data-k$=".rec.kat"]', 'Rp')
+    pg.type('input[data-rpodp]', 'papaver'); pg.wait_for_selector('#formularz .lista-podpowiedzi:not(.ukryte) > div')
+    podp = pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').all_inner_texts(); print('składniki:', podp[:4])
+    assert podp[0].startswith('Papaverini hydrochloridum (Papaweryny')
+    pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').first.dispatch_event('mousedown')
+    wpisz(pg, 'input[data-k$=".skladniki.0.ilosc"]', '0,04'); pg.select_option('select[data-k$=".skladniki.0.jedn"]', 'g')
+    pg.click('button[data-ra=dodajSkladnik]')
+    pg.click('input[data-k$=".skladniki.1.reczny"]'); pg.fill('input[data-k$=".skladniki.1.nazwa"]', 'Saccharum album')
+    pg.click('.multi-pole[data-ra=przelaczSkroty][data-i="1"]'); pg.click('.multi-lista input[data-arg=AA]'); pg.click('.multi-lista input[data-arg=AD]')
+    assert pg.locator('.multi-pole[data-i="1"] .chip').all_inner_texts() == ['AA×', 'AD×'] or len(pg.locator('.multi-pole[data-i="1"] .chip').all_inner_texts()) == 2
+    pg.click('.multi-lista input[data-arg=QS]'); assert len(pg.locator('.multi-pole[data-i="1"] .chip').all_inner_texts()) == 1
+    pg.click('.multi-lista input[data-arg=AA]'); pg.click('.multi-lista input[data-arg=AD]'); pg.click('#tytulFormularza')
+    wpisz(pg, 'input[data-k$=".skladniki.1.ilosc"]', '0,3'); pg.select_option('select[data-k$=".skladniki.1.jedn"]', 'g')
+    # AA w składniku 2 → ilość składnika 1 niewymagana
+    assert 'wym' not in (pg.locator('[data-pole$=":r:s0:ilosc"] .etykieta-pola').inner_html())
+    pg.click('input[data-k$=".skladniki.0.psych"]')
+    wpisz(pg, 'input[data-k$=".skladniki.0.pDawka"]', '0,4'); pg.select_option('select[data-k$=".skladniki.0.pJedn"]', 'g')
+    assert pg.input_value('input[id^=rps-]') == 'cztery dziesiąte grama', pg.input_value('input[id^=rps-]')
+    pg.select_option('select[data-k$=".rec.postac"]', 'Pil.')
+    pg.select_option('select[data-k$=".rec.skrotDawek"]', 'div. in part. aeq.'); pg.fill('input[data-k$=".rec.iloscDawek"]', '20')
+    pg.type('input[data-k$=".rec.iloscOp"]', '2,5'); assert pg.input_value('input[data-k$=".rec.iloscOp"]') == '25'
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('.tost.blad')
+    t = pg.inner_text('#formularz')
+    assert 'Wartość nie powinna przekraczać 10' in t and 'dawkę wraz z częstotliwością lub opis słowny' in t
+    assert 'Określ, czy świadczenie jest realizowane w ramach świadczenia usług POZ lub NISOZ' in t   # składnik psychotropowy → blok POZ/NISOZ
+    wpisz(pg, 'input[data-k$=".rec.iloscOp"]', '2')
+    pg.fill('textarea[data-k$=".rec.opis"]', '1 pigulka wieczorem')
+    pg.click('input[name="narko.rodzaj"][value=POZ]')
+    pg.screenshot(path='zrzut_i15_receptura.png', full_page=True)
+    przed = pg.evaluate("pakietyPacjenta().length")
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#oknoPytanie:not(.ukryte) >> text=Podany surowiec nie istnieje w rejestrze surowców farmaceutycznych.')
+    pg.click('#btnPytanieTak'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    pk = pg.evaluate("pakietyPacjenta()"); assert len(pk) == przed + 1
+    ost = pk[-1]; r = ost['recepty'][0]
+    assert r['rodzaj'] == 'recepturowy' and ost['ostrzezenia'] and pg.locator('#listaPakietow tbody tr:last-child .ikona-rodzaju').count() == 2
+    wyd = pg.evaluate("wydrukHtml(pakietyPacjenta().slice(-1)[0])")
+    for frag in ['Rp.</div>', 'Papaverini hydrochloridum 0.04 g', 'Saccharum album aa, ad 0.3 g', 'Potwierdzono ilość substancji czynnej <b>0.4 g</b>',
+                 'M.f. Pil. div. in part. aeq. No 20', 'Wykonaj w liczbie: 2 op.', 'D.S. <b>1 pigulka wieczorem</b>', 'Odpłatność <b>R</b>']:
+        assert frag in wyd, (frag, re.findall(r'<div class="rp">.*?</div></div>', wyd)[:1])
+    with open('zrzut_wydruk_rec.html', 'w', encoding='utf-8') as f: f.write(wyd)
+    pg.click('#listaPakietow tbody tr:last-child a[data-la=zobacz]'); pg.wait_for_selector('#widokPodglad:not(.ukryte)')
+    pod = pg.inner_text('#podgladPakietu'); assert 'Recepturowy' in pod and 'R (Ryczałt)' in pod and 'Opis słowny dawkowania' in pod
+    # dwa leki recepturowe w jednym formularzu → dwa pakiety; maść z AD i 365 dni
+    pg.evaluate("resetFormularza(); idz('nowa')")
+    pg.select_option('select[data-k=daneRef]', '123456')
+    for nr in (0, 1):
+        if nr: pg.click('button[data-a=dodajLek]')
+        pg.locator('input[name$=".rodzaj"][value=recepturowy]').nth(nr).click()
+        pg.locator('select[data-k$=".rec.kat"]').nth(nr).select_option('Rpz')
+        pg.locator('input[data-rpodp]').nth(nr).type('vaselinum alb'); pg.wait_for_selector('#formularz .lista-podpowiedzi:not(.ukryte) > div')
+        pg.locator('#formularz .lista-podpowiedzi:not(.ukryte) > div').first.dispatch_event('mousedown')
+        pg.locator('select[data-k$=".skladniki.0.jedn"]').nth(nr).select_option('g')
+        pg.locator('input[data-k$=".skladniki.0.ilosc"]').nth(nr).fill('100')
+        pg.locator('select[data-k$=".rec.postac"]').nth(nr).select_option('Ung.')
+        pg.locator('textarea[data-k$=".rec.opis"]').nth(nr).fill('Smarować 2 razy dziennie')
+    pg.locator('input[data-k$=".rec.d365"]').nth(1).click()
+    przed = pg.evaluate("pakietyPacjenta().length")
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    assert pg.evaluate("pakietyPacjenta().length") == przed + 2
+    wyd2 = pg.evaluate("wydrukHtml(pakietyPacjenta().slice(-1)[0])")
+    assert 'Rpz.</div>' in wyd2 and 'M.f. Ung.' in wyd2 and 'Data realizacji do <span class="czerw">' in wyd2, wyd2[-1500:]
     # --- wyszukiwanie po substancji
     pg.evaluate("idz('nowa')")
     pg.click('input[name$=".sposob"][value=substancja]')

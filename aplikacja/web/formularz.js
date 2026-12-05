@@ -76,7 +76,7 @@ function pamiecCzytajLicznik() {
   return n;
 }
 function nowyLek() {
-  return { id: ++licznikLekow, numer: nowyNumerRecepty(), dataOd: dzisISO(), sposob: 'nazwa', p: null, g: '',
+  return { id: ++licznikLekow, numer: nowyNumerRecepty(), dataOd: dzisISO(), rodzaj: 'gotowy', rec: null, sposob: 'nazwa', p: null, g: '',
     subst: { substancja: '', nazwa: '', wyniki: null, strona: 1, naStronie: 5 },
     wsk: { opis: '', nazwa: '', wyniki: null, strona: 1, naStronie: 5 },
     odpl: { tryb: 'podstawowa', klucz: '100%|' }, wskFiltr: '',
@@ -116,6 +116,8 @@ function lekPoId(id) { return F.leki.filter(function (l) { return String(l.id) =
 function opakowanie(lek) { return lek.p && lek.g ? lek.p.op.filter(function (o) { return o.g === lek.g; })[0] || null : null; }
 function czyRpw(lek) { var o = opakowanie(lek); return !!(o && o.k === 'Rpw'); }
 function maPsych(lek) { return czyRpw(lek) || lek.opcje.psych; }
+/** Blok POZ/NISOZ i reguły symulatora: lek gotowy Rpw albo lek recepturowy ze składnikiem psychotropowym. */
+function wymagaNarko(lek) { return czyRpw(lek) || recPsych(lek); }
 
 // ------------------------------------------------------------------ ścieżki stanu (data-k)
 function rozwiaz(sciezka) {
@@ -257,7 +259,7 @@ function dawkaSlownie(dawka, jedn) {
     var MIANO = [['dziesiąta', 'dziesiąte', 'dziesiątych'], ['setna', 'setne', 'setnych'], ['tysięczna', 'tysięczne', 'tysięcznych']][cyfry.length - 1];
     var forma = u === 1 ? 0 : (dz >= 2 && dz <= 4 && (st < 12 || st > 14)) ? 1 : 2;
     var licz = slownie(u).replace(/(^| )dwa$/, '$1dwie').replace(/(^| )jeden$/, '$1jedna');
-    tekst += ' i ' + licz + ' ' + MIANO[forma];
+    tekst = (cal === 0 ? '' : tekst + ' i ') + licz + ' ' + MIANO[forma];
   }
   var JF = { g: ['gram', 'gramy', 'gramów', 'grama'], mg: ['miligram', 'miligramy', 'miligramów', 'miligrama'], 'µg': ['mikrogram', 'mikrogramy', 'mikrogramów', 'mikrograma'],
     'j.m.': ['jednostka międzynarodowa', 'jednostki międzynarodowe', 'jednostek międzynarodowych', 'jednostki międzynarodowej'] }[jedn];
@@ -275,7 +277,7 @@ function dawkaSlownie(dawka, jedn) {
  *  wywiad zdalny wyklucza wystawienie recepty na środek odurzający / substancję psychotropową. */
 function bledyNarko() {
   var b = {};
-  if (!F || !F.leki.some(czyRpw)) return b;
+  if (!F || !F.leki.some(wymagaNarko)) return b;
   var r = F.narko.rodzaj, wymagany = PLACOWKA.rodzajSwiadczen;
   if (r && F.refundacja && F.daneRef && r !== wymagany)
     b['h:narkoRodzaj'] = 'Wybrany rodzaj świadczenia jest niezgodny z umową refundacyjną ' + F.daneRef + ', zawartą na świadczenia ' + wymagany + '. Wybierz „' + wymagany + '”.';
@@ -298,11 +300,12 @@ function walidacja() {
     if (!(cz > 0)) blad('h:cyklCzest', WYM);
     if (!(wp > 0)) blad('h:cyklWyprz', WYM);
     var LIMIT = 'Dla leku gotowego może zostać wystawionych maksymalnie do 12 recept na okres nie dłuższy niż 360 dni, dla leku recepturowego do 16 recept na okres nie dłuższy niż 120 dni.';
-    if (lr > 0 && cz > 0 && (lr > 12 || lr * cz > 360)) { blad('h:cyklLiczba', LIMIT); blad('h:cyklCzest', LIMIT); }
+    var rec = F.leki.length === 1 && czyRecepturowy(F.leki[0]), maxR = rec ? 16 : 12, maxD = rec ? 120 : 360;
+    if (lr > 0 && cz > 0 && (lr > maxR || lr * cz > maxD)) { blad('h:cyklLiczba', LIMIT); blad('h:cyklCzest', LIMIT); }
     if (wp > 0 && cz > 0 && wp >= cz) blad('h:cyklWyprz', 'Wyprzedzenie musi być mniejsze niż częstotliwość wystawiania');
     if (F.leki.length > 1) blad('h:cyklLiczba', 'Wystawianie recept cyklicznych jest możliwe tylko dla pojedynczych leków.');
   }
-  if (F.leki.some(czyRpw)) {
+  if (F.leki.some(wymagaNarko)) {
     if (!F.narko.rodzaj) blad('h:narkoRodzaj', WYM);
     else if ((F.narko.rodzaj === 'Inna' || F.narko.rodzaj === 'NISOZ') && !F.narko.tryb) blad('h:narkoTryb', WYM);
   }
@@ -312,6 +315,7 @@ function walidacja() {
     var p = 'L' + l.id + ':';
     if (!l.dataOd) blad(p + 'dataOd', WYM);
     else if (l.dataOd < dzisISO()) blad(p + 'dataOd', 'Data realizacji nie może być wcześniejsza niż data wystawienia recepty.');
+    if (czyRecepturowy(l)) { walidujRecepture(l, blad); return; }
     if (!l.p) { blad(p + 'lek', WYM); return; }
     if (!l.g) { blad(p + 'opakowanie', WYM); return; }
     if (maPsych(l)) {
@@ -371,7 +375,7 @@ function pole(klucz, etykieta, kontrolka, styl) {
 }
 function inp(k, v, extra) { return '<input type="text" data-k="' + k + '" value="' + esc(v === undefined || v === null ? '' : v) + '"' + (extra || '') + '>'; }
 function sel(k, v, opcje, pusta, extra) {
-  return '<select data-k="' + k + '"' + (extra || '') + '>' + (pusta !== false ? '<option value="">' + (pusta || 'Wybierz z listy') + '</option>' : '') +
+  return '<select data-k="' + k + '"' + (extra || '') + '>' + (pusta !== false ? '<option value="" disabled hidden' + (v === '' || v === null || v === undefined ? ' selected' : '') + '>' + (pusta || 'Wybierz z listy') + '</option>' : '') +
     opcje.map(function (o) { var w = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(w) + '"' + (String(v) === String(w) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
 }
 /** Częstotliwość jak w gabinecie: „Wybierz z listy” tylko jako podpowiedź w pustym polu, nie jako pozycja listy. */
@@ -470,7 +474,7 @@ function renderUprawnienia() {
 }
 
 function renderNarko() {
-  if (!F.leki.some(czyRpw)) return '';
+  if (!F.leki.some(wymagaNarko)) return '';
   var h = '<div class="sekcja"><div class="ramka-info"><b>Informacja</b><br>' + esc(TEKST_NARKO) + '</div>';
   h += pole('h:narkoRodzaj', wym('Określ, czy świadczenie jest realizowane w ramach świadczenia usług POZ lub NISOZ'),
     '<div class="wiersz-radio">' + rad('narko.rodzaj', F.narko.rodzaj, 'Inna', 'Inna ' + info(TOOLTIPY.inna)) + rad('narko.rodzaj', F.narko.rodzaj, 'POZ', 'POZ ' + info(TOOLTIPY.poz)) +
@@ -488,8 +492,9 @@ function renderLek(l, idx) {
     ' <span class="ikonka" data-a="kopiuj" data-l="' + l.id + '" title="Kopiuj numer recepty">⧉</span>' +
     (F.leki.length > 1 ? '<button class="usun" type="button" data-a="usunLek" data-l="' + l.id + '" title="Usuń lek">🗑</button>' : '') + '</div>';
   h += pole(P + 'dataOd', wym('Data realizacji od'), '<input type="date" data-k="' + L + 'dataOd" value="' + esc(l.dataOd) + '" min="' + dzisISO() + '">', 'max-width:300px');
-  h += '<div class="etykieta-pola wym">Rodzaj leku</div><div class="wiersz-radio">' + rad(L + 'rodzaj', 'gotowy', 'gotowy', 'Gotowy') +
-    rad(L + 'rodzaj', 'gotowy', 'recepturowy', 'Recepturowy', ' disabled title="Lek recepturowy – kolejny etap budowy symulatora"') + '</div>';
+  h += '<div class="etykieta-pola wym">Rodzaj leku</div><div class="wiersz-radio">' + rad(L + 'rodzaj', l.rodzaj, 'gotowy', 'Gotowy', ' data-po="rodzaj"') +
+    rad(L + 'rodzaj', l.rodzaj, 'recepturowy', 'Recepturowy', ' data-po="rodzaj"') + '</div>';
+  if (czyRecepturowy(l)) return h + renderReceptura(l, B) + '</div>';
   h += '<div class="sekcja"><h3 class="podtytul">Szukaj leku</h3><div class="etykieta-pola wym">Sposób wyszukiwania leku</div><div class="wiersz-radio">' +
     rad(L + 'sposob', l.sposob, 'nazwa', 'Nazwa leku') + rad(L + 'sposob', l.sposob, 'substancja', 'Substancja czynna') +
     (F.refundacja ? rad(L + 'sposob', l.sposob, 'wskazanie', 'Wskazanie') : '') + '</div>';
@@ -891,6 +896,13 @@ formEl.addEventListener('change', function (e) {
   if (k === 'refundacja') { F.leki.forEach(function (x) { x.odpl = { tryb: 'podstawowa', klucz: '100%|' }; if (!F.refundacja && x.sposob === 'wskazanie') x.sposob = 'nazwa'; }); }
   if (k === 'przewlekle' && !v) F.cykl = { liczba: '', czest: '', wyprz: '' };
   if (k === 'narko.rodzaj' && v === 'POZ') F.narko.tryb = '';
+  if (l && po === 'rodzaj') {
+    var nowy = nowyLek(); nowy.id = l.id; nowy.numer = l.numer; nowy.dataOd = l.dataOd; nowy.rodzaj = v;
+    if (v === 'recepturowy') nowy.rec = nowaReceptura();
+    F.leki[F.leki.indexOf(l)] = nowy;
+    renderFormularz(); return;
+  }
+  if (l && czyRecepturowy(l)) poZmianieReceptury(l, k, v);
   if (l && /\.sposob$/.test(k)) { /* zmiana sposobu wyszukiwania czyści wybór (jak w gabinecie) */ l.p = null; l.pid = null; l.g = ''; }
   if (l && po === 'opakowanie') { l.odpl = { tryb: 'podstawowa', klucz: '100%|' }; poWyborzeOpakowania(l); }
   if (l && po === 'trybOdpl') l.odpl.klucz = '100%|';
@@ -1045,6 +1057,13 @@ function wyslijFormularz() {
     if (pierwsze) pierwsze.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
+  var ostrz = F.leki.map(function (l) { return { l: l, o: ostrzezeniaReceptury(l) }; }).filter(function (x) { return x.o.length; });
+  if (ostrz.length) {
+    zapytaj('Ostrzeżenie:', '<p>Zarejestrowano ostrzeżenia weryfikacji recept: ' + ostrz.map(function (x) { return esc(x.l.numer); }).join(', ') + ':</p><ul>' +
+      ostrz[0].o.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p>Czy zignorować i utworzyć?</p>', 'Tak', 'Nie').then(function (tak) { if (tak) utworz(); });
+  } else utworz();
+}
+function utworz() {
   wczytywanie('Weryfikacja pakietu recept…');
   setTimeout(function () {
     wczytywanie('');
