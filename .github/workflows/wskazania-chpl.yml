@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Narzędzia PDF
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils antiword
       - name: Pobranie ChPL i wycięcie punktu 4.1
         run: |
           ARGS=""

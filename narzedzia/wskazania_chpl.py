@@ -51,13 +51,40 @@ def pobierz(url, proby=4):
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/pdf,*/*'})
             with urllib.request.urlopen(req, timeout=90) as odp:
                 dane = odp.read()
-            if not dane.startswith(b'%PDF'):
-                raise ValueError('odpowiedź nie jest plikiem PDF')
+            if not (dane.startswith(b'%PDF') or dane.startswith(b'PK') or dane.startswith(b'\xd0\xcf\x11\xe0')):
+                raise ValueError('nieznany format pliku: ' + repr(dane[:40]))
             return dane
         except Exception as e:  # noqa: BLE001 – każdy błąd sieci ponawiamy
             ostatni = e
             time.sleep(2 * (i + 1))
     raise RuntimeError(f'{type(ostatni).__name__}: {ostatni}')
+
+
+def tekst_dokumentu(dane):
+    """Tekst ChPL: PDF (pdftotext), DOCX (word/document.xml) albo DOC (antiword)."""
+    if dane.startswith(b'PK'):
+        import io
+        import zipfile
+        import xml.etree.ElementTree as ET
+        W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+        with zipfile.ZipFile(io.BytesIO(dane)) as z:
+            root = ET.fromstring(z.read('word/document.xml'))
+        linie = []
+        for par in root.iter(W + 'p'):
+            t = ''.join(x.text or '' for x in par.iter(W + 't'))
+            num = par.find('.//' + W + 'numPr') is not None
+            linie.append(('• ' if num and t.strip() else '') + t)
+        return '\n'.join(linie)
+    if dane.startswith(b'\xd0\xcf\x11\xe0'):
+        with tempfile.NamedTemporaryFile(suffix='.doc', delete=False) as f:
+            f.write(dane)
+            sciezka = f.name
+        try:
+            wynik = subprocess.run(['antiword', '-w', '0', sciezka], capture_output=True, timeout=120)
+            return wynik.stdout.decode('utf-8', 'replace')
+        finally:
+            os.unlink(sciezka)
+    return tekst_pdf(dane)
 
 
 def tekst_pdf(dane):
@@ -89,7 +116,9 @@ def wytnij_41(tekst):
     return fragment.strip()
 
 
-PUNKT = re.compile(r'^\s*(?:[•●▪◦\-–—]|\d+[.)]|[a-z][.)]|\(\w\))\s+')
+ZNAKI_PUNKTOW = '•●▪◦■□➢►\uf0b7\uf0a7\uf02d\uf0d8\uf076\uf0fc'
+PUNKT = re.compile(r'^\s*(?:[' + ZNAKI_PUNKTOW + r'\-–—]|\d+[.)]|[a-z][.)]|\(\w\))\s*')
+NIE_WSKAZANIE = re.compile(r'^(?:Należy|Decyzj|Patrz|Zob\.|Informacje|Przed\s+rozpoczęciem|Podczas|Leczenie\s+powinno\s+być\s+rozpoczynane|Stosowanie\s+produktu)', re.I)
 DOROSLI = re.compile(r'doros[łl]', re.I)
 DZIECI = re.compile(r'dziec|dzieci|młodzież|pediatr|noworod|niemowl', re.I)
 WSTEP_PRODUKTU = re.compile(r'^(?:Produkt(?:\s+leczniczy)?\s+)?(?:[\w\-®/]+\s+){0,5}?(?:jest|są)\s+wskazan[yae]\s+(?:do\s+stosowania\s+)?', re.I)
@@ -110,6 +139,8 @@ def podziel(fragment):
     Linie łączone w bloki (zdania/punkty); nowy blok zaczyna punktor, pusta linia albo wielka litera po końcu zdania.
     Krótkie nagłówki bez kropki (np. „Nadciśnienie tętnicze”) są pomijane; zdanie zakończone dwukropkiem jest
     wstępem do kolejnych punktów. Początek „Produkt X jest wskazany …” jest obcinany (jak w gabinecie)."""
+    fragment = re.sub(r'\s+([' + ZNAKI_PUNKTOW + r'])\s*', r'\n\1 ', fragment)
+    fragment = re.sub(r':\s+-\s+', ':\n- ', fragment)
     bloki, biezacy, pusta = [], [], False
     for surowa in fragment.split('\n'):
         l = surowa.strip()
@@ -117,7 +148,7 @@ def podziel(fragment):
             pusta = True
             continue
         naglowek = (len(biezacy) == 1 and len(biezacy[0]) < 70 and not _koniec_zdania(biezacy[0]) and biezacy[0][:1].isupper())
-        nowy = (not biezacy or PUNKT.match(l) or pusta or (_koniec_zdania(biezacy[-1]) and l[:1].isupper()) or (naglowek and l[:1].isupper()))
+        nowy = (not biezacy or PUNKT.match(l) or pusta or (_koniec_zdania(biezacy[-1]) and l[:1].isupper()) or (naglowek and l[:1].isupper()) or bool(NIE_WSKAZANIE.match(l)))
         if nowy and biezacy:
             bloki.append(biezacy)
             biezacy = []
@@ -140,14 +171,21 @@ def podziel(fragment):
         if not punkt:
             wstep = ''
         czysty = czysty.rstrip(' ;,.')
+        if not re.search(r'[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}', czysty) or NIE_WSKAZANIE.match(czysty):
+            continue
         bez = WSTEP_PRODUKTU.sub('', czysty, count=1) if WSTEP_PRODUKTU.match(czysty[:120]) else czysty
         if len(bez) >= 10:
             czysty = bez
         czysty = czysty[:1].upper() + czysty[1:]
-        poz = {'t': czysty, 'wiek': wiek(czysty + ' ' + wstep)}
-        if punkt and wstep:
-            poz['wstep'] = wstep
-        wynik.append(poz)
+        czesci = [c.strip(' ;,.') for c in czysty.split(';')] if ';' in czysty else [czysty]
+        if len(czesci) > 1 and any(len(c) < 4 for c in czesci):
+            czesci = [czysty]
+        for c in czesci:
+            c = c[:1].upper() + c[1:]
+            poz = {'t': c, 'wiek': wiek(c + ' ' + wstep)}
+            if punkt and wstep:
+                poz['wstep'] = wstep
+            wynik.append(poz)
     return wynik
 
 
@@ -157,7 +195,7 @@ def przetworz(url):
     except Exception as e:  # noqa: BLE001
         return url, {'status': 'blad_pobierania', 'blad': str(e)[:300]}
     try:
-        tekst = tekst_pdf(dane)
+        tekst = tekst_dokumentu(dane)
     except Exception as e:  # noqa: BLE001
         return url, {'status': 'blad_pdf', 'blad': str(e)[:300]}
     if len(tekst.strip()) < 200:
