@@ -1,0 +1,46 @@
+name: Słownik ICD-10
+
+# Pobiera polską wersję ICD-10 (Centrum e-Zdrowia, Rejestr Systemów Kodowania, dane.gov.pl)
+# i zapisuje symulator_icd10.json. Tryb „diagnoza” tylko wypisuje strukturę pliku w logu.
+on:
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: 'diagnoza / konwersja'
+        required: false
+        default: 'konwersja'
+      adres:
+        description: 'Adres pliku XML ICD-10'
+        required: false
+        default: 'https://api.dane.gov.pl/resources/55725,miedzynarodowa-statystyczna-klasyfikacja-chorob-i-problemow-zdrowotnych-icd-10/file'
+
+permissions:
+  contents: write
+
+jobs:
+  icd10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pobranie
+        run: |
+          curl -sSL --retry 4 -A "Mozilla/5.0 (symulator-e-recepty; training tool)" -o /tmp/icd10.bin "${{ github.event.inputs.adres }}"
+          ls -la /tmp/icd10.bin
+          file /tmp/icd10.bin
+      - name: Diagnoza
+        if: github.event.inputs.tryb == 'diagnoza'
+        run: python narzedzia/konwersja_icd10.py /tmp/icd10.bin --diagnoza
+      - name: Konwersja i zapis
+        if: github.event.inputs.tryb != 'diagnoza'
+        run: |
+          python narzedzia/konwersja_icd10.py /tmp/icd10.bin symulator_icd10.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add symulator_icd10.json
+          if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
+          git commit -m "Słownik ICD-10 – aktualizacja automatyczna"
+          git push
