@@ -96,7 +96,8 @@ Kolumny CSV:
 | `id_produktu` | wypełnione tylko dla metody `kontekst_produktu` |
 | `kod`, `nazwa_icd`, `typ_kodu` | kod ICD-10 lub zakres (`I10-I15`, typ `b`/`zakres`); kod 3-znakowy obejmuje swoje podkategorie |
 | `glowne` | 1 – rozpoznanie główne wskazania; 0 – pojęcie z dalszej części tekstu (kryteria, choroby współistniejące) |
-| `metoda` | `kod_w_tekscie` (1.0), `leksykon`, `nazwa_icd` (0.5), `kontekst_produktu` (0.3), `odeslanie_chpl`, `brak` |
+| `rola` | `rozpoznanie`, `cel_profilaktyki` (choroba, której się zapobiega), `dodatkowy` (manifestacja *, B95–B97, V–Y, ogólna alergia) |
+| `metoda` | `kod_w_tekscie` (1.0), `leksykon`, `korekta` (z `narzedzia/korekty_icd10.csv`), `nazwa_icd` (0.5), `odeslanie_chpl`, `brak` |
 | `fragment`, `pozycja` | dopasowany fragment tekstu i jego położenie (znak od 0) |
 | `pojecie`, `linia_leksykonu` | które pojęcie leksykonu zadziałało (numer wiersza w `leksykon_icd10.csv`) |
 | `pewnosc` | 0–1 |
@@ -131,3 +132,6 @@ Pliki wynikowe:
 W programie wynikiem jest najkorzystniejszy dla pacjenta poziom spośród wskazań, których warunki są spełnione.
 Jeśli żadne nie jest spełnione, odpłatność wynosi 100%. Brak odpowiedzi nie blokuje wyniku, gdy warunek jest już
 rozstrzygnięty – tak jak w gabinecie.
+
+Po audycie innego silnika (06.12.2026) dziedziczenie kodów z innych wskazań produktu jest wyłączone. Korekty pojedynczych
+wskazań są w `narzedzia/korekty_icd10.csv`, a przyjęte i odrzucone uwagi opisuje `narzedzia/audyt_icd10_2026-12-06.md`.

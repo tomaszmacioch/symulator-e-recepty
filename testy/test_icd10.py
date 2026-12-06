@@ -18,10 +18,13 @@ def kody(poczatek):
 
 assert kody('Leczenie nadciśnienia tętniczego samoistnego') == ['I10']
 assert kody('Cukrzyca typu 2, u pacjentów stosujących co najmniej jeden lek') == ['E11']
-assert 'I48' in kody('Zapobieganie udarom mózgu i zatorowości systemowej u dorosłych pacjentów z niezastawkowym')
-assert kody('Astma; Przewlekła obturacyjna choroba płuc')[:3] == ['J45', 'J46', 'J44']
+k = kody('Zapobieganie udarom mózgu i zatorowości systemowej u dorosłych pacjentów z niezastawkowym')
+assert k == ['I48'], k          # udar i zatorowość to cel profilaktyki (audyt 06.12.2026)
+assert kody('Zmniejszenie ryzyka incydentów sercowych u pacjentów po przebytym zawale') == ['I25.2']
+assert kody('Schizofrenia u dorosłych') == ['F20']
+assert kody('Astma; Przewlekła obturacyjna choroba płuc')[:2] == ['J45', 'J44']
 assert kody('Jadłowstręt psychiczny (F50.0; F50.1') == ['F50.0', 'F50.1']
-assert kody('anemia aplastyczna') == ['D60', 'D61']
+assert kody('anemia aplastyczna') == ['D61']
 # skrót AML nie może trafić w „amlodypinę”
 assert not any('C92.0' in k for t, k in S.items() if 'amlodyp' in t.lower() and 'białacz' not in t.lower())
 

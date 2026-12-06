@@ -33,7 +33,7 @@ icd = {k['k']: k for k in json.load(open(P('symulator_icd10.json'), encoding='ut
 # ---------------------------------------------------------------- pomocnicze
 ZBEDNE = re.compile(r'\s*[-–]?\s*w przypadkach innych niż określone w ChPL\.?', re.I)
 PREWENCJA = re.compile(r'^\W*(zapobiega|profilakty|prewencj|zmniejszeni\w* ryzyka|redukcj\w* ryzyka|przedzabiegowe zapobiega)', re.I)
-PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych|niemowląt)[^;.]{0,45}?\bze?\s+(\S+\s+){0,4}\(?$', re.I)
+PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych|niemowląt)[^;.]{0,45}?\b(?:ze?|po(?:\s+przebyt\w*)?)\s+(\S+\s+){0,4}\(?$', re.I)
 
 # znaczniki rozpoczynające nowy warunek (podział przed nimi)
 ZNACZNIKI = [r'u których', r'którzy', r'które(?= )', r'pomimo', r'mimo(?= )', r'gdy(?= )', r'gdzie(?= )', r'jeżeli', r'jeśli',
@@ -241,26 +241,17 @@ def ankieta(w):
         tekst = re.split(r'\.\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])', tekst)[0]     # ChPL: tylko pierwsze zdanie
     dop = [d for d in w['dopasowania'] if d.get('kod')]
     glowne = [d for d in dop if d.get('glowne')]
-    # rozpoznanie vs cel profilaktyki
-    rozp, cel = [], []
-    if PREWENCJA.search(tekst):
-        m = None
-        for d in glowne:
-            okno = tekst[max(0, d['poz'] - 70):d['poz']] if d.get('poz') is not None else ''
-            if d.get('poz') is not None and PACJENCI_Z.search(okno) and not re.search(r'ryzyk', okno, re.I):
-                m = d['poz']
-                break
-        if m is not None:
-            for d in glowne:
-                (rozp if d.get('poz', 0) >= m else cel).append(d['kod'])
-    if not rozp:
-        rozp = [d['kod'] for d in glowne]
-        cel = []
+    # rozpoznanie (rola „rozpoznanie”) vs cel profilaktyki (rola „cel_profilaktyki”) – z dopasuj_icd10.py
+    rozp = [d['kod'] for d in glowne]
+    cel = [d['kod'] for d in dop if d.get('rola') == 'cel_profilaktyki']
+    if not rozp and cel:      # sama profilaktyka bez choroby pacjenta – wybór po kodzie celu
+        rozp = cel[:]
     rozp = list(dict.fromkeys(rozp))
     cel = [k for k in dict.fromkeys(cel) if k not in rozp]
 
     # odcinki zajęte przez rozpoznanie (i cel): pozycje dopasowań głównych
-    zajete = [(d['poz'], d['poz'] + len(d.get('fragment') or '')) for d in glowne if d.get('poz') is not None]
+    zajete = [(d['poz'], d['poz'] + len(d.get('fragment') or '')) for d in dop
+              if d.get('poz') is not None and (d.get('glowne') or d.get('rola') == 'cel_profilaktyki')]
     mn, mx, plec = wiek_i_plec(tekst)
     pytania, grupy, ostatni = [], {}, ''
 

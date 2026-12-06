@@ -1,0 +1,194 @@
+wspólne id: 2472 tylko audyt: 0 tylko my: 0
+zgodne rozpoznania główne: 2142 / 2472
+46 ('my mamy, audyt nie (główne)', 'I10-I15') | Złożony produkt leczniczy Zanacodar Combi (zawierający 40 mg telmisartanu i 12,5 mg hydrochlorotiazydu) jest w
+17 ('audyt ma, my nie (główne)', 'B99') | Jednakże po ich otrzymaniu, leczenie zakażenia należy odpowiednio dostosować
+16 ('audyt ma, my nie (główne)', 'K25-K28') | Zapobieganie owrzodzeniom żołądka i dwunastnicy spowodowanym przez nieselektywne niesteroidowe leki przeciwzap
+13 ('audyt ma, my nie (główne)', 'Z23-Z29') | Czynne uodpornienie dorosłych, w tym kobiet w ciąży, oraz dzieci od ukończenia 6. miesiąca życia
+12 ('audyt ma, my nie (główne)', 'T78.4') | Choroby alergiczne o ciężkim przebiegu, oporne na inne metody leczenia: kontaktowe zapalenie skóry
+11 ('audyt ma, my nie (główne)', 'B36') | W przypadku grzybicy tułowia, pachwin, stóp leczenie doustne terbinafiną zależy od umiejscowienia, ciężkości i
+11 ('audyt ma, my nie (główne)', 'E78') | Jako dodatek do diety oraz innych terapii niefarmakologicznych (np. ćwiczenia fizyczne, utrata masy ciała) w n
+10 ('audyt ma, my nie (główne)', 'A49') | Inne zakażenia bakteryjne (leczenie możliwie w połączeniu z innymi antybiotykami), na przykład nokardioza
+9 ('my mamy, audyt nie (główne)', 'A49') | UWAGA! Przed rozpoczęciem leczenia doksycykliną należy przeprowadzić badanie lekowrażliwości wyizolowanego dro
+9 ('my mamy, audyt nie (główne)', 'I63') | Jawną chorobą miażdżycową (choroba niedokrwienna serca, udar mózgu lub choroba tętnic obwodowych w wywiadzie) 
+9 ('my mamy, audyt nie (główne)', 'I64') | Jawną chorobą miażdżycową (choroba niedokrwienna serca, udar mózgu lub choroba tętnic obwodowych w wywiadzie) 
+8 ('my mamy, audyt nie (główne)', 'I20') | Leczenie dławicy piersiowej – poza postacią naczynioskurczową (Prinzmetala) Prewencja wtórna i pierwotna zawał
+7 ('my mamy, audyt nie (główne)', 'E78.0') | U dorosłych, młodzieży i dzieci w wieku 6 lat i starszych z pierwotną hipercholesterolemią (typu IIa, w tym z 
+7 ('audyt ma, my nie (główne)', 'R05') | Leczenie przewlekłej niewydolności serca (u dorosłych pacjentów), gdy leczenie inhibitorami enzymu konwertując
+7 ('my mamy, audyt nie (główne)', 'I50') | Leczenie przewlekłej niewydolności serca (u dorosłych pacjentów), gdy leczenie inhibitorami enzymu konwertując
+6 ('my mamy, audyt nie (główne)', 'N95.1') | Profilaktyka osteoporozy u kobiet po menopauzie, u których występuje zwiększone ryzyko złamań, a które nie tol
+6 ('audyt ma, my nie (główne)', 'B35') | Grzybice paznokci, wywołane przez dermatofity i (lub) drożdżaki
+5 ('my mamy, audyt nie (główne)', 'Z23-Z27') | Czynne uodpornienie dorosłych, w tym kobiet w ciąży, oraz dzieci od ukończenia 6. miesiąca życia
+5 ('my mamy, audyt nie (główne)', 'I21') | Zmniejszenie ryzyka wystąpienia incydentów sercowych u pacjentów z zawałem serca i (lub) rewaskularyzacją w wy
+5 ('my mamy, audyt nie (główne)', 'J02') | U dorosłych i dzieci w wieku powyżej 12 lat w leczeniu zakażeń wywołanych przez drobnoustroje wrażliwe na klar
+5 ('my mamy, audyt nie (główne)', 'J03') | U dorosłych i dzieci w wieku powyżej 12 lat w leczeniu zakażeń wywołanych przez drobnoustroje wrażliwe na klar
+5 ('my mamy, audyt nie (główne)', 'B35.1') | Grzybice paznokci, wywołane przez dermatofity i (lub) drożdżaki
+5 ('my mamy, audyt nie (główne)', 'A54') | Rzeżączkowe zapalenie cewki moczowej i zapalenie szyjki macicy wywołane przez wrażliwe szczepy Neisseria gonor
+4 ('audyt ma, my nie (główne)', 'R52') | Do zwalczania średnio natężonych i silnych bólów nieustępujących po lekach przeciwbólowych o słabszym działani
+4 ('my mamy, audyt nie (główne)', 'J01') | Amoksycylina z kwasem klawulanowym wskazana jest do leczenia następujących zakażeń bakteryjnych u dzieci i dor
+4 ('my mamy, audyt nie (główne)', 'E78.1') | Jako dodatek do diety oraz innych terapii niefarmakologicznych (np. ćwiczenia fizyczne, utrata masy ciała) w n
+4 ('audyt ma, my nie (główne)', 'M10') | Dorośli  Leczenie wszystkich postaci hiperurykemii, których nie można kontrolować dietą, w tym hiperurykemia 
+4 ('my mamy, audyt nie (główne)', 'N70-N77') | − zapalenie narządów miednicy mniejszej, w tym wywołane przez wrażliwe szczepy Neisseria gonorrhoeae
+3 ('my mamy, audyt nie (główne)', 'J30') | Leczenie schorzeń alergicznych (typ I alergii wg klasyfikacji Gella i Coombsa), objawiających się nieżytem nos
+3 ('audyt ma, my nie (główne)', 'A09') | Planując zastosowanie produktu Clindanea, lekarz powinien wziąć pod uwagę rodzaj zakażenia oraz rozważyć ryzyk
+3 ('audyt ma, my nie (główne)', 'K52.9') | Planując zastosowanie produktu Clindanea, lekarz powinien wziąć pod uwagę rodzaj zakażenia oraz rozważyć ryzyk
+3 ('audyt ma, my nie (główne)', 'K59.1') | Planując zastosowanie produktu Clindanea, lekarz powinien wziąć pod uwagę rodzaj zakażenia oraz rozważyć ryzyk
+3 ('my mamy, audyt nie (główne)', 'N18') | leczenie renoprotekcyjne w przypadkach innych niż określone w ChPL - u dzieci do 18 roku życia
+3 ('audyt ma, my nie (główne)', 'I25.2') | Zmniejszenie ryzyka wystąpienia incydentów sercowych u pacjentów z zawałem serca i (lub) rewaskularyzacją w wy
+3 ('my mamy, audyt nie (główne)', 'T78.4') | Objawy alergicznego (sezonowego i całorocznego) zapalenia błony śluzowej nosa
+3 ('my mamy, audyt nie (główne)', 'Z29.2') | zespół mielodysplastyczny (MDS) u dzieci poniżej 18 roku życia przygotowywanych do przeszczepienia komórek krw
+3 ('audyt ma, my nie (główne)', 'T78.0') | W leczeniu nagłych przypadków ciężkich reakcji alergicznych (anafilaksji) na użądlenia lub ukąszenia owadów, p
+3 ('audyt ma, my nie (główne)', 'T88.6') | W leczeniu nagłych przypadków ciężkich reakcji alergicznych (anafilaksji) na użądlenia lub ukąszenia owadów, p
+3 ('audyt ma, my nie (główne)', 'B37') | W zapobieganiu zakażeniom drożdżakowym u pacjentów z przedłużającą się neutropenią (takich jak pacjenci z nowo
+3 ('audyt ma, my nie (główne)', 'G40') | Tegretol CR jest zazwyczaj nieskuteczny w napadach nieświadomości (petit mal) oraz w napadach mioklonicznych
+3 ('audyt ma, my nie (główne)', 'G40.3') | Tegretol CR jest zazwyczaj nieskuteczny w napadach nieświadomości (petit mal) oraz w napadach mioklonicznych
+3 ('my mamy, audyt nie (główne)', 'L50') | Reakcje alergiczne i pseudoalergiczne, reakcje alergiczne związane z zakażeniami, np. ostra pokrzywka, reakcje
+3 ('audyt ma, my nie (główne)', 'C00-C97') | Profilaktyka i leczenie wymiotów wywołanych przez cytostatyki, chemioterapię emetogenną wraz z innymi lekami p
+2 ('my mamy, audyt nie (główne)', 'H10') | Leczenie schorzeń alergicznych (typ I alergii wg klasyfikacji Gella i Coombsa), objawiających się nieżytem nos
+2 ('my mamy, audyt nie (główne)', 'K51') | W leczeniu umiarkowanych do ciężkich zapalnych chorób jelit (ang. inflammatory bowel disease, IBD) (choroba Le
+2 ('my mamy, audyt nie (główne)', 'J44') | Zakażenia dolnych dróg oddechowych wywołane przez bakterie Gram-ujemne: zaostrzenia przewlekłej obturacyjnej c
+2 ('my mamy, audyt nie (główne)', 'R52.2') | Silny ból lub ból nieustępujący po lekach przeciwbólowych o słabszym działaniu, w szczególności ból nowotworow
+2 ('my mamy, audyt nie (główne)', 'R52.1') | Silny ból lub ból nieustępujący po lekach przeciwbólowych o słabszym działaniu, w szczególności ból nowotworow
+2 ('audyt ma, my nie (główne)', 'Z25.8') | Cervarix jest szczepionką stosowaną u osób od ukończenia 9. roku życia przeznaczoną do profilaktyki zmian prze
+2 ('audyt ma, my nie (główne)', 'I21') | Profilaktyka wtórna u pacjentów po ostrym zawale mięśnia sercowego: zmniejszenie umieralności w ostrej fazie z
+2 ('my mamy, audyt nie (główne)', 'J30.3') | Leczenie dorosłych chorych (w wieku od 18 do 65 lat), u których rozpoznanie zostało postawione na podstawie wy
+2 ('audyt ma, my nie (główne)', 'N85.0') | W zapobieganiu rozrostom endometrium u kobiet przyjmujących estrogeny (np. w hormonalnej terapii zastępczej)
+2 ('my mamy, audyt nie (główne)', 'M15-M19') | Nalgesin Forte stosowany jest w objawowym leczeniu: reumatoidalnego zapalenia stawów, osteoartrozy (choroba zw
+2 ('audyt ma, my nie (główne)', 'Z31.2') | Pacjenci zakwalifikowani do programu polityki zdrowotnej: leczenie niepłodności obejmujące procedury medycznie
+2 ('audyt ma, my nie (główne)', 'M79.2') | Idiopatyczny nerwoból nerwu trójdzielnego oraz nerwoból nerwu trójdzielnego w przebiegu stwardnienia rozsianeg
+2 ('my mamy, audyt nie (główne)', 'G40') | Terapia wspomagająca (w skojarzeniu z klobazamem i walproinianem) u pacjentów cierpiących na ciężką mioklonicz
+2 ('audyt ma, my nie (główne)', 'K21') | Zapobieganie refluksowemu zapaleniu przełyku
+2 ('my mamy, audyt nie (główne)', 'A38') | Produkt leczniczy Ospen wskazany jest:  w leczeniu następujących zakażeń o przebiegu lekkim do umiarkowanego,
+2 ('audyt ma, my nie (główne)', 'A70') | Inne zakażenia: papuzica (Chlamydia psittaci), bruceloza (Brucella spp., leczenie w skojarzeniu ze streptomycy
+2 ('audyt ma, my nie (główne)', 'M79.0') | Piorunująca lub rozsiana gruźlica płuc (z jednoczesnym leczeniem przeciwprątkowym) Choroby reumatyczne (jako l
+2 ('audyt ma, my nie (główne)', 'M00-M25') | Piorunująca lub rozsiana gruźlica płuc (z jednoczesnym leczeniem przeciwprątkowym) Choroby reumatyczne (jako l
+2 ('my mamy, audyt nie (główne)', 'H16') | Ciężkie, ostre i przewlekłe procesy alergiczne i zapalne obejmujące oko i jego przydatki, takie jak: − alergic
+2 ('audyt ma, my nie (główne)', 'A54') | − zapalenie narządów miednicy mniejszej, w tym wywołane przez wrażliwe szczepy Neisseria gonorrhoeae
+2 ('my mamy, audyt nie (główne)', 'I26') | Profilaktyka nawrotów zakrzepicy żył głębokich lub zatorowości płucnej - u osób powyżej 18 roku życia
+2 ('my mamy, audyt nie (główne)', 'I80') | Profilaktyka nawrotów zakrzepicy żył głębokich lub zatorowości płucnej - u osób powyżej 18 roku życia
+2 ('my mamy, audyt nie (główne)', 'I82') | Profilaktyka nawrotów zakrzepicy żył głębokich lub zatorowości płucnej - u osób powyżej 18 roku życia
+2 ('audyt ma, my nie (główne)', 'B50-B54') | Zapobieganie malarii, biegunce podróżnych, leptospirozie
+2 ('my mamy, audyt nie (główne)', 'R60') | Furosemid jest silnym lekiem moczopędnym o szybkim działaniu
+2 ('my mamy, audyt nie (główne)', 'I00-I02') | W zapobieganiu powikłaniom po zakażeniach paciorkowcowych, takim jak: nawroty gorączki reumatycznej i pląsawic
+2 ('my mamy, audyt nie (główne)', 'R11') | Profilaktyka i leczenie wymiotów wywołanych przez cytostatyki, chemioterapię emetogenną wraz z innymi lekami p
+2 ('my mamy, audyt nie (główne)', 'M30.0') | Zapalenie naczyń: m.in. alergiczne zapalenie naczyń, guzkowe zapalenie tętnic (SD: b do a)
+2 ('audyt ma, my nie (główne)', 'I26') | Profilaktyka powikłań zakrzepowo-zatorowych i ich leczenie
+2 ('audyt ma, my nie (główne)', 'I80') | Profilaktyka powikłań zakrzepowo-zatorowych i ich leczenie
+2 ('audyt ma, my nie (główne)', 'I82') | Profilaktyka powikłań zakrzepowo-zatorowych i ich leczenie
+2 ('audyt ma, my nie (główne)', 'I63') | W celu zmniejszenia ryzyka wystąpienia udaru mózgu u dorosłych pacjentów z nadciśnieniem tętniczym i przeroste
+2 ('audyt ma, my nie (główne)', 'I64') | W celu zmniejszenia ryzyka wystąpienia udaru mózgu u dorosłych pacjentów z nadciśnieniem tętniczym i przeroste
+2 ('audyt ma, my nie (główne)', 'O60') | Zapobiegania porodom przedwczesnym u kobiet w ciąży pojedynczej z krótką szyjką macicy (w badaniu ultrasonogra
+2 ('audyt ma, my nie (główne)', 'O47') | Zapobiegania porodom przedwczesnym u kobiet w ciąży pojedynczej z krótką szyjką macicy (w badaniu ultrasonogra
+2 ('audyt ma, my nie (główne)', 'J21.0') | Profilaktyka zakażeń RSV u pacjentów w wieku 60 lat i starszych
+2 ('audyt ma, my nie (główne)', 'J12.1') | Profilaktyka zakażeń RSV u pacjentów w wieku 60 lat i starszych
+2 ('audyt ma, my nie (główne)', 'T14.2') | Zapobieganie osteoporozie u kobiet po menopauzie z wysokim ryzykiem złamań, u których występują objawy nietole
+2 ('audyt ma, my nie (główne)', 'M84') | Zapobieganie osteoporozie u kobiet po menopauzie z wysokim ryzykiem złamań, u których występują objawy nietole
+2 ('audyt ma, my nie (główne)', 'M80') | Zapobieganie osteoporozie u kobiet po menopauzie z wysokim ryzykiem złamań, u których występują objawy nietole
+2 ('audyt ma, my nie (główne)', 'B39') | Trioxal jest wskazany tylko wtedy, gdy leczenie pierwszego rzutu jest nieskuteczne, histoplazmoza, blastomikoz
+2 ('audyt ma, my nie (główne)', 'B35-B49') | profilaktyka inwazyjnych zakażeń grzybiczych u pacjentów wysokiego ryzyka z zespołami przebiegającymi z niedob
+2 ('audyt ma, my nie (główne)', 'Z96.1') | Profilaktyka torbielowatego obrzęku plamki po operacji zaćmy z implantacją soczewki
+2 ('audyt ma, my nie (główne)', 'H57.8') | Profilaktyka torbielowatego obrzęku plamki po operacji zaćmy z implantacją soczewki
+1 ('audyt ma, my nie (główne)', 'I85') | Leczenie dławicy piersiowej – poza postacią naczynioskurczową (Prinzmetala) Prewencja wtórna i pierwotna zawał
+1 ('audyt ma, my nie (główne)', 'K76.6') | Leczenie dławicy piersiowej – poza postacią naczynioskurczową (Prinzmetala) Prewencja wtórna i pierwotna zawał
+1 ('my mamy, audyt nie (główne)', 'R52.0') | Do zwalczania średnio natężonych i silnych bólów nieustępujących po lekach przeciwbólowych o słabszym działani
+1 ('my mamy, audyt nie (główne)', 'L24') | Choroby alergiczne o ciężkim przebiegu, oporne na inne metody leczenia: kontaktowe zapalenie skóry
+1 ('my mamy, audyt nie (główne)', 'L25') | Choroby alergiczne o ciężkim przebiegu, oporne na inne metody leczenia: kontaktowe zapalenie skóry
+1 ('my mamy, audyt nie (główne)', 'L23') | Choroby alergiczne o ciężkim przebiegu, oporne na inne metody leczenia: kontaktowe zapalenie skóry
+1 ('my mamy, audyt nie (główne)', 'I25.2') | Rozpoczęcie stosowania > 48 godzin po ostrym zawale mięśnia sercowego
+1 ('my mamy, audyt nie (główne)', 'I50.1') | Zapobieganie objawowej niewydolności serca u pacjentów z bezobjawowym zaburzeniem czynności (dysfunkcją) lewej
+1 ('audyt ma, my nie (główne)', 'B02.2') | Profilaktyka półpaśca i neuralgii półpaścowej u pacjentów w wieku 18 lat i starszych o zwiększonym ryzyku zach
+1 ('my mamy, audyt nie (główne)', 'A43') | Inne zakażenia bakteryjne (leczenie możliwie w połączeniu z innymi antybiotykami), na przykład nokardioza
+1 ('my mamy, audyt nie (główne)', 'A42') | Inne zakażenia bakteryjne (leczenie możliwie w połączeniu z innymi antybiotykami), na przykład nokardioza
+1 ('audyt ma, my nie (główne)', 'I49.0') | Leczenie groźnych dla życia komorowych zaburzeń rytmu (częstoskurcz komorowy, migotanie komór), gdy inne leki 
+1 ('audyt ma, my nie (główne)', 'I47.2') | Leczenie groźnych dla życia komorowych zaburzeń rytmu (częstoskurcz komorowy, migotanie komór), gdy inne leki 
+1 ('audyt ma, my nie (główne)', 'I50.0') | Leczenie obrzęku pochodzenia sercowego
+1 ('my mamy, audyt nie (główne)', 'C82-C85') | Ziarnica złośliwa (choroba Hodgkina), chłoniak nieziarniczy, szpiczak mnogi
+1 ('my mamy, audyt nie (główne)', 'C90') | Ziarnica złośliwa (choroba Hodgkina), chłoniak nieziarniczy, szpiczak mnogi
+1 ('audyt ma, my nie (główne)', 'Z25.1') | Do czynnego uodpornienia osób dorosłych w wieku 60 lat i starszych w celu zapobiegania grypie
+1 ('audyt ma, my nie (główne)', 'M32') | W okresie zaostrzenia lub jako leczenie podtrzymujące w przebiegu: − tocznia rumieniowatego układowego − układ
+1 ('my mamy, audyt nie (główne)', 'M46.8') | Nalgesin Forte stosowany jest w objawowym leczeniu: reumatoidalnego zapalenia stawów, osteoartrozy (choroba zw
+1 ('my mamy, audyt nie (główne)', 'M08') | Nalgesin Forte stosowany jest w objawowym leczeniu: reumatoidalnego zapalenia stawów, osteoartrozy (choroba zw
+1 ('my mamy, audyt nie (główne)', 'M45') | Nalgesin Forte stosowany jest w objawowym leczeniu: reumatoidalnego zapalenia stawów, osteoartrozy (choroba zw
+1 ('audyt ma, my nie (główne)', 'C25.4') | Leczenie objawów u pacjentów z hormonalnie czynnymi guzami żołądka, jelit i trzustki, którzy zadowalająco reag
+1 ('audyt ma, my nie (główne)', 'E34.0') | Leczenie objawów u pacjentów z hormonalnie czynnymi guzami żołądka, jelit i trzustki, którzy zadowalająco reag
+1 ('audyt ma, my nie (główne)', 'C17') | Leczenie objawów u pacjentów z hormonalnie czynnymi guzami żołądka, jelit i trzustki, którzy zadowalająco reag
+1 ('audyt ma, my nie (główne)', 'J98.0') | Produkt leczniczy stosowany jest w stanach skurczowych oskrzeli w przebiegu astmy oskrzelowej i w odwracalnej 
+1 ('audyt ma, my nie (główne)', 'J44') | Produkt leczniczy stosowany jest w stanach skurczowych oskrzeli w przebiegu astmy oskrzelowej i w odwracalnej 
+1 ('audyt ma, my nie (główne)', 'N95.1') | Profilaktyka osteoporozy u kobiet w okresie pomenopauzalnym o wysokim ryzyku przyszłych złamań, u których wyst
+1 ('audyt ma, my nie (główne)', 'Z29.2') | Zapobieganie zakażeniom po operacjach w obrębie przewodu pokarmowego (również przełyku), ortopedycznych, układ
+1 ('audyt ma, my nie (główne)', 'G40.4') | Terapia wspomagająca (w skojarzeniu z klobazamem i walproinianem) u pacjentów cierpiących na ciężką mioklonicz
+1 ('my mamy, audyt nie (główne)', 'J46') | Produkty z teofiliną o przedłużonym uwalnianiu nie są przeznaczone do doraźnego leczenia stanu astmatycznego (
+1 ('audyt ma, my nie (główne)', 'D86') | Zapalenie stawów w sarkoidozie (SD: b początkowa) zapalenie serca w gorączce reumatycznej, w ciężkich przypadk
+1 ('audyt ma, my nie (główne)', 'E55') | Zapobieganie schorzeniom gdy stwierdzono ryzyko niedoboru witaminy D
+1 ('audyt ma, my nie (główne)', 'F31') | Profilaktyka zaburzeń afektywnych dwubiegunowych u pacjentów, którzy nie reagują na leczenie produktami litu
+1 ('audyt ma, my nie (główne)', 'J30') | W zapobieganiu i leczeniu sezonowego alergicznego zapalenia błony śluzowej nosa (w tym kataru siennego) oraz c
+1 ('audyt ma, my nie (główne)', 'B70.0') | Kompetycyjne wykorzystywanie witaminy B12 przez bakterie jelitowe (zespół ślepej pętli) lub przez pasożyty (za
+1 ('my mamy, audyt nie (główne)', 'K25-K28') | Choroba wrzodowa żołądka lub dwunastnicy, również współistniejąca z zakażeniem Helicobacter pylori, refluksowe
+1 ('my mamy, audyt nie (główne)', 'J00-J06') | Ciężkie zakażenia wywołane przez bakterie wrażliwe na klindamycynę, takie jak: zakażenia układu oddechowego wy
+1 ('my mamy, audyt nie (główne)', 'J20-J22') | Ciężkie zakażenia wywołane przez bakterie wrażliwe na klindamycynę, takie jak: zakażenia układu oddechowego wy
+1 ('my mamy, audyt nie (główne)', 'A15-A19') | Gruźlicze zapalenie opon mózgowo-rdzeniowych z blokiem podpajęczynówkowym (jednocześnie z leczeniem przeciwprą
+1 ('my mamy, audyt nie (główne)', 'J05') | Nagłe zwężenie krtani i dróg oddechowych: obrzęk naczynioruchowy, podgłośniowe zapalenie krtani (pseudokrup) (
+1 ('my mamy, audyt nie (główne)', 'J04') | Nagłe zwężenie krtani i dróg oddechowych: obrzęk naczynioruchowy, podgłośniowe zapalenie krtani (pseudokrup) (
+1 ('audyt ma, my nie (główne)', 'M77.0') | Do krótkotrwałego podawania, jako terapia uzupełniająca w: − zapaleniu błony maziowej w przebiegu choroby zwyr
+1 ('audyt ma, my nie (główne)', 'M77.1') | Do krótkotrwałego podawania, jako terapia uzupełniająca w: − zapaleniu błony maziowej w przebiegu choroby zwyr
+1 ('my mamy, audyt nie (główne)', 'J45') | Choroby alergiczne: przewlekła astma oskrzelowa (wspomagająco w stanach astmatycznych), katar sienny, obrzęk n
+1 ('my mamy, audyt nie (główne)', 'I21.4') | Leczenie niestabilnej dławicy piersiowej oraz zawału serca bez uniesienia odcinka ST (NSTEMI), w skojarzeniu z
+1 ('audyt ma, my nie (główne)', 'G44') | Zapobieganie i zwalczanie naczyniowych bólów głowy, włącznie z bólami migrenowymi i bólami klasterowymi
+1 ('audyt ma, my nie (główne)', 'R51') | Zapobieganie i zwalczanie naczyniowych bólów głowy, włącznie z bólami migrenowymi i bólami klasterowymi
+1 ('my mamy, audyt nie (główne)', 'G25.5') | W zapobieganiu powikłaniom po zakażeniach paciorkowcowych, takim jak: nawroty gorączki reumatycznej i pląsawic
+1 ('my mamy, audyt nie (główne)', 'G10') | W zapobieganiu powikłaniom po zakażeniach paciorkowcowych, takim jak: nawroty gorączki reumatycznej i pląsawic
+1 ('audyt ma, my nie (główne)', 'L40') | Leczenie ciężkiej łuszczycy u pacjentów, u których konwencjonalne leczenie jest nieskuteczne lub niewskazane
+1 ('my mamy, audyt nie (główne)', 'I20.8') | U dorosłych w leczeniu: nadciśnienia tętniczego dławicy piersiowej stabilnej przewlekłej niewydolności serca z
+1 ('my mamy, audyt nie (główne)', 'N46') | Wspomagająco w leczeniu bezpłodności np. w zapłodnieniu in vitro i innych technikach wspomaganego rozrodu (ART
+1 ('my mamy, audyt nie (główne)', 'B50-B54') | Zakażenia o etiologii Pseudomonas pseudomallei, malaria
+1 ('my mamy, audyt nie (główne)', 'B37') | Drożdżakowego zapalenia żołędzi, w przypadku gdy leczenie miejscowe jest niewystarczające, grzybice skóry, w t
+1 ('my mamy, audyt nie (główne)', 'Z98.8') | Zwalczanie bólu gałki ocznej w operacji keratektomii fotorefrakcyjnej w ciągu pierwszych 24 godzin po operacji
+1 ('my mamy, audyt nie (główne)', 'T81') | Zwalczanie bólu gałki ocznej w operacji keratektomii fotorefrakcyjnej w ciągu pierwszych 24 godzin po operacji
+1 ('audyt ma, my nie (główne)', 'G00-G03') | Zapobieganie meningokokowemu zapaleniu opon mózgowych w przypadku nosicielstwa Neisseria meningitidis w nosoga
+1 ('audyt ma, my nie (główne)', 'A87') | Zapobieganie meningokokowemu zapaleniu opon mózgowych w przypadku nosicielstwa Neisseria meningitidis w nosoga
+1 ('audyt ma, my nie (główne)', 'A39') | Zapobieganie meningokokowemu zapaleniu opon mózgowych w przypadku nosicielstwa Neisseria meningitidis w nosoga
+1 ('audyt ma, my nie (główne)', 'D84.1') | Przedzabiegowe zapobieganie stanom ostrym wrodzonego obrzęku naczynioruchowego (zabiegi stomatologiczne, zabie
+1 ('audyt ma, my nie (główne)', 'Z94') | Zapobieganie odrzucaniu przeszczepu po przeszczepieniu narządów miąższowych
+1 ('audyt ma, my nie (główne)', 'C77-C80') | hormonozależny i HER2-ujemny rak piersi w I rzucie hormonoterapii stosowanej z powodu zaawansowanego nowotworu
+1 ('my mamy, audyt nie (główne)', 'C50') | hormonozależny i HER2-ujemny rak piersi w I rzucie hormonoterapii stosowanej z powodu zaawansowanego nowotworu
+1 ('my mamy, audyt nie (główne)', 'H20') | Choroby oka (ciężkie ostre i przewlekłe procesy alergiczne i zapalne): zapalenie tęczówki
+1 ('my mamy, audyt nie (główne)', 'H30') | Choroby oka (ciężkie ostre i przewlekłe procesy alergiczne i zapalne): zapalenie tęczówki
+1 ('audyt ma, my nie (główne)', 'E78.0') | Dorośli, młodzież i dzieci w wieku 6 lat i starsze z rodzinną homozygotyczną hipercholesterolemią – wspomagają
+1 ('audyt ma, my nie (główne)', 'E55.0') | Zapobieganie krzywicy u dzieci
+1 ('audyt ma, my nie (główne)', 'N39.0') | W przypadku podejrzenia lub rozpoznania etiologii rzeżączkowej wyżej wymienionych zakażeń układu moczowo-płcio
+1 ('audyt ma, my nie (główne)', 'N80') | Endometrioza: leczenie objawów związanych z endometriozą i (lub) zmniejszenie ognisk endometriozy. Danazol Pol
+1 ('audyt ma, my nie (główne)', 'I33') | Zapobieganie bakteryjnemu zapaleniu wsierdzia u pacjentów z wrodzoną lub reumatyczną wadą serca przed i po mał
+1 ('audyt ma, my nie (główne)', 'I38') | Zapobieganie bakteryjnemu zapaleniu wsierdzia u pacjentów z wrodzoną lub reumatyczną wadą serca przed i po mał
+1 ('my mamy, audyt nie (główne)', 'Q20-Q24') | Zapobieganie bakteryjnemu zapaleniu wsierdzia u pacjentów z wrodzoną lub reumatyczną wadą serca przed i po mał
+1 ('my mamy, audyt nie (główne)', 'I05-I09') | Zapobieganie bakteryjnemu zapaleniu wsierdzia u pacjentów z wrodzoną lub reumatyczną wadą serca przed i po mał
+1 ('audyt ma, my nie (główne)', 'Z31') | Zapobieganie przedwczesnej owulacji u pacjentek w wieku poniżej 40 roku życia, poddawanych kontrolowanej hiper
+1 ('audyt ma, my nie (główne)', 'N97') | Zapobieganie przedwczesnej owulacji u pacjentek w wieku poniżej 40 roku życia, poddawanych kontrolowanej hiper
+1 ('audyt ma, my nie (główne)', 'N18') | eGFR <15 ml/min
+1 ('audyt ma, my nie (główne)', 'B58') | Zapobiegawczo w toksoplazmozie wrodzonej
+1 ('audyt ma, my nie (główne)', 'T86.0') | Zapobieganie lub leczenie choroby przeszczep przeciw gospodarzowi (GVHD, ang. graft-versus-host disease)
+1 ('audyt ma, my nie (główne)', 'I70') | Zapobieganie ciężkim incydentom niedokrwienia (szczególnie w obrębie naczyń wieńcowych) u pacjentów z zarostow
+1 ('my mamy, audyt nie (główne)', 'I70.2') | Zapobieganie ciężkim incydentom niedokrwienia (szczególnie w obrębie naczyń wieńcowych) u pacjentów z zarostow
+1 ('my mamy, audyt nie (główne)', 'I73.9') | Zapobieganie ciężkim incydentom niedokrwienia (szczególnie w obrębie naczyń wieńcowych) u pacjentów z zarostow
+1 ('audyt ma, my nie (główne)', 'B45') | Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych): u pacjentów z kryptokokozą i osłabioną o
+1 ('audyt ma, my nie (główne)', 'H35.8') | Profilaktyka torbielowatego obrzęku plamki po operacji zaćmy z implantacją soczewki
+1 ('my mamy, audyt nie (główne)', 'E11') | Leczenie choroby nerek u pacjentów z nadciśnieniem tętniczym i cukrzycą typu II z rozpoczynającą się nefropati
+1 ('audyt ma, my nie (główne)', 'I51.9') | pozawałowa dysfunkcja skurczowa lewej komory
+1 ('audyt ma, my nie (główne)', 'T86') | Leczenie komórkowego odrzucania przeszczepu u pacjentów uprzednio otrzymujących inne leki immunosupresyjne
+1 ('my mamy, audyt nie (główne)', 'E84') | Zakażenia płucno-oskrzelowe wywołane przez Pseudomonas aeruginosa u pacjentów z mukowiscydozą
+1 ('my mamy, audyt nie (główne)', 'E25.0') | Inne choroby: zespół nadnerczowo-płciowy, wrzodziejące zapalenie jelita grubego, choroba Crohna, psyloza, chor
+1 ('my mamy, audyt nie (główne)', 'B20-B24') | Mikrobiologicznie potwierdzone zapalenie płuc powodowane przez Pneumocystis jirovecii i zapobieganie zakażenio
+1 ('my mamy, audyt nie (główne)', 'Z21') | Mikrobiologicznie potwierdzone zapalenie płuc powodowane przez Pneumocystis jirovecii i zapobieganie zakażenio
+1 ('audyt ma, my nie (główne)', 'J45') | Zapobieganie skurczom oskrzeli w przebiegu astmy oskrzelowej i przewlekłej obturacyjnej choroby płuc
+1 ('my mamy, audyt nie (główne)', 'G40.3') | Napady uogólnione toniczno-kloniczne (szczególnie wtórnie uogólnione), występujące w czasie snu oraz napady o 
+1 ('audyt ma, my nie (główne)', 'I20.8') | Zapobieganie bólom wieńcowym w stabilnej dławicy piersiowej
+1 ('my mamy, audyt nie (główne)', 'C00-C97') | Nowotwory złośliwe - Przerzuty osteolityczne w chorobach nowotworowych
+1 ('audyt ma, my nie (główne)', 'I00-I02') |  w zapobieganiu gorączce reumatycznej
+1 ('audyt ma, my nie (główne)', 'N64.3') | Brak miesiączkowania (z mlekotokiem lub bez mlekotoku), skąpe miesiączkowanie, brak fazy lutealnej, hiperprola
+1 ('my mamy, audyt nie (główne)', 'A77') | Riketsjozy: gorączka Q, gorączka gór skalistych, dur plamisty, zapalenie wsierdzia wywołane przez Coxiella spp
+1 ('my mamy, audyt nie (główne)', 'A75') | Riketsjozy: gorączka Q, gorączka gór skalistych, dur plamisty, zapalenie wsierdzia wywołane przez Coxiella spp
+1 ('audyt ma, my nie (główne)', 'Z94.8') | Zapobieganie odrzucaniu przeszczepu po allogenicznej transplantacji szpiku i transplantacji komórek macierzyst
+1 ('my mamy, audyt nie (główne)', 'Z94.8') | Zapobieganie inwazyjnym zakażeniom grzybiczym u pacjentów po przeszczepieniu szpiku (HSCT), którzy otrzymują d
+1 ('my mamy, audyt nie (główne)', 'I38') | Zazwyczaj cefaklor jest skuteczny w zwalczaniu paciorkowców w nosogardzieli, ale brak danych dotyczących skute
+1 ('my mamy, audyt nie (główne)', 'M79.0') | Zazwyczaj cefaklor jest skuteczny w zwalczaniu paciorkowców w nosogardzieli, ale brak danych dotyczących skute
+1 ('my mamy, audyt nie (główne)', 'I33') | Zazwyczaj cefaklor jest skuteczny w zwalczaniu paciorkowców w nosogardzieli, ale brak danych dotyczących skute
+1 ('my mamy, audyt nie (główne)', 'M00-M25') | Zazwyczaj cefaklor jest skuteczny w zwalczaniu paciorkowców w nosogardzieli, ale brak danych dotyczących skute
+1 ('my mamy, audyt nie (główne)', 'M00') | Zakażenia bakteryjne spowodowane szczepami wrażliwymi na klindamycynę: zakażenia kości i stawów

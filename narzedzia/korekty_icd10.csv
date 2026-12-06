@@ -1,0 +1,53 @@
+﻿# Korekty dopasowań ICD-10 dla konkretnych wskazań (stosowane na końcu narzedzia/dopasuj_icd10.py).
+# akcja: usun – usuń kod; dodaj – dodaj kod (glowne 1/0); rola – zmień rozpoznanie główne. Źródło: audyt innego silnika AI, 06.12.2026.
+id_wskazania;akcja;kod;glowne;uzasadnienie;zrodlo
+W0de0c6fad5;dodaj;L51.1;1;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+W0de0c6fad5;usun;L51;;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+W0de0c6fad5;usun;L51.9;;Zespół Stevensa-Johnsona ma wskazany bardziej swoisty kod L51.1.;audyt 06.12.2026
+W125b06c780;usun;E06.0;;Nie należy automatycznie przypisywać ostrego zapalenia tarczycy do niesprecyzowanego nieropnego zapalenia.;audyt 06.12.2026
+W125b06c780;usun;E06.5;;Brak informacji o przewlekłym przebiegu, pozostawiono E06 jako kategorię, z ograniczeniem nieropnego zapalenia w tekście.;audyt 06.12.2026
+W176ab06286;usun;E06.0;;Nie należy automatycznie przypisywać ostrego zapalenia tarczycy do niesprecyzowanego nieropnego zapalenia.;audyt 06.12.2026
+W176ab06286;usun;E06.5;;Brak informacji o przewlekłym przebiegu, pozostawiono E06 jako kategorię, z ograniczeniem nieropnego zapalenia w tekście.;audyt 06.12.2026
+W2a395dae56;usun;M60.8;;Niesprecyzowane zapalenie mięśni: pozostawiono kategorię M60 zamiast arbitralnego mnożenia podkodów.;audyt 06.12.2026
+W2a395dae56;usun;M60.9;;Niesprecyzowane zapalenie mięśni: pozostawiono kategorię M60 zamiast arbitralnego mnożenia podkodów.;audyt 06.12.2026
+W2cde20e317;usun;C17.2;;Przetoka jelita krętego nie oznacza nowotworu złośliwego. Pozostawiono K63.2.;audyt 06.12.2026
+W3389d7a45d;dodaj;L51.1;1;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+W3389d7a45d;usun;L51;;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+W3389d7a45d;usun;L51.9;;Zespół Stevensa-Johnsona ma wskazany bardziej swoisty kod L51.1.;audyt 06.12.2026
+W343ca71660;usun;Y42.5;;Leczenie estrogenami nie oznacza działania niepożądanego leku, brak wskazania do kodu przyczyn zewnętrznych.;audyt 06.12.2026
+W34fd65274c;dodaj;E25.0;1;Wrodzony zespół nadnerczowo-płciowy, nie inne zespoły.;audyt 06.12.2026
+W34fd65274c;usun;E25.8;;Wrodzony zespół nadnerczowo-płciowy, nie inne zespoły.;audyt 06.12.2026
+W48a530760a;dodaj;B70.0;1;Zarażenie bruzdogłowcem szerokim, nie gruczolak jelita ślepego.;audyt 06.12.2026
+W48a530760a;dodaj;K90.2;1;Zespół ślepej pętli nie jest nowotworem jelita ślepego.;audyt 06.12.2026
+W48a530760a;usun;C18.0;;Zespół ślepej pętli nie jest nowotworem jelita ślepego.;audyt 06.12.2026
+W48a530760a;usun;D12.0;;Zarażenie bruzdogłowcem szerokim, nie gruczolak jelita ślepego.;audyt 06.12.2026
+W4c58dac983;dodaj;A27;1;Wprost wymieniona w tekście, pominięta przez dopasowanie.;audyt 06.12.2026
+W4c58dac983;dodaj;A35;1;Wprost wymieniony w tekście, brak informacji o tężcu noworodkowym lub położniczym.;audyt 06.12.2026
+W54c9a87df5;dodaj;L51.1;1;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+W54c9a87df5;usun;L51;;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+W54c9a87df5;usun;L51.9;;Zespół Stevensa-Johnsona ma wskazany bardziej swoisty kod L51.1.;audyt 06.12.2026
+W55289913b1;dodaj;I25.2;1;Zawał serca w wywiadzie, nie aktywny ostry zawał.;audyt 06.12.2026
+W55289913b1;usun;I21;;Zawał serca w wywiadzie, nie aktywny ostry zawał.;audyt 06.12.2026
+W65f70d9296;usun;E06.0;;Nie należy automatycznie przypisywać ostrego zapalenia tarczycy do niesprecyzowanego nieropnego zapalenia.;audyt 06.12.2026
+W65f70d9296;usun;E06.5;;Brak informacji o przewlekłym przebiegu, pozostawiono E06 jako kategorię, z ograniczeniem nieropnego zapalenia w tekście.;audyt 06.12.2026
+W68da846f32;dodaj;G45;0;Wymieniono TIA jako czynnik ryzyka, nie odrębne wskazanie.;audyt 06.12.2026
+W7e2123a04e;dodaj;B40;1;Jednoznaczna nazwa jednostki.;audyt 06.12.2026
+W9ab436a6e0;usun;L51.9;;Pozostawiono nadrzędną kategorię L51, nie dublować podkodu nieokreślonego.;audyt 06.12.2026
+W9ce6eaa227;dodaj;E78.1;1;Hipertrójglicerydemia, nie automatycznie hiperlipidemia mieszana.;audyt 06.12.2026
+Wa4b2bfa4c2;usun;E34;;Opis zaburzonego wydzielania czynnika wewnętrznego nie jest rozpoznaniem zaburzenia wydzielania wewnętrznego, sam tekst nie rozstrzyga o niedokrwistości ani niedoborze B12.;audyt 06.12.2026
+Wa4b2bfa4c2;usun;E34.8;;Opis zaburzonego wydzielania czynnika wewnętrznego nie jest rozpoznaniem zaburzenia wydzielania wewnętrznego, sam tekst nie rozstrzyga o niedokrwistości ani niedoborze B12.;audyt 06.12.2026
+Wa4b2bfa4c2;usun;E34.9;;Opis zaburzonego wydzielania czynnika wewnętrznego nie jest rozpoznaniem zaburzenia wydzielania wewnętrznego, sam tekst nie rozstrzyga o niedokrwistości ani niedoborze B12.;audyt 06.12.2026
+Wac1ac75d54;dodaj;R73.0;1;Stan przedcukrzycowy, nie stan przedrzucawkowy.;audyt 06.12.2026
+Wac1ac75d54;usun;O14.9;;Stan przedcukrzycowy, nie stan przedrzucawkowy.;audyt 06.12.2026
+Wcd698e6521;dodaj;P22.0;0;Zespół zaburzeń oddychania noworodka, profilaktyka, nie potwierdzone aktywne rozpoznanie.;audyt 06.12.2026
+Wcd698e6521;usun;J98;;Zespół zaburzeń oddychania noworodka, profilaktyka, nie potwierdzone aktywne rozpoznanie.;audyt 06.12.2026
+Wd732fc111e;usun;M71.8;;Droga podania do kaletki maziowej nie rozpoznaje choroby kaletki.;audyt 06.12.2026
+Wd732fc111e;usun;M71.9;;Droga podania do kaletki maziowej nie rozpoznaje choroby kaletki.;audyt 06.12.2026
+Wf6a341ac01;dodaj;B96.2;0;Kod dodatkowy czynnika etiologicznego.;audyt 06.12.2026
+Wf6a341ac01;dodaj;N39.0;1;Nieokreślone dokładne umiejscowienie zakażenia w obrębie dolnych dróg moczowych.;audyt 06.12.2026
+Wf6a94607be;dodaj;L51.1;1;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+Wf6a94607be;usun;L51;;W tekście nazwano zespół Stevensa-Johnsona, właściwa podkategoria L51.1.;audyt 06.12.2026
+Wf6a94607be;usun;L51.9;;Zespół Stevensa-Johnsona ma wskazany bardziej swoisty kod L51.1.;audyt 06.12.2026
+Wfae391651f;usun;E06.0;;Nie należy automatycznie przypisywać ostrego zapalenia tarczycy do niesprecyzowanego nieropnego zapalenia.;audyt 06.12.2026
+Wfae391651f;usun;E06.5;;Brak informacji o przewlekłym przebiegu, pozostawiono E06 jako kategorię, z ograniczeniem nieropnego zapalenia w tekście.;audyt 06.12.2026
+Wffdc2b3bee;dodaj;I50.1;1;Bezpośrednio wskazana niewydolność lewokomorowa.;audyt 06.12.2026

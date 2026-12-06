@@ -123,14 +123,39 @@ RYZYKO = re.compile(r'ryzyk\w*\s+(?:\w+\s+){0,2}$')
 WYLICZENIE = re.compile(r'tak\w* jak|czynnik\w* ryzyka|kryteri|spełniając|następując\w*:|z co najmniej')
 NEGACJA = re.compile(r'(niezwiązan\w*\s+z|bez|z wyłączeniem|wyłączając|inn\w* niż|oprócz)\s+(\w+\s+){0,2}$')
 PREWENCJA = re.compile(r'zapobiega|profilakty|prewencj|zmniejszeni\w* (ryzyka|częstości|zachorowalności)|redukcj')
-PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych)[^;.]{0,45}?\bze?\s+(\S+\s+){0,4}\(?$')
+PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych)[^;.]{0,45}?\b(?:ze?|po(?:\s+przebyt\w*)?)\s+(\S+\s+){0,4}\(?$')
+
+
+PROFILAKTYKA_START = re.compile(r'^\W*(?:w\s+)?(?:zapobiega\w*|profilaktyk\w*|prewencj\w*|zmniejszeni\w* ryzyka|przedzabiegowe zapobiega\w*)\b', re.I)
+
+
+OGOLNE = {'zakażenia bakteryjne', 'zakażenia (ogólnie)', 'alergia', 'ból (ogólnie)', 'choroby zakaźne (ogólnie)'}
+
+
+def dodatkowy(k):
+    """Kody, które nie mogą być rozpoznaniem głównym: manifestacje (*), etiologia zakażeń B95–B97, przyczyny zewnętrzne V–Y."""
+    return (KODY.get(k, {}).get('oz') == '*') or ('B95' <= k[:3] <= 'B97') or k[:1] in 'VWXY'
+
+
+def role_kodow(out):
+    for x in out:
+        if x.get('glowne') and dodatkowy(x['kod']):
+            x['glowne'], x['rola'] = False, 'dodatkowy'
+    # ogólny kod alergii ustępuje swoistej postaci alergii
+    if any(x.get('glowne') and x['kod'] != 'T78.4' for x in out):
+        for x in out:
+            if x['kod'] == 'T78.4' and x.get('glowne'):
+                x['glowne'], x['rola'] = False, 'dodatkowy'
+    return out
 
 
 def dopasuj(tekst):
     t = tekst.lower()
+    if re.search(r'\b(?:jest|są)\s+(?:zazwyczaj\s+|zwykle\s+)?nieskuteczn', t):
+        return []   # zdanie o braku skuteczności, nie wskazanie
     jawne = kody_w_tekscie(tekst)
     if jawne:
-        return [{'kod': k, 'metoda': 'kod_w_tekscie', 'fragment': k, 'pew': 1.0, 'glowne': True} for k in jawne]
+        return role_kodow([{'kod': k, 'metoda': 'kod_w_tekscie', 'fragment': k, 'pew': 1.0, 'glowne': True, 'rola': 'rozpoznanie'} for k in jawne])
     if re.search(r'wszystkich\s+zarejestrowanych\s+wskazaniach', t):
         return [{'kod': '', 'metoda': 'odeslanie_chpl', 'fragment': '', 'pew': 0}]
     traf = []
@@ -159,20 +184,44 @@ def dopasuj(tekst):
     # połączone z nim samymi spójnikami („astma i POChP”, „Astma; POChP”); pozostałe to zwykle kryteria/choroby
     # współistniejące (np. „cukrzyca typu 2 u pacjentów z chorobą sercowo-naczyniową”)
     wynik.sort(key=lambda x: x[0])
-    glowne, koniec, pacjent_z = set(), None, False
+    glowne, koniec, pacjent_z, pacjent_idx = set(), None, False, set()
+    prew_pierwotna = bool(re.search(r'prewencj\w* pierwotn', t))
+    przejrzyste = []   # pojęcia ogólne / kody dodatkowe – nie zajmują miejsca rozpoznania głównego
     for i, (a, b, e, frag) in enumerate(wynik):
         if NEGACJA.search(t[max(0, a - 35):a]) or RYZYKO.search(t[max(0, a - 40):a]):
+            continue
+        if e['pojecie'] in OGOLNE or all(dodatkowy(k) for k in e['kody']):
+            przejrzyste.append(i)
             continue
         przerwa = t[koniec:a] if koniec is not None else ''
         nowa_czesc = ';' in przerwa and not WYLICZENIE.search(t[:a])
         if koniec is None or nowa_czesc or re.fullmatch(r'[\s,/()\-–—.:]*((i|lub|oraz|albo|a także|bądź|w tym|np\.?)[\s,()\-–—:]*)*', przerwa):
             glowne.add(i)
             koniec = b
-        elif not pacjent_z and PREWENCJA.search(t[:a]) and PACJENCI_Z.search(t[max(0, a - 70):a]):
+        elif not pacjent_z and (PREWENCJA.search(t[:a]) or prew_pierwotna) and PACJENCI_Z.search(t[max(0, a - 70):a]):
             pacjent_z = True
+            pacjent_idx.add(i)
             # „Zapobieganie udarom … u pacjentów z migotaniem przedsionków” – rozpoznaniem jest choroba pacjenta
             glowne.add(i)
             koniec = b
+    for i in list(glowne):   # pierwsze pojęcie też może być chorobą pacjenta („u pacjentów po przebytym zawale”)
+        if (PREWENCJA.search(t[:wynik[i][0]]) or prew_pierwotna) and PACJENCI_Z.search(t[max(0, wynik[i][0] - 70):wynik[i][0]]):
+            pacjent_idx.add(i)
+    if not glowne and przejrzyste:   # tylko pojęcia ogólne – one są rozpoznaniem
+        glowne.update(i for i in przejrzyste if not all(dodatkowy(k) for k in wynik[i][2]['kody']))
+    # profilaktyka: choroba, której się zapobiega, to cel leczenia, nie rozpoznanie (audyt 06.12.2026);
+    # rozpoznaniem jest choroba pacjenta („u pacjentów z migotaniem przedsionków”, „po przebytej alloplastyce”)
+    cele = set()
+    ps = PROFILAKTYKA_START.match(t)
+    nawroty = re.match(r'^\W*(?:w\s+)?\w+\s+(?:\w+\s+){0,2}(?:nawrot|napad|zaostrze)|^\W*wtórn', t, re.I)
+    i_leczenie = re.match(r'^\W*\w+\s+(?:i|oraz)\s+(?:\w+\s+)?leczeni', t, re.I)
+    if (ps and not nawroty and not i_leczenie) or prew_pierwotna:
+        granica = min([wynik[i][0] for i in pacjent_idx] or [len(t) + 1])
+        slaby_pacjent = any(wynik[i][2]['pew'] < 0.9 for i in pacjent_idx)   # np. „u kobiet po menopauzie”
+        zasieg = (ps.end() + 45) if ps else len(t) + 1                         # cel stoi tuż po „Zapobieganie…”
+        if not slaby_pacjent:
+            cele = {i for i in glowne if i not in pacjent_idx and wynik[i][0] < granica and (prew_pierwotna or wynik[i][0] <= zasieg)}
+        glowne -= cele
     out, byly = [], set()
     for i, (a, b, e, frag) in enumerate(wynik):
         for k in e['kody']:
@@ -180,15 +229,16 @@ def dopasuj(tekst):
                 continue
             byly.add(k)
             out.append({'kod': k, 'metoda': 'leksykon', 'fragment': frag, 'pew': e['pew'],
-                        'pojecie': e['pojecie'], 'linia_leksykonu': e['linia'], 'poz': a, 'glowne': i in glowne})
+                        'pojecie': e['pojecie'], 'linia_leksykonu': e['linia'], 'poz': a, 'glowne': i in glowne,
+                        'rola': 'rozpoznanie' if i in glowne else ('cel_profilaktyki' if i in cele else '')})
     if out:
-        return out
+        return role_kodow(out)
     r = rdzenie(tekst)
     kand = [(len(rn), k) for k, rn in NAZWY if rn <= r]
     if kand:
         naj = max(n for n, _ in kand)
-        return [{'kod': k, 'metoda': 'nazwa_icd', 'fragment': KODY[k]['n'], 'pew': 0.5, 'glowne': True}
-                for n, k in sorted(kand) if n == naj][:3]
+        return role_kodow([{'kod': k, 'metoda': 'nazwa_icd', 'fragment': KODY[k]['n'], 'pew': 0.5, 'glowne': True, 'rola': 'rozpoznanie'}
+                           for n, k in sorted(kand) if n == naj][:3])
     return []
 
 
@@ -223,9 +273,37 @@ for pid, lista in chpl['w'].items():
 
 wyniki = {t: dopasuj(t) for t in wsk}
 
+# korekty po weryfikacji (narzedzia/korekty_icd10.csv): usuń / dodaj kod dla konkretnego wskazania
+KOREKTY = collections.defaultdict(list)
+if os.path.exists(sciezka('narzedzia/korekty_icd10.csv')):
+    with open(sciezka('narzedzia/korekty_icd10.csv'), encoding='utf-8-sig') as f:
+        for w in csv.DictReader((l for l in f if not l.startswith('#')), delimiter=';'):
+            KOREKTY[w['id_wskazania']].append(w)
+zastosowane = 0
+for t in wsk:
+    for k in KOREKTY.get(ident(t), []):
+        lst = wyniki[t]
+        if k['akcja'] == 'usun':
+            przed = len(lst)
+            wyniki[t] = lst = [x for x in lst if x['kod'] != k['kod']]
+            zastosowane += przed != len(lst)
+        elif k['akcja'] == 'dodaj' and not any(x['kod'] == k['kod'] for x in lst):
+            lst.append({'kod': k['kod'], 'metoda': 'korekta', 'fragment': '', 'pew': 0.9, 'glowne': k['glowne'] == '1',
+                        'rola': 'rozpoznanie' if k['glowne'] == '1' else 'dodatkowy', 'pojecie': k['uzasadnienie']})
+            zastosowane += 1
+        elif k['akcja'] == 'rola':
+            for x in lst:
+                if x['kod'] == k['kod'] and x.get('glowne') != (k['glowne'] == '1'):
+                    x['glowne'] = k['glowne'] == '1'
+                    x['rola'] = 'rozpoznanie' if x['glowne'] else 'dodatkowy'
+                    zastosowane += 1
+print('korekty z pliku:', zastosowane, file=sys.stderr)
+
 # kontekst produktu dla fragmentów ChPL bez rozpoznania
 kontekst = []
-for pid, teksty in chpl_produktu.items():
+# Dziedziczenie kodów z innych wskazań produktu wyłączone po audycie (06.12.2026): fragment bez własnego rozpoznania
+# zostaje bez kodu (np. „W skojarzeniu z metforminą…” – rozpoznanie jest w innym fragmencie tego samego ChPL).
+for pid, teksty in ([] if True else chpl_produktu.items()):
     kody = []
     for t in teksty:
         for d in wyniki[t]:
@@ -253,7 +331,7 @@ def typ(k):
 
 
 # ---------- zapis CSV
-POLA = ['id_wskazania', 'zrodlo', 'id_produktu', 'kod', 'nazwa_icd', 'typ_kodu', 'glowne', 'metoda', 'fragment',
+POLA = ['id_wskazania', 'zrodlo', 'id_produktu', 'kod', 'nazwa_icd', 'typ_kodu', 'glowne', 'rola', 'metoda', 'fragment',
         'pozycja', 'pojecie', 'linia_leksykonu', 'pewnosc', 'liczba_produktow', 'tekst']
 with open(sciezka('dopasowania_icd10.csv'), 'w', encoding='utf-8-sig', newline='') as f:
     pis = csv.writer(f, delimiter=';', quoting=csv.QUOTE_MINIMAL, lineterminator='\r\n')
@@ -262,18 +340,18 @@ with open(sciezka('dopasowania_icd10.csv'), 'w', encoding='utf-8-sig', newline='
         d = wyniki[t] or [{'kod': '', 'metoda': 'brak', 'fragment': '', 'pew': 0}]
         for x in d:
             pis.writerow([ident(t), '|'.join(sorted(w['zrodla'])), '', x['kod'], nazwa(x['kod']), typ(x['kod']),
-                          1 if x.get('glowne') else 0, x['metoda'], x['fragment'], x.get('poz', ''),
+                          1 if x.get('glowne') else 0, x.get('rola', ''), x['metoda'], x['fragment'], x.get('poz', ''),
                           x.get('pojecie', ''), x.get('linia_leksykonu', ''),
                           x['pew'], len(w['produkty']), t])
     for c in kontekst:
         for x in c['dopasowania']:
-            pis.writerow([c['id'], 'chpl', c['produkt'], x['kod'], nazwa(x['kod']), typ(x['kod']), 1, x['metoda'], '',
+            pis.writerow([c['id'], 'chpl', c['produkt'], x['kod'], nazwa(x['kod']), typ(x['kod']), 1, 'rozpoznanie', x['metoda'], '',
                           '', '', '', x['pew'], 1, c['tekst']])
 
 statystyka = collections.Counter()
 for t in wsk:
     m = {x['metoda'] for x in wyniki[t]} or {'brak'}
-    statystyka[sorted(m, key=['kod_w_tekscie', 'leksykon', 'nazwa_icd', 'odeslanie_chpl', 'brak'].index)[0]] += 1
+    statystyka[sorted(m, key=['kod_w_tekscie', 'leksykon', 'korekta', 'nazwa_icd', 'odeslanie_chpl', 'brak'].index)[0]] += 1
 statystyka['brak_po_kontekscie'] = sum(1 for t in wsk if not wyniki[t]) - len({c['tekst'] for c in kontekst})
 meta = {'schemat': 'icd10-dopasowania/%d' % WERSJA, 'slownik': icd['meta'].get('wersja', ''),
         'wskazan': len(wsk), 'metody': dict(statystyka), 'kontekst_produktu': len(kontekst),
