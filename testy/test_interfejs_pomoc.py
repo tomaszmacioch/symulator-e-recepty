@@ -16,7 +16,7 @@ def opcje_opakowan(pg):
     return t
 
 
-def opcja_opakowania(pg, poczatek):
+def opcja_opakowania(pg, poczatek, podstawowa=True):
     """Wybór opakowania (własna lista rozwijana) po początku tekstu pozycji."""
     pg.click('.combo-op')
     poz = pg.locator('.combo-op .lista-podpowiedzi > div')
@@ -24,6 +24,9 @@ def opcja_opakowania(pg, poczatek):
     idx = next(i for i, t in enumerate(teksty) if t.startswith(poczatek))
     poz.nth(idx).click()
     assert pg.locator('.combo-op .lista-podpowiedzi').count() == 0
+    # domyślnie (jak w gabinecie) opakowanie refundowane → Automatyczne; większość testów działa na Podstawowej
+    if podstawowa and pg.locator('input[data-po=trybOdpl][value=automatyczne]:checked').count():
+        pg.click('input[data-po=trybOdpl][value=podstawowa]')
 
 
 def wybierz_lek(pg, fraza, poczatek):

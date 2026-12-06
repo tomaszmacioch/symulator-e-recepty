@@ -814,8 +814,15 @@ function wybierzProdukt(l, p, gtin) {
   l.odpl = { tryb: 'podstawowa', klucz: '100%|' }; l.wskFiltr = '';
   if (l.g) poWyborzeOpakowania(l);
 }
+/** Domyślna odpłatność jak w gabinecie: opakowanie refundowane przy recepcie refundowanej → Automatyczne, inaczej Podstawowa. */
+function domyslnaOdpl(l) {
+  var o = opakowanie(l);
+  return o && o.r && F.refundacja
+    ? { tryb: 'automatyczne', klucz: '100%|', icd: '', icd2: '', odp: {}, otw: {}, nr: nowyNumerAnkiety() }
+    : { tryb: 'podstawowa', klucz: '100%|' };
+}
 function poWyborzeOpakowania(l) {
-  l.odpl = { tryb: l.odpl.tryb === 'wskazanie' ? 'wskazanie' : 'podstawowa', klucz: l.odpl.klucz || '100%|' };
+  l.odpl = l.odpl.tryb === 'wskazanie' ? { tryb: 'wskazanie', klucz: l.odpl.klucz || '100%|' } : domyslnaOdpl(l);
   if (czyRpw(l)) { l.opcje.psych = false; }
   var j = jednostkaDawki(l);
   if (!czyPoliczalna(j)) { /* ułamki niedostępne */ }
@@ -900,7 +907,7 @@ formEl.addEventListener('change', function (e) {
   ustaw(k, v);
   var l = /^L(\d+)\./.test(k) ? lekPoId(/^L(\d+)\./.exec(k)[1]) : null;
   var po = t.getAttribute('data-po');
-  if (k === 'refundacja') { F.leki.forEach(function (x) { x.odpl = { tryb: 'podstawowa', klucz: '100%|' }; if (!F.refundacja && x.sposob === 'wskazanie') x.sposob = 'nazwa'; }); }
+  if (k === 'refundacja') { F.leki.forEach(function (x) { x.odpl = x.g ? domyslnaOdpl(x) : { tryb: 'podstawowa', klucz: '100%|' }; if (!F.refundacja && x.sposob === 'wskazanie') x.sposob = 'nazwa'; }); }
   if (k === 'przewlekle' && !v) F.cykl = { liczba: '', czest: '', wyprz: '' };
   if (k === 'narko.rodzaj' && v === 'POZ') F.narko.tryb = '';
   if (l && po === 'rodzaj') {
