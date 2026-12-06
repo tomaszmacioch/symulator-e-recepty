@@ -130,7 +130,20 @@ Pliki wynikowe:
 - `symulator_ankiety.json` – plik dla programu.
 
 W programie wynikiem jest najkorzystniejszy dla pacjenta poziom spośród wskazań, których warunki są spełnione.
-Jeśli żadne nie jest spełnione, odpłatność wynosi 100%. Brak odpowiedzi nie blokuje wyniku, gdy warunek jest już
+Warunek kwalifikacji to formuła logiczna w kolumnie `logika` (pole `l` w pliku programu): `Pn` = odpowiedź „Tak”
+na pytanie n, `∧` = i, `∨` = lub, `¬` = nie, nawiasy. Ocena jest trójwartościowa (spełnione / niespełnione / brak
+odpowiedzi). Pytania o wiek rozstrzyga PESEL (pole `auto_wiek`: `gt:2:l` – powyżej 2 lat, `ge:6:m` – ukończone 6 miesięcy,
+`lt:18:l` – poniżej 18 lat; jednostki l/m/t).
+Jeśli żadne wskazanie nie jest spełnione, odpłatność wynosi 100%.
+
+### Ankiety po audycie (06.12.2026)
+
+- `ankiety_po_audycie.csv` – pełny zestaw ankiet po audycie innego silnika (te same kolumny co `ankiety_wskazan.csv`).
+  Dla 922 wskazań z `ankiety_rejestr_zmian_audyt.csv` generator bierze pytania, logikę, wiek i płeć z audytu
+  (rozpoznanie i cel nadal z dopasowania ICD-10). Pozostałe ankiety są identyczne z wygenerowanymi.
+- `ankiety_do_weryfikacji.csv` – 345 uwag (P0/P1/P2) dla 320 wskazań; program pokazuje przy nich ostrzeżenie, a przy P0
+  – że wynik jest orientacyjny. `ankiety_status_weryfikacji.csv` – status każdego wskazania.
+- Korekta własna: W54286890e1 (nadciśnienie u dzieci „od 6 do 18 lat”) – `wiek_max` 17, bo wiek liczony w ukończonych latach. Brak odpowiedzi nie blokuje wyniku, gdy warunek jest już
 rozstrzygnięty – tak jak w gabinecie.
 
 Po audycie innego silnika (06.12.2026) dziedziczenie kodów z innych wskazań produktu jest wyłączone. Korekty pojedynczych

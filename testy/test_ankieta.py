@@ -26,7 +26,7 @@ with sync_playwright() as p:
     assert not any(o.startswith('I63 - ') for o in opcje), 'udar to cel profilaktyki, nie rozpoznanie'
     pg.select_option('select[data-k$="odpl.icd"]', 'I48')
     tresc = pg.inner_text('.ramka-ankiety'); print(tresc[:900])
-    assert 'niezastawkowa' in tresc and 'Wiek pacjenta ≥ 75 lat' in tresc and 'TAK – spełnione automatycznie' in tresc
+    assert 'niezastawkowa' in tresc and 'Wiek pacjenta ≥ 75 lat' in tresc and 'TAK – z numeru PESEL' in tresc and 'Warunek kwalifikacji: P1 i (P2 lub P3' in tresc
     assert '100% (pełnopłatne)' in pg.inner_text('.wynik-ankiety')
     pyt = pg.locator('details.ankieta-wsk[open] .pyt:has-text("niezastawkowa")').first
     pyt.locator('input[data-v=TAK]').click()
@@ -67,6 +67,22 @@ with sync_playwright() as p:
     pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
     html = pg.evaluate("wydrukHtml(pakietyPacjenta().slice(-1)[0])")
     assert 'Podstawa wyliczenia refundacji recepty' in html and 'Ankieta refundacyjna' in html, html[:300]
+    # logika po audycie: trójwartościowa ocena formuł (≥3 z 5 jako alternatywa trójek, eGFR z nawiasami, negacja)
+    wyn = pg.evaluate("""() => {
+      const A = (l, q) => ({r: ['X'], c: [], a: [null, null, ''], q: q.map(i => [i, i, 'TAK', '']), g: {}, l: l});
+      const t = (ank, o) => ocenAnkiete(ank, o, null);
+      const trojki = 'P1 ∧ ((P2 ∧ P3 ∧ P4) ∨ (P2 ∧ P3 ∧ P5) ∨ (P2 ∧ P4 ∧ P5) ∨ (P3 ∧ P4 ∧ P5))';
+      const a = A(trojki, ['P1','P2','P3','P4','P5']);
+      const e = A('(P1 ∨ (P2 ∧ P3)) ∧ P4', ['P1','P2','P3','P4']);
+      return [t(a, {P1:'TAK',P2:'TAK',P3:'TAK'}), t(a, {P1:'TAK',P2:'TAK',P3:'NIE',P4:'NIE'}), t(a, {P1:'TAK',P2:'TAK',P3:'TAK',P4:'TAK'}),
+              t(e, {P1:'NIE',P2:'TAK',P3:'TAK',P4:'TAK'}), t(e, {P1:'NIE',P2:'NIE',P4:'TAK'}), t(e, {P1:'TAK'}),
+              t(A('¬P1 ∧ P2', ['P1','P2']), {P1:'NIE',P2:'TAK'}), logikaSlownie('¬P1 ∧ (P2 ∨ P3)')];
+    }""")
+    print('logika:', wyn)
+    assert wyn == [None, False, True, True, False, None, True, 'nie P1 i (P2 lub P3)'], wyn
+    # ankieta oznaczona do weryfikacji po audycie pokazuje ostrzeżenie
+    n_uw = pg.evaluate("Object.values(stan.ankiety.t).filter(a => a.u && a.u.length).length")
+    print('ankiet z uwagami:', n_uw); assert n_uw > 200
     bledy = [e for e in bledy if 'favicon' not in e and '404' not in e]
     print('BŁĘDY KONSOLI:', bledy)
     assert not bledy

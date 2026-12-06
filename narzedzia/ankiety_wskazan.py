@@ -341,7 +341,7 @@ def ankieta(w):
             if wm is not None:
                 wiek_min_lista.append(wm)
                 pytania.append({'id': 'P%d' % (len(pytania) + 1), 'tresc': 'Wiek pacjenta ≥ %d lat (z numeru PESEL)' % wm,
-                                'oczekiwana': 'TAK', 'fragment': e, 'grupa': gid, 'auto_wiek': wm})
+                                'oczekiwana': 'TAK', 'fragment': e, 'grupa': gid, 'auto_wiek': 'ge:%d:l' % wm})
                 continue
             dodaj(pytanie_elementu(e), 'NIE' if wylacz else 'TAK', e, gid)
         n = sum(1 for p in pytania if p['grupa'] == gid)
@@ -366,8 +366,62 @@ def ankieta(w):
         'pytania': pytania, 'grupy': grupy, 'logika': ' ∧ '.join(czesci) if czesci else '(bez pytań)'}
 
 
+# --- pytania o wiek, na które odpowiada PESEL (bez pytania lekarza) → specyfikacja „operator:liczba:jednostka”
+WIEK_AUTO = [
+    (re.compile(r'^Wiek pacjenta ≥ (\d+) lat \(z numeru PESEL\)$'), 'ge', 'l'),
+    (re.compile(r'^Czy pacjent jest w wieku powyżej (\d+) (?:lat|roku)\?$'), 'gt', 'l'),
+    (re.compile(r'^Czy pacjent jest w wieku powyżej (\d+) tygodni\?$'), 'gt', 't'),
+    (re.compile(r'^Czy pacjent ukończył co najmniej (\d+) (?:miesiące|miesięcy|miesiąc) życia\?$'), 'ge', 'm'),
+    (re.compile(r'^Czy pacjent należy do populacji pediatrycznej \(nie ukończył (\d+) lat\)\?$'), 'lt', 'l'),
+    (re.compile(r'^Czy pacjent (?:ma|jest w wieku) co najmniej (\d+) lat\?$'), 'ge', 'l'),
+    (re.compile(r'^Czy pacjent nie ukończył (\d+) lat\?$'), 'lt', 'l'),
+]
+
+
+def wiek_auto(tresc):
+    for wz, op, j in WIEK_AUTO:
+        m = wz.match(tresc.strip())
+        if m:
+            return '%s:%s:%s' % (op, m.group(1), j)
+    return None
+
+
 ankiety = [ankieta(w) for w in dane['wskazania']]
+
+# --- ankiety po audycie (06.12.2026): dla wskazań zmienionych w audycie definicja audytu zastępuje wygenerowaną
+#     (pytania, logika, wiek, płeć); rozpoznanie i cel zostają z dopasowania ICD-10. Uwagi z listy weryfikacji → „uwagi”.
+zmienione = {x['id_wskazania'] for x in csv.DictReader(open(P('narzedzia/ankiety_rejestr_zmian_audyt.csv'), encoding='utf-8-sig'), delimiter=';')}
+audyt = collections.defaultdict(list)
+for x in csv.DictReader(open(P('narzedzia/ankiety_po_audycie.csv'), encoding='utf-8-sig'), delimiter=';'):
+    audyt[x['id_wskazania']].append(x)
+uwagi = collections.defaultdict(list)
+for x in csv.DictReader(open(P('narzedzia/ankiety_do_weryfikacji.csv'), encoding='utf-8-sig'), delimiter=';'):
+    uwagi[x['id_wskazania']].append({'priorytet': x['priorytet'], 'ustalenie': x['ustalenie'], 'zalecenie': x['zalecenie']})
+liczba = lambda v: int(v) if str(v).strip().isdigit() else None
+# korekty własne po audycie: wiek w ukończonych latach z PESEL – „od 6 do 18 lat” w ChPL pediatrycznej = do 18. urodzin
+KOREKTY_PO_AUDYCIE = {'W54286890e1': {'wiek_max': 17}}
+for a in ankiety:
+    if a['id'] in zmienione and a['id'] in audyt:
+        w = audyt[a['id']]
+        a['pytania'] = [{'id': x['pytanie_id'], 'tresc': x['pytanie'], 'oczekiwana': x['oczekiwana'] or 'TAK',
+                         'fragment': x['fragment'], 'grupa': x['grupa']} for x in w if x['pytanie_id']]
+        a['grupy'] = {x['grupa']: {'typ': x['grupa_typ'] or 'co_najmniej', 'min': 1, 'naglowek': x['grupa_naglowek']}
+                      for x in w if x['grupa']}
+        a['logika'] = w[0]['logika'] or '(bez pytań)'
+        a['auto'] = {'wiek_min': liczba(w[0]['wiek_min']), 'wiek_max': liczba(w[0]['wiek_max']), 'plec': w[0]['plec']}
+        a['zrodlo_ankiety'] = 'audyt 06.12.2026'
+        a['auto'].update(KOREKTY_PO_AUDYCIE.get(a['id'], {}))
+    a['uwagi'] = uwagi.get(a['id'], [])
+    for p in a['pytania']:
+        spec = wiek_auto(p['tresc'])
+        if spec:
+            p['auto_wiek'] = spec
+        elif 'auto_wiek' in p and isinstance(p['auto_wiek'], int):
+            p['auto_wiek'] = 'ge:%d:l' % p['auto_wiek']
+
 for a in ankiety:   # bez rozpoznania lub zdania pomocnicze z ChPL – bez ankiety
+    if a.get('zrodlo_ankiety'):
+        continue
     if not a['rozpoznanie'] or (a['zrodla'] == ['chpl'] and re.search(r'należy|powinn\w|można rozpocząć|nie należy', a['tekst'])):
         a['pytania'], a['grupy'], a['logika'] = [], {}, '(bez pytań)'
 # fragmenty ChPL z kodami z kontekstu produktu – rozpoznanie z produktu, ankieta z tekstu
@@ -408,14 +462,16 @@ with open(P('ankiety_wskazan.csv'), 'w', encoding='utf-8-sig', newline='') as f:
 # skrót dla programu: tekst → {r: rozpoznanie, c: cel, a: [min, max, płeć], q: [[id, treść, oczekiwana, grupa, wiek]], g: {G: [typ, min, nagłówek]}}
 sym = {}
 for a in ankiety:
-    if not a['rozpoznanie'] and not a['pytania']:
+    if not a['rozpoznanie'] and not a['pytania'] and not a.get('cel'):
         continue
     sym[a['tekst']] = {
         'r': [x['kod'] for x in a['rozpoznanie']], 'c': [x['kod'] for x in a['cel']],
         'a': [a['auto']['wiek_min'], a['auto']['wiek_max'], a['auto']['plec']],
         'q': [[p['id'], p['tresc'], p['oczekiwana'], p['grupa']] + ([p['auto_wiek']] if 'auto_wiek' in p else [])
               for p in a['pytania']],
-        'g': {g: [o['typ'], o['min'], o['naglowek']] for g, o in a['grupy'].items()}}
+        'g': {g: [o['typ'], o['min'], o['naglowek']] for g, o in a['grupy'].items()},
+        'l': a['logika'] if a['logika'] != '(bez pytań)' else '',
+        'u': [u['priorytet'] + ': ' + u['ustalenie'] for u in sorted(a.get('uwagi', []), key=lambda u: u['priorytet'])][:3]}
 with open(P('symulator_ankiety.json'), 'w', encoding='utf-8') as f:
     json.dump({'meta': {'schemat': 'symulator-ankiety/1', 'wskazan': len(sym)}, 't': sym, 'p': kontekst},
               f, ensure_ascii=False, separators=(',', ':'))

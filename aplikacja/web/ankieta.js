@@ -6,7 +6,7 @@
  * albo „żadne” (wyłączenia). Wynik – najkorzystniejszy dla pacjenta poziom spośród spełnionych wskazań, inaczej 100%.
  */
 'use strict';
-/* global F, B, stan, $, esc, opakowanie, wiekPacjenta, POZIOMY, zl */
+/* global F, B, stan, $, esc, opakowanie, wiekPacjenta, POZIOMY, zl, peselInfo, dzisISO */
 
 // ------------------------------------------------------------------ słownik ICD-10 i ankiety
 function przygotujIcd(dane) {
@@ -97,34 +97,85 @@ function warunkiAuto(ank, w) {
   if (a[2]) wyn.push({ tekst: 'Płeć pacjenta: ' + (a[2] === 'K' ? 'kobieta' : 'mężczyzna'), ok: plec ? plec === a[2] : null });
   return wyn;
 }
-/** Ocena ankiety: true – warunki spełnione, false – niespełnione, null – brak odpowiedzi rozstrzygających. */
+// ------------------------------------------------------------------ logika ankiety (P1 ∧ (P2 ∨ ¬P3)) – trójwartościowa
+var _drzewaLogiki = {};
+function drzewoLogiki(tekst) {
+  if (!tekst) return null;
+  if (_drzewaLogiki[tekst] !== undefined) return _drzewaLogiki[tekst];
+  var t = tekst.match(/P\d+|∧|∨|¬|\(|\)/g) || [], i = 0;
+  function wyr() { var n = skl(); while (t[i] === '∨') { i++; n = { op: 'lub', a: n, b: skl() }; } return n; }
+  function skl() { var n = czyn(); while (t[i] === '∧') { i++; n = { op: 'i', a: n, b: czyn() }; } return n; }
+  function czyn() {
+    var x = t[i++];
+    if (x === '¬') return { op: 'nie', a: czyn() };
+    if (x === '(') { var n = wyr(); i++; return n; }
+    return { p: x };
+  }
+  var d = null;
+  try { d = t.length ? wyr() : null; } catch (e) { d = null; }
+  _drzewaLogiki[tekst] = d;
+  return d;
+}
+function liczLogike(n, wart) {
+  if (!n) return true;
+  if (n.p) return wart(n.p);
+  if (n.op === 'nie') { var v = liczLogike(n.a, wart); return v === null ? null : !v; }
+  var a = liczLogike(n.a, wart), b = liczLogike(n.b, wart);
+  if (n.op === 'i') return a === false || b === false ? false : (a === null || b === null ? null : true);
+  return a === true || b === true ? true : (a === null || b === null ? null : false);
+}
+/** Logika czytelna dla lekarza: „P1 i (P2 lub P3)”. */
+function logikaSlownie(l) { return String(l || '').replace(/∧/g, 'i').replace(/∨/g, 'lub').replace(/¬/g, 'nie '); }
+
+/** Warunek wieku z PESEL: „gt:2:l” (powyżej 2 lat), „ge:6:m” (ukończone 6 miesięcy), „lt:18:l” (poniżej 18 lat), jednostki l/m/t. */
+function warunekWieku(spec) {
+  if (spec === null || spec === undefined) return null;
+  if (typeof spec === 'number') spec = 'ge:' + spec + ':l';
+  var c = String(spec).split(':'), op = c[0], n = Number(c[1]), j = c[2] || 'l';
+  var info = stan.wizyta ? peselInfo(stan.wizyta.pacjent.pesel) : null;
+  if (!info || !info.ok) return null;
+  var u = info.data.split('-').map(Number), d;
+  if (j === 't') d = new Date(Date.UTC(u[0], u[1] - 1, u[2] + 7 * n));
+  else if (j === 'm') d = new Date(Date.UTC(u[0], u[1] - 1 + n, u[2]));
+  else d = new Date(Date.UTC(u[0] + n, u[1] - 1, u[2]));
+  var granica = d.toISOString().slice(0, 10), dzis = dzisISO();
+  return op === 'gt' ? dzis > granica : op === 'ge' ? dzis >= granica : dzis < granica;
+}
+function opisWarunkuWieku(spec) {
+  if (typeof spec === 'number') spec = 'ge:' + spec + ':l';
+  var c = String(spec).split(':'), j = { l: 'lat', m: 'mies.', t: 'tyg.' }[c[2] || 'l'];
+  return { gt: 'powyżej ', ge: 'co najmniej ', lt: 'poniżej ' }[c[0]] + c[1] + ' ' + j;
+}
+
+/** Ocena ankiety: true – warunki spełnione, false – niespełnione, null – brak odpowiedzi rozstrzygających.
+ *  Pn = odpowiedź „Tak” na pytanie n (pytania o wiek – z PESEL); logika z pola „l”, a bez niej – grupy jak dawniej. */
 function ocenAnkiete(ank, odp, w) {
   if (!ank) return null;
   var auto = warunkiAuto(ank, w);
   if (auto.some(function (x) { return x.ok === false; })) return false;
-  var wiek = wiekPacjenta(), q = ank.q || [], wynik = true;
   odp = odp || {};
-  function spelnione(p) {
-    var v;
-    if (p.length > 4 && p[4] !== null && p[4] !== undefined) v = wiek === null ? null : (wiek >= p[4] ? 'TAK' : 'NIE');
-    else v = odp[p[0]] || null;
-    return v === null ? null : v === p[2];
+  var q = ank.q || [], poId = {};
+  q.forEach(function (p) { poId[p[0]] = p; });
+  function wart(id) {
+    var p = poId[id];
+    if (!p) return null;
+    if (p.length > 4 && p[4] !== null && p[4] !== undefined) return warunekWieku(p[4]);
+    return odp[id] ? odp[id] === 'TAK' : null;
   }
-  q.forEach(function (p) {
-    if (p[3]) return;
-    var s = spelnione(p);
-    if (s === false) wynik = false;
-    else if (s === null && wynik !== false) wynik = null;
-  });
-  Object.keys(ank.g || {}).forEach(function (g) {
-    var el = q.filter(function (p) { return p[3] === g; }).map(spelnione), typ = ank.g[g][0], min = ank.g[g][1] || 1;
-    var tak = el.filter(function (s) { return s === true; }).length, brak = el.filter(function (s) { return s === null; }).length;
-    var s;
-    if (typ === 'zadne') s = el.some(function (x) { return x === false; }) ? false : (brak ? null : true);
-    else s = tak >= min ? true : (tak + brak >= min ? null : false);
-    if (s === false) wynik = false;
-    else if (s === null && wynik !== false) wynik = null;
-  });
+  var wynik;
+  if (ank.l !== undefined) {
+    wynik = liczLogike(drzewoLogiki(ank.l), wart);
+  } else {   // zgodność wsteczna: grupy „co najmniej” / „żadne”
+    wynik = true;
+    var spel = function (p) { var v = wart(p[0]); return v === null ? null : (v === (p[2] === 'TAK')); };
+    q.forEach(function (p) { if (p[3]) return; var s = spel(p); if (s === false) wynik = false; else if (s === null && wynik !== false) wynik = null; });
+    Object.keys(ank.g || {}).forEach(function (g) {
+      var el = q.filter(function (p) { return p[3] === g; }).map(spel), typ = ank.g[g][0], min = ank.g[g][1] || 1;
+      var tak = el.filter(function (s) { return s === true; }).length, brak = el.filter(function (s) { return s === null; }).length;
+      var s = typ === 'zadne' ? (el.some(function (x) { return x === false; }) ? false : (brak ? null : true)) : (tak >= min ? true : (tak + brak >= min ? null : false));
+      if (s === false) wynik = false; else if (s === null && wynik !== false) wynik = null;
+    });
+  }
   if (wynik === true && auto.some(function (x) { return x.ok === null; })) wynik = null;
   return wynik;
 }
@@ -146,19 +197,20 @@ function plakietkiPoziomow(poziomy) {
 }
 function znakStanu(s) { return s === true ? '<span class="st-ok" title="Warunki spełnione">✓</span>' : s === false ? '<span class="st-nie" title="Warunki niespełnione">✗</span>' : '<span class="st-brak" title="Ankieta nieuzupełniona">…</span>'; }
 
+function ank_l(r) { return r && r.ank && r.ank.l; }
 function renderPytanie(l, r, p, odp) {
   var auto = p.length > 4 && p[4] !== null && p[4] !== undefined;
   if (auto) {
-    var wiek = wiekPacjenta(), ok = wiek === null ? null : wiek >= p[4];
-    return '<div class="pyt pyt-auto"><span class="pyt-t">' + esc(p[1]) + '</span><span class="pyt-o">' +
-      (ok === null ? '–' : ok ? 'TAK – spełnione automatycznie' : 'NIE – sprawdzone automatycznie') + '</span></div>';
+    var ok = warunekWieku(p[4]);
+    return '<div class="pyt pyt-auto"><span class="pyt-t"><b class="pyt-id">' + esc(p[0]) + '</b> ' + esc(p[1]) + '</span><span class="pyt-o" title="Wiek ' + esc(opisWarunkuWieku(p[4])) + ' – z numeru PESEL">' +
+      (ok === null ? '–' : ok ? 'TAK – z numeru PESEL' : 'NIE – z numeru PESEL') + '</span></div>';
   }
   var v = odp[p[0]] || '', nazwa = 'aq' + l.id + '_' + r.i + '_' + p[0];
   function opcja(x) {
     return '<label class="radio"><input type="radio" name="' + nazwa + '" data-a="autoOdp" data-l="' + l.id + '" data-i="' + r.i +
       '" data-q="' + p[0] + '" data-v="' + x + '"' + (v === x ? ' checked' : '') + '> ' + (x === 'TAK' ? 'Tak' : 'Nie') + '</label>';
   }
-  return '<div class="pyt"><span class="pyt-t">' + esc(p[1]) + (p[2] === 'NIE' ? ' <small class="szary">(warunek wyłączający)</small>' : '') +
+  return '<div class="pyt"><span class="pyt-t"><b class="pyt-id">' + esc(p[0]) + '</b> ' + esc(p[1]) + (p[2] === 'NIE' && !ank_l(r) ? ' <small class="szary">(warunek wyłączający)</small>' : '') +
     '</span><span class="pyt-o">' + opcja('TAK') + opcja('NIE') + '</span></div>';
 }
 function renderAnkietaWskazania(l, r, otwarta) {
@@ -170,14 +222,16 @@ function renderAnkietaWskazania(l, r, otwarta) {
   if (auto.length) h += '<div class="ank-auto">' + auto.map(function (x) {
     return '<div>' + (x.ok === true ? '✓ ' : x.ok === false ? '✗ ' : '') + esc(x.tekst) + '</div>';
   }).join('') + '</div>';
+  if (ank.u && ank.u.length) h += '<div class="ank-uwaga" title="' + esc(ank.u.join('\n')) + '">⚠ ' + (ank.u[0].indexOf('P0') === 0 ? 'Ankieta niezweryfikowana – wynik automatyczny traktuj orientacyjnie (najedź, aby zobaczyć uwagi audytu).' : 'Definicja tej ankiety wymaga jeszcze weryfikacji merytorycznej (najedź, aby zobaczyć uwagi).') + '</div>';
+  if (ank.l && (ank.q || []).length > 1) h += '<div class="ank-logika">Warunek kwalifikacji: <b>' + esc(logikaSlownie(ank.l)) + '</b></div>';
   if (ank.c && ank.c.length) h += '<div class="ank-cel">Cel leczenia (zapobieganie): ' + ank.c.map(function (k) { return esc(k + ' ' + nazwaIcd(k)); }).join('; ') + '</div>';
   var q = ank.q || [];
   if (!q.length) h += '<div class="ank-bez">Brak dodatkowych warunków – wskazanie przysługuje po wyborze rozpoznania' + (auto.length ? ' i spełnieniu warunków powyżej' : '') + '.</div>';
   q.filter(function (p) { return !p[3]; }).forEach(function (p) { h += renderPytanie(l, r, p, odp); });
   Object.keys(ank.g || {}).forEach(function (g) {
     var gr = ank.g[g];
-    h += '<div class="ank-grupa"><div class="ank-grupa-tyt">' + (gr[0] === 'zadne' ? 'Żaden z poniższych warunków nie może występować' : 'Co najmniej ' + (gr[1] || 1) + ' z poniższych warunków') +
-      (gr[2] ? ' – ' + esc(gr[2]) : '') + '</div>';
+    var tyt = ank.l ? esc(gr[2] || 'Grupa ' + g) : (gr[0] === 'zadne' ? 'Żaden z poniższych warunków nie może występować' : 'Co najmniej ' + (gr[1] || 1) + ' z poniższych warunków') + (gr[2] ? ' – ' + esc(gr[2]) : '');
+    h += '<div class="ank-grupa"><div class="ank-grupa-tyt">' + tyt + '</div>';
     q.filter(function (p) { return p[3] === g; }).forEach(function (p) { h += renderPytanie(l, r, p, odp); });
     h += '</div>';
   });
@@ -226,11 +280,12 @@ function renderWarunkiWskazania(p, w) {
   var h = '<details class="warunki-wsk"><summary>Rozpoznanie i warunki' + (q.length ? ' (' + q.length + ')' : '') + '</summary><ul>';
   if (ank.r && ank.r.length) h += '<li><b>ICD-10:</b> ' + ank.r.map(function (k) { return esc(k + ' ' + nazwaIcd(k)); }).join('; ') + '</li>';
   auto.forEach(function (x) { h += '<li>' + esc(x.tekst) + '</li>'; });
-  q.filter(function (x) { return !x[3]; }).forEach(function (x) { h += '<li>' + esc(x[1]) + '</li>'; });
+  if (ank.l && q.length > 1) h += '<li>Warunek: <b>' + esc(logikaSlownie(ank.l)) + '</b></li>';
+  q.filter(function (x) { return !x[3]; }).forEach(function (x) { h += '<li>' + esc(x[0] + ': ' + x[1]) + (x.length > 4 && x[4] ? ' <i>(z PESEL)</i>' : '') + '</li>'; });
   Object.keys(ank.g || {}).forEach(function (g) {
     var gr = ank.g[g];
     h += '<li>' + (gr[0] === 'zadne' ? 'Żaden z warunków:' : 'Co najmniej ' + (gr[1] || 1) + ' z warunków:') + '<ul>' +
-      q.filter(function (x) { return x[3] === g; }).map(function (x) { return '<li>' + esc(x[1]) + '</li>'; }).join('') + '</ul></li>';
+      q.filter(function (x) { return x[3] === g; }).map(function (x) { return '<li>' + esc(x[0] + ': ' + x[1]) + '</li>'; }).join('') + '</ul></li>';
   });
   return h + '</ul></details>';
 }
