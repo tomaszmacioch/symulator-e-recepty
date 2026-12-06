@@ -135,7 +135,7 @@ niedob~ estrogen~;E28.3 N95.1;niedobór estrogenów;0.8
 niedokrwistoś~|anemi~;D50-D64;niedokrwistość;0.8
 niedokrwistoś~ (z niedoboru żelaza|syderopeniczn~)|niedob~ żelaza;D50 E61.1;niedobór żelaza;0.9
 niedokrwistoś~ (w przebiegu )?(przewlekł~ chorob~ nerek|nerkow~)|niedokrwistoś~ u (chorych|pacjentów) z przewlekłą niewydolnością nerek;D63.8 N18;niedokrwistość nerkopochodna;0.9
-niedokrwistoś~ hemolityczn~|anemi~ hemolityczn~|hemoliz~;D55-D59;niedokrwistość hemolityczna;0.9
+niedokrwistoś~ hemolityczn~|anemi~ hemolityczn~|hemoliz(?!ując)~;D55-D59;niedokrwistość hemolityczna;0.9
 niedokrwistoś~ aplastyczn~|anemi~ aplastyczn~|aplazj~ (szpiku|układu czerwonokrwinkowego)|hipoplazj~ szpiku;D61;aplazja szpiku;0.9
 talasemi~;D56;talasemia;0.9
 niedokrwistoś~ sierpowat~;D57;niedokrwistość sierpowatokrwinkowa;0.9
@@ -213,7 +213,7 @@ przewlekł~ zapaleni~ oskrzeli|zaostrzeni~ przewlekłego zapalenia oskrzeli;J41 
 ostr~ zapaleni~ oskrzeli|zapaleni~ oskrzeli|zapaleni~ oskrzelików;J20 J21 J40;zapalenie oskrzeli;0.8
 eozynofilow~ zapaleni~ oskrzeli;J82;eozynofilowe zapalenie oskrzeli;0.7
 rozstrzeni~ oskrzeli;J47;rozstrzenie oskrzeli;0.9
-zapaleni~ płuc|zapaleniu płuc|zapalenia płuc|zapaleniem płuc|pneumoni~;J12-J18;zapalenie płuc;0.9
+zapaleni~ płuc|zapaleniu płuc|zapalenia płuc|zapaleniem płuc|pneumoni(?!ae)~;J12-J18;zapalenie płuc;0.9
 pozaszpitaln~ zapaleni~ płuc|zewnątrzszpitaln~ zapaleni~ płuc|pozaszpitalnego zapalenia płuc;J13-J18;pozaszpitalne zapalenie płuc;0.9
 zakażeni~ dolnych dróg oddechowych|zakażeniach dolnych dróg oddechowych;J20-J22 J12-J18;zakażenia dolnych dróg oddechowych;0.8
 zakażeni~ (górnych )?dróg oddechowych|zakażeni~ układu oddechowego|zakażeniach (górnych )?dróg oddechowych;J00-J06 J20-J22;zakażenia dróg oddechowych;0.7
@@ -221,7 +221,7 @@ zakażeni~ górnych dróg oddechowych|zakażeniach górnych dróg oddechowych;J0
 zapaleni~ zatok|zatok przynosowych;J01 J32;zapalenie zatok;0.9
 ostr~ (bakteryjn~ )?zapaleni~ zatok;J01;ostre zapalenie zatok;0.9
 przewlekł~ zapaleni~ zatok|polip~ nosa|polipy nosa;J32 J33;przewlekłe zapalenie zatok / polipy nosa;0.9
-zapaleni~ (gardła|migdałków|gardła i migdałków)|angin~|zapaleniu gardła;J02 J03;zapalenie gardła i migdałków;0.9
+zapaleni~ (gardła|migdałków|gardła i migdałków)|angin~(?! pectoris)|zapaleniu gardła;J02 J03;zapalenie gardła i migdałków;0.9
 zapaleni~ krtani|krup~|podgłośniow~;J04 J05;zapalenie krtani;0.9
 zapaleni~ ucha środkowego|zapaleniu ucha środkowego;H65 H66;zapalenie ucha środkowego;0.9
 zapaleni~ ucha zewnętrznego|zapaleni~ przewodu słuchowego;H60;zapalenie ucha zewnętrznego;0.9
@@ -461,7 +461,7 @@ zaburze~ schizoafektywn~|schizoafektywn~;F25;zaburzenia schizoafektywne;0.9
 psychoz~|zaburze~ psychotyczn~|objaw~ psychotyczn~|urojeni~|omam~;F20-F29;psychozy;0.9
 zaburze~ (psychiczn~ )?u pacjentów z otępieniem|zaburze~ psychiczn~ (inne niż wymienione w chpl )?u (pacjentów|chorych) z otępieniem|zaburzeni~ zachowania w otępieniu|behawioraln~ i psychologiczn~ objaw~ otępienia;F00-F03 F05.1;zaburzenia psychiczne w otępieniu;0.8
 chorob~ afektywn~ dwubiegunow~|zaburze~ afektywn~ dwubiegunow~|zaburzeń afektywnych dwubiegunowych;F31;choroba afektywna dwubiegunowa;0.9
-(epizod~ )?mani~|maniakaln~|stan~ maniakaln~|hipomani~;F30 F31;epizod maniakalny;0.9
+(epizod~ )?mani(?!fest)~|maniakaln~|stan~ maniakaln~|hipomani~;F30 F31;epizod maniakalny;0.9
 depresj~|depresyjn~|przeciwdepresyjn~|duż~ epizod~ depresyjn~|ciężk~ epizod~ depresyjn~;F32 F33;depresja;0.9
 dystymi~;F34.1;dystymia;0.9
 zaburze~ lękow~|lęk~ uogólnion~|uogólnion~ zaburze~ lękow~|stan~ lękow~|niepokój~ (psychiczn~|ruchow~)?|przeciwlękow~|anksjolityczn~|lęku;F41;zaburzenia lękowe;0.8
@@ -524,14 +524,14 @@ ból~ zęba|ekstrakcj~ zęba|bóle zębów|zabieg~ stomatologiczn~|stomatolog~;K
 ból~ (o (dużym|umiarkowanym|silnym) nasileniu|silny|przewlekł~|ostr~|umiarkowan~|ciężk~)|silnego bólu|silnych bólów|przewlekłego bólu|ostrego bólu|przeciwbólow~|analgety~|bólu przewlekłego|bólów;R52;ból;0.6
 ból~ przewlekł~|przewlekł~ ból~|bólu przewlekłego|przewlekłego bólu;R52.1 R52.2;ból przewlekły;0.7
 ból~|bólowy|bólow~ zesp~|dolegliwości bólow~;R52;ból (ogólnie);0.4
-gorączk~|przeciwgorączkow~|stan~ gorączkow~|podwyższon~ temperatur~|gorączce;R50;gorączka;0.7
+gorączk(?!ow~ dermatoz)~(?! q(?![a-z]))|przeciwgorączkow~|stan~ gorączkow~|podwyższon~ temperatur~|gorączce;R50;gorączka;0.7
 kurcz~ (łydek|mięśni nocn~)|kurcz~ mięśni;R25.2;kurcze mięśni;0.8
 dyskopati~|przepuklin~ krążka;M51;choroby krążka międzykręgowego;0.9
 # --- skóra
 łuszczyc~|przeciwłuszczyc~;L40;łuszczyca;0.9
 łuszczyc~ plackowat~|plackowat~ łuszczyc~;L40.0;łuszczyca plackowata;0.9
 łuszczyc~ (owłosionej )?skóry głowy|łuszczyc~ paznokci;L40.8;łuszczyca owłosionej skóry głowy / paznokci;0.9
-trądzik~ (pospolit~|zwykł~|młodzieńcz~)?|acne;L70;trądzik;0.9
+trądzik~ (pospolit~|zwykł~|młodzieńcz~)?|acne(?!s);L70;trądzik;0.9
 trądzik~ różowat~|różycz~ trądzikow~;L71;trądzik różowaty;0.9
 atopow~ zapaleni~ skóry|wyprysk~ atopow~|egzem~ atopow~;L20;atopowe zapalenie skóry;0.9
 wyprysk~|egzem~|zapaleni~ skóry|dermatoz~|zmian~ skórn~|stan~ zapaln~ skóry|chorob~ skóry|choroby dermatologiczne|świądow~ dermatoz~|nieżyt~ skóry;L20-L30;wypryski i zapalenia skóry;0.7
@@ -604,6 +604,7 @@ osłabieni~|zmęczeni~|astenia|rekonwalescencj~|wyczerpani~;R53 Z54;osłabienie 
 chorob~ wieku podeszłego|starcz~;R54;starość;0.4
 # --- uzupełnienia po pierwszym przebiegu
 # --- po audycie innego silnika (06.12.2026)
+ciężk~ (ostr~ )?(napad~|zaostrzeni~) astm~|ostr~ ciężk~ (napad~ )?astm~;J46;ciężka ostra astma;0.9
 dławic~ piersiow~;I20;dławica piersiowa;0.9
 chorob~ zakaźn~|chorób zakaźnych;B99;choroby zakaźne (ogólnie);0.5
 szczepi~ (przeciw|przeciwko) gryp~|szczepionk~ (przeciw|przeciwko) gryp~;Z25.1;szczepienie przeciw grypie;0.9

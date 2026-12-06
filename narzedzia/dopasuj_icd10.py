@@ -121,7 +121,7 @@ def kody_w_tekscie(t):
 
 RYZYKO = re.compile(r'ryzyk\w*\s+(?:\w+\s+){0,2}$')
 WYLICZENIE = re.compile(r'tak\w* jak|czynnik\w* ryzyka|kryteri|spełniając|następując\w*:|z co najmniej')
-NEGACJA = re.compile(r'(niezwiązan\w*\s+z|bez|z wyłączeniem|wyłączając|inn\w* niż|oprócz)\s+(\w+\s+){0,2}$')
+NEGACJA = re.compile(r'(?:(?:niezwiązan\w*\s+z|bez|z wyłączeniem|z wyjątkiem|wyłączając|inn\w* niż|oprócz)\s+(?:\w+\s+){0,2}|\bnie\s+)$')
 PREWENCJA = re.compile(r'zapobiega|profilakty|prewencj|zmniejszeni\w* (ryzyka|częstości|zachorowalności)|redukcj')
 PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych)[^;.]{0,45}?\b(?:ze?|po(?:\s+przebyt\w*)?)\s+(\S+\s+){0,4}\(?$')
 
@@ -151,7 +151,7 @@ def role_kodow(out):
 
 def dopasuj(tekst):
     t = tekst.lower()
-    if re.search(r'\b(?:jest|są)\s+(?:zazwyczaj\s+|zwykle\s+)?nieskuteczn', t):
+    if re.search(r'\b(?:jest|są)\s+(?:zazwyczaj|zwykle)\s+nieskuteczn', t):
         return []   # zdanie o braku skuteczności, nie wskazanie
     jawne = kody_w_tekscie(tekst)
     if jawne:
@@ -184,6 +184,8 @@ def dopasuj(tekst):
     # połączone z nim samymi spójnikami („astma i POChP”, „Astma; POChP”); pozostałe to zwykle kryteria/choroby
     # współistniejące (np. „cukrzyca typu 2 u pacjentów z chorobą sercowo-naczyniową”)
     wynik.sort(key=lambda x: x[0])
+    # zaprzeczone („bez wstrząsu”, „z wyjątkiem CML”, „niezwiązane z wadą zastawkową”, „nie cukrzycowa”) – bez kodu
+    wynik = [z for z in wynik if not NEGACJA.search(t[max(0, z[0] - 35):z[0]])]
     glowne, koniec, pacjent_z, pacjent_idx = set(), None, False, set()
     prew_pierwotna = bool(re.search(r'prewencj\w* pierwotn', t))
     przejrzyste = []   # pojęcia ogólne / kody dodatkowe – nie zajmują miejsca rozpoznania głównego
@@ -287,16 +289,25 @@ for t in wsk:
             przed = len(lst)
             wyniki[t] = lst = [x for x in lst if x['kod'] != k['kod']]
             zastosowane += przed != len(lst)
-        elif k['akcja'] == 'dodaj' and not any(x['kod'] == k['kod'] for x in lst):
-            lst.append({'kod': k['kod'], 'metoda': 'korekta', 'fragment': '', 'pew': 0.9, 'glowne': k['glowne'] == '1',
-                        'rola': 'rozpoznanie' if k['glowne'] == '1' else 'dodatkowy', 'pojecie': k['uzasadnienie']})
+        elif k['akcja'] == 'dodaj':
+            rola = k.get('rola') or ('rozpoznanie' if k['glowne'] == '1' else '')
+            ist = [x for x in lst if x['kod'] == k['kod']]
+            if ist:
+                for x in ist:
+                    x['glowne'], x['rola'] = k['glowne'] == '1', rola
+            else:
+                lst.append({'kod': k['kod'], 'metoda': 'korekta', 'fragment': '', 'pew': 0.9, 'glowne': k['glowne'] == '1',
+                            'rola': rola, 'pojecie': k['uzasadnienie'][:120]})
             zastosowane += 1
         elif k['akcja'] == 'rola':
-            for x in lst:
-                if x['kod'] == k['kod'] and x.get('glowne') != (k['glowne'] == '1'):
-                    x['glowne'] = k['glowne'] == '1'
-                    x['rola'] = 'rozpoznanie' if x['glowne'] else 'dodatkowy'
-                    zastosowane += 1
+            ist = [x for x in lst if x['kod'] == k['kod']]
+            if not ist:   # kod potwierdzony w weryfikacji, a silnik go już nie znajduje – zachowaj decyzję weryfikatora
+                ist = [{'kod': k['kod'], 'metoda': 'korekta', 'fragment': '', 'pew': 0.9, 'pojecie': k['uzasadnienie'][:120]}]
+                lst.append(ist[0])
+            for x in ist:
+                x['glowne'] = k['glowne'] == '1'
+                x['rola'] = k.get('rola') or ('rozpoznanie' if x['glowne'] else '')
+                zastosowane += 1
 print('korekty z pliku:', zastosowane, file=sys.stderr)
 
 # kontekst produktu dla fragmentów ChPL bez rozpoznania
