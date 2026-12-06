@@ -144,8 +144,11 @@ Jeśli żadne wskazanie nie jest spełnione, odpłatność wynosi 100%.
 - `ankiety_do_weryfikacji.csv` – 345 uwag (P0/P1/P2) dla 320 wskazań; program pokazuje przy nich ostrzeżenie, a przy P0
   – że wynik jest orientacyjny. `ankiety_status_weryfikacji.csv` – status każdego wskazania.
 - Weryfikacja uwag P0 (06.12.2026): korekty podziału ChPL `wskazania_chpl_korekty.json`, ankiety ręczne
-  `ankiety_reczne.csv` (pierwszeństwo przed audytem), wskazania o nowym brzmieniu do audytu `ankiety_nowe_do_audytu.csv`.
-  Opis: `weryfikacja_P0_2026-12-06.md`. Kolejność przeliczenia: `scal_fragmenty_wskazan.py --zapisz` (raz),
+  `ankiety_reczne.csv` (pierwszeństwo przed audytem). Opis: `weryfikacja_P0_2026-12-06.md`.
+- Tura 4 audytu (06.12.2026, ostatnia): 182 nowe brzmienia – `ankiety_po_audycie_tura4.csv` (pierwszeństwo przed audytem 1
+  i generatorem, ręczne nadal wyżej), uwagi `ankiety_uwagi_otwarte_tura4.csv` (w programie zostaje tylko ta, która pozostała
+  otwarta), ICD-10 `icd10_uwagi_tura4.csv`, raport `raport_audytu_ankiet_tura4.md`. Co przyjęto i jak naprawiono źródła:
+  `wdrozenie_audytu_tura4.md`. Kolejnych tur audytu nie przewiduje się – generator nie tworzy już pliku do audytu. Kolejność przeliczenia: `scal_fragmenty_wskazan.py --zapisz` (raz),
   `wskazania_chpl.py --przelicz`, `decyzje_icd10.py`, `ankiety_wskazan.py`.
 - Korekta własna: W54286890e1 (nadciśnienie u dzieci „od 6 do 18 lat”) – `wiek_max` 17, bo wiek liczony w ukończonych latach. Brak odpowiedzi nie blokuje wyniku, gdy warunek jest już
 rozstrzygnięty – tak jak w gabinecie.

@@ -38,7 +38,7 @@ Budowa jak w RefundLek: cienka powłoka WinForms + WebView2 (.NET 10) i wspólny
    ```
    Wynik: `SymulatorERecepty\bin\Publikacja\jeden-plik\SymulatorERecepty.exe`.
 4. Instalator: otwórz `instalator/SymulatorERecepty.iss` w Inno Setup 6 → Build → Compile.
-   Wynik: `instalator\wynik\SymulatorERecepty-0.6-instalator.exe` (instaluje się bez uprawnień
+   Wynik: `instalator\wynik\SymulatorERecepty-0.8-instalator.exe` (instaluje się bez uprawnień
    administratora, skrót w menu Start, odinstalowanie usuwa też pobrane dane).
 
 Po zmianie plików w `aplikacja/web` lub `wspolne` wystarczy zbudować program ponownie – są

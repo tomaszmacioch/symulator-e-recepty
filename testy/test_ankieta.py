@@ -87,6 +87,19 @@ with sync_playwright() as p:
     # uwagi z ChPL (zdania niebędące wskazaniem) przypięte do wskazań produktu
     n_uw_chpl = pg.evaluate("""stan.leki.filter(p => p.op.some(o => o.r && o.r.poz && o.r.poz.some(z => z.w.some(w => w.uw && w.uw.length)))).length""")
     print('produktów z uwagami ChPL:', n_uw_chpl); assert n_uw_chpl > 20
+    # tura 4 audytu: wiek z PESEL, DPP-4 tylko u dorosłych, rozdzielony deksametazon, pozostała jedna uwaga otwarta
+    t4 = pg.evaluate("""() => {
+      const T = stan.ankiety.t, z = s => Object.keys(T).find(k => k === s) || Object.keys(T).find(k => k.indexOf(s) === 0);
+      const bactrim = T[z('Leczenie i profilaktyka (pierwotna i wtórna) zapalenia płuc wywołanego przez Pneumocystis jirovecii u dorosłych i młodzieży, w szczególności u osób z ciężkimi zaburzeniami odporności')];
+      const dpp4 = T[z('W dwuskładnikowej terapii doustnej w skojarzeniu z metforminą w przypadku, gdy dieta i ćwiczenia fizyczne oraz stosowanie jedynie metforminy nie wystarczają do odpowiedniej kontroli glikemii')];
+      const covid = T[z('Choroba wywołana przez koronawirusa 2019')];
+      const kryp = T[z('Kryptokokoza u pacjentów bez')];
+      return [bactrim.q[2][4], dpp4.a[0], covid.a[0], covid.r.indexOf('U07.1') >= 0, kryp.r.join(' '),
+              !!z('Ciężkich chorób zakaźnych ze stanami toksycznymi'),
+              Object.values(T).filter(a => a.u && a.u.some(u => u.indexOf('P1: Nawias o kontynuacji') === 0)).length];
+    }""")
+    print('tura 4:', t4)
+    assert t4 == ['gt:12:l', 18, 12, True, 'B45', False, 1], t4
     bledy = [e for e in bledy if 'favicon' not in e and '404' not in e]
     print('BŁĘDY KONSOLI:', bledy)
     assert not bledy

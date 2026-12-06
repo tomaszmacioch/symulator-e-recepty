@@ -200,7 +200,7 @@
    "akcja": "zastap",
    "tekst": [
     "Reumatoidalne zapalenie stawów (jako leczenie wspomagające w stanach zaostrzenia)",
-    "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)"
+    "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia) – jako leczenie wspomagające w stanach zaostrzenia"
    ],
    "uzasadnienie": "Dwa wskazania; zastrzeżenie oporności dotyczy MIZS."
   },
@@ -630,9 +630,9 @@
   "We9d30793ef": {
    "akcja": "zastap",
    "tekst": [
-    "Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego), u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach"
+    "Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u dorosłych pacjentów, u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach: u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego: zmniejszanie śmiertelności w ostrej fazie zawału u pacjentów z klinicznymi objawami niewydolności serca przy rozpoczynaniu leczenia po upływie >48 godzin od ostrego zawału mięśnia sercowego)"
    ],
-   "uzasadnienie": "Jedno wskazanie rozbite na dwa rekordy."
+   "uzasadnienie": "Pełne brzmienie pkt 4.1 Ladinorm: u dorosłych, warunek kontroli ciśnienia ramiprylem i bisoprololem, rozwinięcie prewencji po zawale (audyt tura 4)."
   },
   "W64a2a1ff3e": {
    "akcja": "zastap",
@@ -773,7 +773,7 @@
    "akcja": "zastap",
    "tekst": [
     "Grzybice układowe: aspergiloza układowa i kandydoza układowa",
-    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+    "Kryptokokoza u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
     "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne"
    ],
    "uzasadnienie": "Warunek nieskuteczności I rzutu dotyczy kryptokokozy u pacjentów z osłabioną odpornością lub z zajęciem OUN (audyt)."
@@ -782,7 +782,7 @@
    "akcja": "zastap",
    "tekst": [
     "Grzybice układowe: aspergiloza układowa i kandydoza układowa",
-    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+    "Kryptokokoza u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
     "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne"
    ],
    "uzasadnienie": "Warunek nieskuteczności I rzutu dotyczy kryptokokozy u pacjentów z osłabioną odpornością lub z zajęciem OUN (audyt)."
@@ -790,7 +790,7 @@
   "Wbf795c4d6a": {
    "akcja": "zastap",
    "tekst": [
-    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+    "Kryptokokoza u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
     "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne"
    ],
    "uzasadnienie": "Jw."
@@ -879,9 +879,11 @@
    "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
   },
   "W464c56bb3b": {
-   "akcja": "prefiks",
-   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z ",
-   "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
+   "akcja": "zastap",
+   "tekst": [
+    "W dwuskładnikowej terapii doustnej w skojarzeniu z agonistą receptora aktywowanego przez proliferatory peroksysomów typu gamma (PPARγ) (tj. tiazolidynedionem), jeśli zastosowanie agonisty receptora PPARγ jest wskazane i kiedy stosowanie diety i ćwiczeń fizycznych w połączeniu z agonistą receptora PPARγ w monoterapii nie zapewnia odpowiedniej kontroli glikemii"
+   ],
+   "uzasadnienie": "Usunięty doklejony początek następnej pozycji („w trójskładnikowej terapii doustnej w skojarzeniu z”)."
   },
   "Wef9d08cd42": {
    "akcja": "prefiks",
@@ -1049,6 +1051,37 @@
   "W8d454482e5": {
    "akcja": "zostaw",
    "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  },
+  "W972c37228e": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zapobieganie zakażeniom grzybiczym u pacjentów dorosłych z przedłużającą się neutropenią (np. u pacjentów z nowotworami krwi, otrzymujących chemioterapię lub u pacjentów po przeszczepieniu krwiotwórczych komórek macierzystych)"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek „U pacjentów dorosłych w zapobieganiu następującym zakażeniom”."
+  },
+  "W31adac537b": {
+   "akcja": "zastap",
+   "tekst": [
+    "Ciężkie choroby zakaźne ze stanami toksycznymi (np. gruźlica, dur brzuszny) – wyłącznie w połączeniu z terapią przeciwinfekcyjną",
+    "Leczenie paliatywne nowotworów złośliwych",
+    "Choroba wywołana przez koronawirusa 2019 (COVID-19) u pacjentów dorosłych i młodzieży (w wieku 12 lat i starszych, o masie ciała wynoszącej co najmniej 40 kg), wymagających tlenoterapii"
+   ],
+   "uzasadnienie": "Trzy wskazania sklejone w jednym zdaniu (audyt tura 4)."
+  },
+  "W258340cd95": {
+   "akcja": "zastap",
+   "tekst": [
+    "Choroby o podłożu autoimmunologicznym (toczeń rumieniowaty układowy, ciężkie reumatoidalne zapalenie stawów, zapalenie skórno-mięśniowe, zapalenie wielomięśniowe, guzkowe zapalenie okołotętnicze, pęcherzyca zwyczajna, piodermia zgorzelinowa, autoimmunologiczna niedokrwistość hemolityczna, przewlekła oporna plamica małopłytkowa, autoimmunologiczne przewlekłe zapalenie wątroby), gdy choroby te są oporne na kortykosteroidy, kortykosteroidy są przeciwwskazane lub konieczne byłoby leczenie kortykosteroidami w dawkach powodujących ciężkie działania niepożądane"
+   ],
+   "uzasadnienie": "Odtworzone wskazanie nadrzędne z pkt 4.1 (lista chorób i warunki a–c)."
+  },
+  "Wc1581f0c7f": {
+   "akcja": "usun",
+   "uzasadnienie": "Warunki b–c włączone do wskazania nadrzędnego."
+  },
+  "Wfc8ffebd98": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Opis produktu, nie wskazanie."
   }
  },
  "dokumenty": {
@@ -1241,7 +1274,7 @@
     "Zesztywniające zapalenie stawów kręgosłupa – jako leczenie wspomagające w stanach zaostrzenia",
     "Łuszczycowe zapalenie stawów – jako leczenie wspomagające w stanach zaostrzenia",
     "Reumatoidalne zapalenie stawów – jako leczenie wspomagające w stanach zaostrzenia",
-    "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)",
+    "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia) – jako leczenie wspomagające w stanach zaostrzenia",
     "Ostre dnawe zapalenie stawów",
     "Pourazowe zapalenie kości i stawów",
     "Zapalenie błony maziowej u pacjentów z zapaleniem kości i stawów",

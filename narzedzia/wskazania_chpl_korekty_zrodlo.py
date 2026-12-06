@@ -18,7 +18,7 @@ a('W5164f24cdf', 'dolacz', lacznik='; ', uzasadnienie='Warunek rozpoczęcia (>48
 W['W7caf0b9f77']=dict(akcja='zastap', tekst=['Terapia zastępcza pierwotnej i wtórnej niewydolności kory nadnerczy w chorobie Addisona',
     'Leczenie zespołu nadnerczowo-płciowego z utratą soli'], uzasadnienie='Dwa niezależne wskazania w jednym zdaniu.')
 W['W35ecd8df8e']=dict(akcja='zastap', tekst=['Reumatoidalne zapalenie stawów (jako leczenie wspomagające w stanach zaostrzenia)',
-    'Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)'], uzasadnienie='Dwa wskazania; zastrzeżenie oporności dotyczy MIZS.')
+    'Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)'+' – jako leczenie wspomagające w stanach zaostrzenia'], uzasadnienie='Dwa wskazania; zastrzeżenie oporności dotyczy MIZS.')
 W['W19367fa8fc']=dict(akcja='zastap', tekst=['Endometrioza: leczenie objawów związanych z endometriozą i (lub) zmniejszenie ognisk endometriozy',
     'UWAGA: Danazol może być stosowany w skojarzeniu z leczeniem operacyjnym, a także, jako jedyny lek, u pacjentek, u których inne leczenie jest nieskuteczne.'],
     uzasadnienie='Niejednoznaczny zakres warunku nieskuteczności – przeniesiony do uwag, bez automatycznej kwalifikacji.')
@@ -73,7 +73,7 @@ W['W76853a9c70']=dict(akcja='zastap', tekst=['Złożony produkt leczniczy Telmiz
 W['W0f1d9e07fb']=dict(akcja='zastap', tekst=['KONTEKST: u dorosłych','Leczenie wszystkich postaci hiperurykemii, których nie można kontrolować dietą, w tym hiperurykemia wtórna różnego pochodzenia i powikłania kliniczne stanów przebiegających z hiperurykemią, zwłaszcza jawna dna moczanowa, nefropatia moczanowa oraz w celu rozpuszczenia złogów i zapobiegania powstawaniu kamieni moczanowych',
  'Leczenie nawracającej kamicy nerkowej z kamieniami nerkowymi o mieszanym składzie wapniowo-szczawianowym, z towarzyszącą hiperurykemią, gdy leczenie płynami, dietą i innymi sposobami okazało się nieskuteczne'], uzasadnienie='Dwa wskazania i nagłówek populacji.')
 W['Wbc55e31c7b']=dict(akcja='zastap', tekst=['KONTEKST: u dzieci i młodzieży','Wtórna hiperurykemia różnego pochodzenia'], uzasadnienie='Nagłówek populacji pediatrycznej (dotyczy też kolejnych pozycji).')
-W['We9d30793ef']=dict(akcja='zastap', tekst=['Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego), u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach'], uzasadnienie='Jedno wskazanie rozbite na dwa rekordy.')
+W['We9d30793ef']=dict(akcja='zastap', tekst=['Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u dorosłych pacjentów, u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach: u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego: zmniejszanie śmiertelności w ostrej fazie zawału u pacjentów z klinicznymi objawami niewydolności serca przy rozpoczynaniu leczenia po upływie >48 godzin od ostrego zawału mięśnia sercowego)'], uzasadnienie='Pełne brzmienie pkt 4.1 Ladinorm: u dorosłych, warunek kontroli ciśnienia ramiprylem i bisoprololem, rozwinięcie prewencji po zawale (audyt tura 4).')
 D['1455']=D['1456']=dict(wskazania=[
  'Zaostrzenie przewlekłej obturacyjnej choroby płuc wywołane przez bakterie Gram-ujemne (gdy użycie innych leków przeciwbakteryjnych powszechnie zalecanych do leczenia tych zakażeń uzna się za niewłaściwe)',
  'Zakażenia płucno-oskrzelowe w przebiegu mukowiscydozy lub rozstrzenie oskrzeli wywołane przez bakterie Gram-ujemne','Pozaszpitalne zapalenie płuc wywołane przez bakterie Gram-ujemne',
@@ -119,7 +119,7 @@ W['W6a55defe0e']=dict(akcja='zastap', tekst=['KONTEKST: ','Ostre zaostrzenie prz
 W['Wf9f5c09ce8']=dict(akcja='zastap', tekst=['KONTEKST: u dorosłych i młodzieży o masie ciała co najmniej 45 kg']+AZ+['Zapalenie cewki moczowej i szyjki macicy wywołane przez Chlamydia trachomatis',
  'Zapalenie cewki moczowej i szyjki macicy wywołane przez Neisseria gonorrhoeae, w skojarzeniu z innym odpowiednim lekiem przeciwbakteryjnym (np. ceftriaksonem)','KONTEKST: ',
  'Ostre zaostrzenie przewlekłego zapalenia oskrzeli u dorosłych'], uzasadnienie='Lista wskazań sklejona przez punktory (miękki dywiz).')
-KRY=['Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego',
+KRY=['Kryptokokoza u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego',   # tura 4: bez nawiasu o zapaleniu opon (sprzeczny z „bez zajęcia OUN”)
  'Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne']
 for i in ('W595bf92533','W6f8a50f10b'):
     W[i]=dict(akcja='zastap', tekst=['Grzybice układowe: aspergiloza układowa i kandydoza układowa']+KRY, uzasadnienie='Warunek nieskuteczności I rzutu dotyczy kryptokokozy u pacjentów z osłabioną odpornością lub z zajęciem OUN (audyt).')
@@ -179,7 +179,7 @@ D['2201']=dict(wskazania=[
  'Beryloza','Zespół Löfflera nie poddający się leczeniu innymi środkami','Zachłystowe zapalenie płuc','Objawowa sarkoidoza','Astma oskrzelowa',
  'Piorunująca lub rozsiana gruźlica płuc (z jednoczesnym leczeniem przeciwprątkowym)',
  'Zesztywniające zapalenie stawów kręgosłupa'+REU,'Łuszczycowe zapalenie stawów'+REU,'Reumatoidalne zapalenie stawów'+REU,
- 'Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)',
+ 'Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)'+REU,
  'Ostre dnawe zapalenie stawów','Pourazowe zapalenie kości i stawów','Zapalenie błony maziowej u pacjentów z zapaleniem kości i stawów','Ostre i podostre zapalenie kaletki maziowej',
  'Gruźlicze zapalenie opon mózgowo-rdzeniowych z blokiem podpajęczynówkowym (jednocześnie z leczeniem przeciwprątkowym)','Włośnica z zajęciem mięśnia sercowego lub układu nerwowego'],
  uwagi=['Zespół nadnerczowo-płciowy: leczenie stosuje się w celu zahamowania wirylizacji spowodowanej nadmiernym wytwarzaniem androgenów w nadnerczach; zaleca się podawanie sodu, u niektórych pacjentów może być konieczne także podawanie mineralokortykoidów.',
@@ -220,6 +220,20 @@ W['Wbbc0ce2aad']=dict(akcja='zastap', tekst=['Zakażenia narządów płciowych: 
 W['Wcab93455fd']=dict(akcja='zastap', tekst=['Zakażenia skóry, błony śluzowej lub oczu: grzybica skóry, łupież pstry, kandydoza jamy ustnej, grzybicze zakażenie rogówki'], uzasadnienie='Usunięte punktory „o”.')
 # --- przyjęte bez zmiany treści (uwaga audytu rozwiązana w ankiecie ręcznej)
 a('W48f239875c W93df12dcaa W11c999b3c1 W62b56c4b30 W6bfaf45ff0 W8d454482e5', 'zostaw', uzasadnienie='Treść wskazania poprawna; ankieta poprawiona ręcznie.')
+
+# ================= tura 4 audytu ankiet (06.12.2026) – naprawy źródeł z uwag otwartych
+W['W464c56bb3b']=dict(akcja='zastap', tekst=[DWU+'agonistą receptora aktywowanego przez proliferatory peroksysomów typu gamma (PPARγ) (tj. tiazolidynedionem), jeśli zastosowanie agonisty receptora PPARγ jest wskazane i kiedy stosowanie diety i ćwiczeń fizycznych w połączeniu z agonistą receptora PPARγ w monoterapii nie zapewnia odpowiedniej kontroli glikemii'],
+    uzasadnienie='Usunięty doklejony początek następnej pozycji („w trójskładnikowej terapii doustnej w skojarzeniu z”).')
+W['W972c37228e']=dict(akcja='zastap', tekst=['Zapobieganie zakażeniom grzybiczym u pacjentów dorosłych z przedłużającą się neutropenią (np. u pacjentów z nowotworami krwi, otrzymujących chemioterapię lub u pacjentów po przeszczepieniu krwiotwórczych komórek macierzystych)'],
+    uzasadnienie='Przywrócony nagłówek „U pacjentów dorosłych w zapobieganiu następującym zakażeniom”.')
+W['W31adac537b']=dict(akcja='zastap', tekst=['Ciężkie choroby zakaźne ze stanami toksycznymi (np. gruźlica, dur brzuszny) – wyłącznie w połączeniu z terapią przeciwinfekcyjną',
+    'Leczenie paliatywne nowotworów złośliwych',
+    'Choroba wywołana przez koronawirusa 2019 (COVID-19) u pacjentów dorosłych i młodzieży (w wieku 12 lat i starszych, o masie ciała wynoszącej co najmniej 40 kg), wymagających tlenoterapii'],
+    uzasadnienie='Trzy wskazania sklejone w jednym zdaniu (audyt tura 4).')
+W['W258340cd95']=dict(akcja='zastap', tekst=['Choroby o podłożu autoimmunologicznym (toczeń rumieniowaty układowy, ciężkie reumatoidalne zapalenie stawów, zapalenie skórno-mięśniowe, zapalenie wielomięśniowe, guzkowe zapalenie okołotętnicze, pęcherzyca zwyczajna, piodermia zgorzelinowa, autoimmunologiczna niedokrwistość hemolityczna, przewlekła oporna plamica małopłytkowa, autoimmunologiczne przewlekłe zapalenie wątroby), gdy choroby te są oporne na kortykosteroidy, kortykosteroidy są przeciwwskazane lub konieczne byłoby leczenie kortykosteroidami w dawkach powodujących ciężkie działania niepożądane'],
+    uzasadnienie='Odtworzone wskazanie nadrzędne z pkt 4.1 (lista chorób i warunki a–c).')
+a('Wc1581f0c7f', 'usun', uzasadnienie='Warunki b–c włączone do wskazania nadrzędnego.')
+a('Wfc8ffebd98', U, uzasadnienie='Opis produktu, nie wskazanie.')
 json.dump({'meta':{'opis':'Korekty podziału ChPL pkt 4.1 po audycie ankiet (06.12.2026)'},'wskazania':W,'dokumenty':D},
           open('narzedzia/wskazania_chpl_korekty.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print(len(W),'wskazań,',len(D),'dokumentów')

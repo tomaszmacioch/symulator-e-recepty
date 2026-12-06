@@ -375,6 +375,11 @@ WIEK_AUTO = [
     (re.compile(r'^Czy pacjent należy do populacji pediatrycznej \(nie ukończył (\d+) lat\)\?$'), 'lt', 'l'),
     (re.compile(r'^Czy pacjent (?:ma|jest w wieku) co najmniej (\d+) lat\?$'), 'ge', 'l'),
     (re.compile(r'^Czy pacjent nie ukończył (\d+) lat\?$'), 'lt', 'l'),
+    # tura 4
+    (re.compile(r'^Czy pacjent ma co najmniej (\d+) (?:miesiące|miesięcy) życia\?$'), 'ge', 'm'),
+    (re.compile(r'^Czy osoba otrzymująca szczepionkę ukończyła co najmniej (\d+) (?:miesiące|miesięcy) życia\?$'), 'ge', 'm'),
+    (re.compile(r'^Czy dziecko jest w wieku powyżej (\d+) (?:roku|lat)\?$'), 'gt', 'l'),
+    (re.compile(r'^Czy leczenie dotyczy dziecka w wieku powyżej (\d+) (?:roku|lat)(?: \(wiek >\d+ (?:rok|lata|lat)\))?\?$'), 'gt', 'l'),
 ]
 
 
@@ -401,8 +406,30 @@ liczba = lambda v: int(v) if str(v).strip().isdigit() else None
 reczne = collections.defaultdict(list)
 for x in csv.DictReader(open(P('narzedzia/ankiety_reczne.csv'), encoding='utf-8-sig'), delimiter=';'):
     reczne[x['id_wskazania']].append(x)
-# korekty własne po audycie: wiek w ukończonych latach z PESEL – „od 6 do 18 lat” w ChPL pediatrycznej = do 18. urodzin
+# --- tura 4 audytu (06.12.2026): ankiety 182 nowych brzmień; pierwszeństwo przed audytem 1 i generatorem (ręczne nadal wyżej)
+tura4 = collections.defaultdict(list)
+for x in csv.DictReader(open(P('narzedzia/ankiety_po_audycie_tura4.csv'), encoding='utf-8-sig'), delimiter=';'):
+    tura4[x['id_wskazania']].append(x)
+# naprawy źródeł po turze 4 zmieniły brzmienie (a więc ID) – ankieta przechodzi na nowe ID
+for stare, nowe in {'W8b32ce5870': 'W41fe0829f2',     # kryptokokoza bez nawiasu o zapaleniu opon
+                    'W819c03f28b': 'Wede0b2b4af'}.items():   # MIZS + „jako leczenie wspomagające w stanach zaostrzenia”
+    tura4[nowe] = tura4.pop(stare)
+# uwagi otwarte tury 4, które po wdrożeniu nadal pozostają nierozstrzygnięte (pozostałe – patrz narzedzia/wdrozenie_audytu_tura4.md)
+POZOSTAJA_OTWARTE = {('W9de81c2d29', 'A4-ROOT-ZAKRES-NAWIASU-PARENTERALNE')}
+uwagi4 = collections.defaultdict(list)
+for x in csv.DictReader(open(P('narzedzia/ankiety_uwagi_otwarte_tura4.csv'), encoding='utf-8-sig'), delimiter=';'):
+    if (x['id_wskazania'], x['regula']) in POZOSTAJA_OTWARTE:
+        uwagi4[x['id_wskazania']].append({'priorytet': x['priorytet'], 'ustalenie': x['problem'], 'zalecenie': x['zalecenie']})
+# dodatkowe pytania dopisywane koniunkcją do ankiety (kontekst nagłówka ChPL, którego nie ma w tekście wskazania)
+PYT_NLPZ = 'Czy nasilenie choroby wymaga leczenia glikokortykosteroidem i nie można stosować niesteroidowych leków przeciwzapalnych (NLPZ)?'
+DOPISZ_PYTANIE = {'Wc42e6d7f87': PYT_NLPZ, 'Wc2fcead2a6': PYT_NLPZ, 'W65e58a5d95': PYT_NLPZ,   # Medoxa: „inne zapalenia stawów…”
+                  'Wede0b2b4af': 'Czy lek ma być stosowany jako leczenie wspomagające w stanie zaostrzenia choroby?'}
+# korekty własne po audycie: wiek w ukończonych latach z PESEL – „od 6 do 18 lat” w ChPL pediatrycznej = do 18. urodzin;
+# DPP-4 (sytagliptyna, wildagliptyna) – wskazane wyłącznie u dorosłych (tura 4: brak nadrzędnej populacji we fragmentach)
 KOREKTY_PO_AUDYCIE = {'W54286890e1': {'wiek_max': 17}}
+for i in '''W6c61795b9f Wf3143d1fb9 Wf70d024f21 Wa4f59473b0 W880d27c0d9 Wc261ffc7bf W6bad539854 W52678e48ba W7753b633b5
+            W6f3bb17ae3 W85a6ad4f63 W1b36ca6ea4 W11846f7441 W30880a868f'''.split():
+    KOREKTY_PO_AUDYCIE[i] = {'wiek_min': 18}
 for a in ankiety:
     if a['id'] in zmienione and a['id'] in audyt:
         w = audyt[a['id']]
@@ -413,12 +440,17 @@ for a in ankiety:
         a['logika'] = w[0]['logika'] or '(bez pytań)'
         a['auto'] = {'wiek_min': liczba(w[0]['wiek_min']), 'wiek_max': liczba(w[0]['wiek_max']), 'plec': w[0]['plec']}
         a['zrodlo_ankiety'] = 'audyt 06.12.2026'
-        a['auto'].update(KOREKTY_PO_AUDYCIE.get(a['id'], {}))
     a['uwagi'] = uwagi.get(a['id'], [])
-    if a['id'] not in audyt and a['id'] not in reczne and (a['rozpoznanie'] or a['pytania']):
-        a['uwagi'] = [{'priorytet': 'P2', 'ustalenie': 'Nowe brzmienie wskazania po korekcie podziału (06.12.2026) – ankieta wygenerowana automatycznie, jeszcze nieaudytowana.',
-                       'zalecenie': 'Do kolejnej tury audytu (narzedzia/ankiety_nowe_do_audytu.csv).'}]
-        a['nowe'] = True
+    if a['id'] in tura4:
+        w = tura4[a['id']]
+        a['pytania'] = [{'id': x['pytanie_id'], 'tresc': x['pytanie'], 'oczekiwana': 'TAK', 'fragment': '', 'grupa': ''} for x in w if x['pytanie_id']]
+        a['grupy'] = {}
+        a['logika'] = w[0]['logika'] or '(bez pytań)'
+        a['auto'] = {'wiek_min': liczba(w[0]['wiek_min']), 'wiek_max': liczba(w[0]['wiek_max']), 'plec': w[0]['plec']}
+        a['zrodlo_ankiety'] = 'audyt tura 4 06.12.2026'
+        a['uwagi'] = uwagi4.get(a['id'], [])
+    elif a['id'] not in audyt and a['id'] not in reczne and (a['rozpoznanie'] or a['pytania']):
+        a['nowe'] = True                      # bez audytu i bez ankiety ręcznej – tylko do statystyki
     if a['id'] in reczne:                     # ankiety ręczne po weryfikacji uwag P0 (06.12.2026) – mają pierwszeństwo
         w = reczne[a['id']]
         a['pytania'] = [{'id': x['pytanie_id'], 'tresc': x['pytanie'], 'oczekiwana': 'TAK', 'fragment': '', 'grupa': ''} for x in w if x['pytanie_id']]
@@ -429,6 +461,11 @@ for a in ankiety:
         a['uwagi'] = [u for u in a['uwagi'] if u['priorytet'] != 'P0']
         if w[0]['logika'] == 'BEZ_ANKIETY':
             a['rozpoznanie'], a['cel'] = [], []
+    a['auto'].update(KOREKTY_PO_AUDYCIE.get(a['id'], {}))
+    if a['id'] in DOPISZ_PYTANIE and a['pytania']:
+        n = 'P%d' % (max(int(p['id'][1:]) for p in a['pytania'] if p['id'][1:].isdigit()) + 1)
+        a['pytania'].append({'id': n, 'tresc': DOPISZ_PYTANIE[a['id']], 'oczekiwana': 'TAK', 'fragment': '', 'grupa': ''})
+        a['logika'] = n if a['logika'] in ('', '(bez pytań)') else ('%s ∧ %s' if re.fullmatch(r'[¬(]*P\d+\)*|P\d+( ∧ P\d+)*', a['logika']) else '(%s) ∧ %s') % (a['logika'], n)
     for p in a['pytania']:
         spec = wiek_auto(p['tresc'])
         if spec:
@@ -446,16 +483,6 @@ kontekst = collections.defaultdict(dict)
 for c in dane.get('kontekst_produktu', []):
     kontekst[c['produkt']][c['tekst']] = [x['kod'] for x in c['dopasowania']]
 
-with open(P('narzedzia/ankiety_nowe_do_audytu.csv'), 'w', encoding='utf-8-sig', newline='') as f:
-    nw = csv.writer(f, delimiter=';')
-    nw.writerow(['id_wskazania', 'zrodlo', 'rozpoznanie', 'cel_profilaktyki', 'wiek_min', 'wiek_max', 'plec', 'logika', 'pytanie_id', 'pytanie', 'tekst'])
-    for a in ankiety:
-        if a.get('nowe'):
-            for q in (a['pytania'] or [{'id': '', 'tresc': ''}]):
-                nw.writerow([a['id'], ','.join(a['zrodla']), ' '.join(x['kod'] for x in a['rozpoznanie']), ' '.join(x['kod'] for x in a['cel']),
-                             a['auto']['wiek_min'] if a['auto']['wiek_min'] is not None else '', a['auto']['wiek_max'] if a['auto']['wiek_max'] is not None else '',
-                             a['auto']['plec'], a['logika'], q['id'], q['tresc'], a['tekst']])
-
 stat = collections.Counter()
 for a in ankiety:
     stat['z_pytaniami' if a['pytania'] else 'bez_pytan'] += 1
@@ -463,6 +490,7 @@ for a in ankiety:
     stat['profilaktyka_rozpoznanie_pacjenta'] += bool(a['cel'])
     stat['wiek_auto'] += a['auto']['wiek_min'] is not None or a['auto']['wiek_max'] is not None
     stat['pytan'] += len(a['pytania'])
+    stat['bez_audytu'] += bool(a.get('nowe'))
 meta = {'schemat': 'ankiety-wskazan/1', 'wskazan': len(ankiety), 'statystyka': dict(stat),
         'opis': __doc__.split('Wejście:')[0].strip()}
 

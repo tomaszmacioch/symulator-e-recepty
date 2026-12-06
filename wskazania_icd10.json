@@ -2,15 +2,15 @@
  "meta": {
   "schemat": "icd10-dopasowania/1",
   "slownik": "ICD-10-2008-PL v7",
-  "wskazan": 2301,
+  "wskazan": 2299,
   "metody": {
-   "leksykon": 1978,
+   "leksykon": 1976,
    "kod_w_tekscie": 11,
    "odeslanie_chpl": 1,
-   "brak": 118,
-   "korekta": 179,
+   "brak": 115,
+   "korekta": 182,
    "nazwa_icd": 14,
-   "brak_po_kontekscie": 118
+   "brak_po_kontekscie": 115
   },
   "kontekst_produktu": 0,
   "opis_metod": "Kolumna „glowne” = 1: rozpoznanie główne wskazania (pierwsze pojęcie w części tekstu i pojęcia złączone z nim\n  spójnikami); 0: pojęcie z dalszej części (kryteria, choroby współistniejące) – do wglądu, nie do oceny zgodności.\n  kod_w_tekscie      – kody ICD-10 wpisane w treść wskazania (pewność 1.0)\n  leksykon           – pojęcie z narzedzia/leksykon_icd10.csv (pewność z leksykonu, 0.4–0.9)\n  nazwa_icd          – wszystkie znaczące wyrazy nazwy kodu ICD-10 występują w tekście (0.5)\n  kontekst_produktu  – fragment ChPL bez własnego rozpoznania (np. „W skojarzeniu z metforminą…”) dziedziczy\n                       kody z pozostałych wskazań tego samego produktu (0.3; wiersz z id_produktu)\n  odeslanie_chpl     – „We wszystkich zarejestrowanych wskazaniach” – kody wynikają ze wskazań ChPL produktu\n  brak               – nie znaleziono kodu"
@@ -12530,40 +12530,24 @@
      "nazwa": "Choroba naczyń obwodowych, nieokreślona"
     },
     {
-     "kod": "I63",
-     "metoda": "leksykon",
-     "fragment": "udar mózgu",
+     "kod": "I20",
+     "metoda": "korekta",
+     "fragment": "",
      "pew": 0.9,
-     "pojecie": "udar mózgu",
-     "linia_leksykonu": 45,
-     "poz": 114,
      "glowne": true,
      "rola": "rozpoznanie",
-     "nazwa": "Zawał mózgu"
+     "pojecie": "Choroba wieńcowa (CAD) obok PAD",
+     "nazwa": "Choroba niedokrwienna serca"
     },
     {
-     "kod": "I64",
-     "metoda": "leksykon",
-     "fragment": "udar mózgu",
+     "kod": "I25",
+     "metoda": "korekta",
+     "fragment": "",
      "pew": 0.9,
-     "pojecie": "udar mózgu",
-     "linia_leksykonu": 45,
-     "poz": 114,
      "glowne": true,
      "rola": "rozpoznanie",
-     "nazwa": "Udar mózgu, nieokreślony jako krwotoczny lub zawałowy"
-    },
-    {
-     "kod": "I50",
-     "metoda": "leksykon",
-     "fragment": "niewydolność serca",
-     "pew": 0.9,
-     "pojecie": "niewydolność serca",
-     "linia_leksykonu": 19,
-     "poz": 238,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Niewydolność serca"
+     "pojecie": "Choroba wieńcowa (CAD) obok PAD",
+     "nazwa": "Przewlekła choroba niedokrwienna serca"
     }
    ]
   },
@@ -23561,28 +23545,14 @@
      "nazwa": "Biegunka i zapalenie żołądkowo-jelitowe o przypuszczalnie zakaźnej etiologii"
     },
     {
-     "kod": "K52.9",
-     "metoda": "leksykon",
-     "fragment": "biegunki",
-     "pew": 0.8,
-     "pojecie": "biegunka",
-     "linia_leksykonu": 262,
-     "poz": 53,
+     "kod": "A00-A09",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
      "glowne": true,
      "rola": "rozpoznanie",
-     "nazwa": "Niezakaźne zapalenie żołądka, jelita cienkiego i okrężnicy, nieokreślone"
-    },
-    {
-     "kod": "K59.1",
-     "metoda": "leksykon",
-     "fragment": "biegunki",
-     "pew": 0.8,
-     "pojecie": "biegunka",
-     "linia_leksykonu": 262,
-     "poz": 53,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Biegunka czynnościowa"
+     "pojecie": "Zakaźne choroby jelit",
+     "nazwa": "Choroby zakaźne jelit"
     }
    ]
   },
@@ -23597,18 +23567,6 @@
    ],
    "dopasowania": [
     {
-     "kod": "J12-J18",
-     "metoda": "leksykon",
-     "fragment": "zapalenia płuc",
-     "pew": 0.9,
-     "pojecie": "zapalenie płuc",
-     "linia_leksykonu": 218,
-     "poz": 45,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "zakres J12-J18"
-    },
-    {
      "kod": "B59",
      "metoda": "leksykon",
      "fragment": "Pneumocystis",
@@ -23616,8 +23574,8 @@
      "pojecie": "pneumocystoza",
      "linia_leksykonu": 374,
      "poz": 77,
-     "glowne": false,
-     "rola": "",
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Pneumocystoza (J17.3*)"
     }
    ]
@@ -23660,18 +23618,6 @@
    ],
    "dopasowania": [
     {
-     "kod": "J12-J18",
-     "metoda": "leksykon",
-     "fragment": "zapalenia płuc",
-     "pew": 0.9,
-     "pojecie": "zapalenie płuc",
-     "linia_leksykonu": 218,
-     "poz": 45,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "zakres J12-J18"
-    },
-    {
      "kod": "B59",
      "metoda": "leksykon",
      "fragment": "Pneumocystis",
@@ -23679,8 +23625,8 @@
      "pojecie": "pneumocystoza",
      "linia_leksykonu": 374,
      "poz": 77,
-     "glowne": false,
-     "rola": "",
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Pneumocystoza (J17.3*)"
     }
    ]
@@ -26450,18 +26396,6 @@
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Przewlekłe zapalenie zatok"
-    },
-    {
-     "kod": "J33",
-     "metoda": "leksykon",
-     "fragment": "przewlekłego zapalenia zatok",
-     "pew": 0.9,
-     "pojecie": "przewlekłe zapalenie zatok / polipy nosa",
-     "linia_leksykonu": 225,
-     "poz": 12,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Polip nosa"
     },
     {
      "kod": "A49",
@@ -29539,11 +29473,11 @@
    ]
   },
   {
-   "id": "W819c03f28b",
+   "id": "Wede0b2b4af",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)",
+   "tekst": "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia) – jako leczenie wspomagające w stanach zaostrzenia",
    "produkty": [
     "100016802",
     "100022010",
@@ -29553,28 +29487,14 @@
    ],
    "dopasowania": [
     {
-     "kod": "M05",
-     "metoda": "leksykon",
-     "fragment": "reumatoidalne zapalenie stawów",
+     "kod": "M08",
+     "metoda": "korekta",
+     "fragment": "",
      "pew": 0.9,
-     "pojecie": "reumatoidalne zapalenie stawów",
-     "linia_leksykonu": 494,
-     "poz": 12,
      "glowne": true,
      "rola": "rozpoznanie",
-     "nazwa": "Serododatnie reumatoidalne zapalenie stawów"
-    },
-    {
-     "kod": "M06",
-     "metoda": "leksykon",
-     "fragment": "reumatoidalne zapalenie stawów",
-     "pew": 0.9,
-     "pojecie": "reumatoidalne zapalenie stawów",
-     "linia_leksykonu": 494,
-     "poz": 12,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Inne reumatoidalne zapalenia stawów"
+     "pojecie": "Młodzieńcze zapalenie stawów",
+     "nazwa": "Młodzieńcze zapalenie stawów"
     }
    ]
   },
@@ -32075,28 +31995,14 @@
    ],
    "dopasowania": [
     {
-     "kod": "I30",
-     "metoda": "leksykon",
-     "fragment": "zapalenie mięśnia sercowego",
+     "kod": "I01.2",
+     "metoda": "korekta",
+     "fragment": "",
      "pew": 0.9,
-     "pojecie": "zapalenie mięśnia sercowego/osierdzia",
-     "linia_leksykonu": 34,
-     "poz": 15,
      "glowne": true,
      "rola": "rozpoznanie",
-     "nazwa": "Ostre zapalenie osierdzia"
-    },
-    {
-     "kod": "I40",
-     "metoda": "leksykon",
-     "fragment": "zapalenie mięśnia sercowego",
-     "pew": 0.9,
-     "pojecie": "zapalenie mięśnia sercowego/osierdzia",
-     "linia_leksykonu": 34,
-     "poz": 15,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Ostre zapalenie mięśnia sercowego"
+     "pojecie": "Ostre reumatyczne zapalenie mięśnia sercowego",
+     "nazwa": "Ostre reumatyczne zapalenie mięśnia sercowego"
     }
    ]
   },
@@ -38323,18 +38229,6 @@
    ],
    "dopasowania": [
     {
-     "kod": "L00-L08",
-     "metoda": "leksykon",
-     "fragment": "Zakażenia skóry",
-     "pew": 0.9,
-     "pojecie": "zakażenia skóry i tkanek miękkich",
-     "linia_leksykonu": 402,
-     "poz": 0,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Zakażenia skóry i tkanki podskórnej"
-    },
-    {
      "kod": "B35",
      "metoda": "leksykon",
      "fragment": "grzybica skóry",
@@ -38342,8 +38236,8 @@
      "pojecie": "grzybica skóry i paznokci",
      "linia_leksykonu": 364,
      "poz": 42,
-     "glowne": false,
-     "rola": "",
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Grzybica skóry"
     },
     {
@@ -38354,8 +38248,8 @@
      "pojecie": "łupież pstry",
      "linia_leksykonu": 365,
      "poz": 58,
-     "glowne": false,
-     "rola": "",
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Łupież pstry"
     },
     {
@@ -38366,8 +38260,8 @@
      "pojecie": "kandydoza jamy ustnej/przełyku",
      "linia_leksykonu": 367,
      "poz": 72,
-     "glowne": false,
-     "rola": "",
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Zapalenie jamy ustnej wywołane przez Candida"
     },
     {
@@ -38439,18 +38333,18 @@
      "pojecie": "kandydoza",
      "linia_leksykonu": 366,
      "poz": 42,
-     "glowne": false,
-     "rola": "",
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Kandydoza"
     }
    ]
   },
   {
-   "id": "W8b32ce5870",
+   "id": "W41fe0829f2",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+   "tekst": "Kryptokokoza u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
    "produkty": [
     "100049902",
     "100122527",
@@ -38468,42 +38362,6 @@
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Kryptokokoza"
-    },
-    {
-     "kod": "G00-G03",
-     "metoda": "leksykon",
-     "fragment": "zapalenie opon mózgowo",
-     "pew": 0.9,
-     "pojecie": "zapalenie opon mózgowo-rdzeniowych",
-     "linia_leksykonu": 400,
-     "poz": 33,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "zakres G00-G03"
-    },
-    {
-     "kod": "A39",
-     "metoda": "leksykon",
-     "fragment": "zapalenie opon mózgowo",
-     "pew": 0.9,
-     "pojecie": "zapalenie opon mózgowo-rdzeniowych",
-     "linia_leksykonu": 400,
-     "poz": 33,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Zakażenie wywołane przez Neisseria meningitidis"
-    },
-    {
-     "kod": "A87",
-     "metoda": "leksykon",
-     "fragment": "zapalenie opon mózgowo",
-     "pew": 0.9,
-     "pojecie": "zapalenie opon mózgowo-rdzeniowych",
-     "linia_leksykonu": 400,
-     "poz": 33,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Wirusowe zapalenie opon mózgowo-rdzeniowych"
     }
    ]
   },
@@ -38530,42 +38388,6 @@
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Kryptokokoza"
-    },
-    {
-     "kod": "G00-G03",
-     "metoda": "leksykon",
-     "fragment": "zapalenie opon mózgowo",
-     "pew": 0.9,
-     "pojecie": "zapalenie opon mózgowo-rdzeniowych",
-     "linia_leksykonu": 400,
-     "poz": 33,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "zakres G00-G03"
-    },
-    {
-     "kod": "A39",
-     "metoda": "leksykon",
-     "fragment": "zapalenie opon mózgowo",
-     "pew": 0.9,
-     "pojecie": "zapalenie opon mózgowo-rdzeniowych",
-     "linia_leksykonu": 400,
-     "poz": 33,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Zakażenie wywołane przez Neisseria meningitidis"
-    },
-    {
-     "kod": "A87",
-     "metoda": "leksykon",
-     "fragment": "zapalenie opon mózgowo",
-     "pew": 0.9,
-     "pojecie": "zapalenie opon mózgowo-rdzeniowych",
-     "linia_leksykonu": 400,
-     "poz": 33,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Wirusowe zapalenie opon mózgowo-rdzeniowych"
     }
    ]
   },
@@ -43892,6 +43714,16 @@
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Rzeżączka"
+    },
+    {
+     "kod": "N45",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Zapalenie jądra i najądrza (gonokoki tylko przykładem)",
+     "nazwa": "Zapalenie jądra i zapalenie najądrza"
     }
    ]
   },
@@ -43916,6 +43748,36 @@
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Rzeżączka"
+    },
+    {
+     "kod": "N70",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroba zapalna miednicy mniejszej",
+     "nazwa": "Zapalenie jajowodów i jajników"
+    },
+    {
+     "kod": "N71",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroba zapalna miednicy mniejszej",
+     "nazwa": "Choroby zapalne macicy, z wyłączeniem szyjki"
+    },
+    {
+     "kod": "N73",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroba zapalna miednicy mniejszej",
+     "nazwa": "Inne choroby zapalne miednicy u kobiet"
     }
    ]
   },
@@ -45596,18 +45458,6 @@
      "glowne": false,
      "rola": "",
      "nazwa": "Paciorkowce i gronkowce jako przyczyna chorób sklasyfikowanych w innych rozdziałach"
-    },
-    {
-     "kod": "I00-I02",
-     "metoda": "leksykon",
-     "fragment": "gorączce reumatycznej",
-     "pew": 0.9,
-     "pojecie": "gorączka reumatyczna",
-     "linia_leksykonu": 36,
-     "poz": 210,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Ostra choroba reumatyczna"
     }
    ]
   },
@@ -61325,6 +61175,16 @@
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Inne reumatoidalne zapalenia stawów"
+    },
+    {
+     "kod": "M08",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Młodzieńcze zapalenie stawów",
+     "nazwa": "Młodzieńcze zapalenie stawów"
     }
    ]
   },
@@ -61567,52 +61427,14 @@
    ],
    "dopasowania": [
     {
-     "kod": "M00-M25",
-     "metoda": "leksykon",
-     "fragment": "reumatyczne",
-     "pew": 0.6,
-     "pojecie": "zapalenie stawów / choroby reumatyczne",
-     "linia_leksykonu": 499,
-     "poz": 6,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Artropatie"
-    },
-    {
-     "kod": "M79.0",
-     "metoda": "leksykon",
-     "fragment": "reumatyczne",
-     "pew": 0.6,
-     "pojecie": "zapalenie stawów / choroby reumatyczne",
-     "linia_leksykonu": 499,
-     "poz": 6,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Reumatyzm, nieokreślony"
-    },
-    {
-     "kod": "I30",
-     "metoda": "leksykon",
-     "fragment": "zapalenie mięśnia sercowego",
+     "kod": "I01.2",
+     "metoda": "korekta",
+     "fragment": "",
      "pew": 0.9,
-     "pojecie": "zapalenie mięśnia sercowego/osierdzia",
-     "linia_leksykonu": 34,
-     "poz": 18,
      "glowne": true,
      "rola": "rozpoznanie",
-     "nazwa": "Ostre zapalenie osierdzia"
-    },
-    {
-     "kod": "I40",
-     "metoda": "leksykon",
-     "fragment": "zapalenie mięśnia sercowego",
-     "pew": 0.9,
-     "pojecie": "zapalenie mięśnia sercowego/osierdzia",
-     "linia_leksykonu": 34,
-     "poz": 18,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Ostre zapalenie mięśnia sercowego"
+     "pojecie": "Ostre reumatyczne zapalenie mięśnia sercowego",
+     "nazwa": "Ostre reumatyczne zapalenie mięśnia sercowego"
     }
    ]
   },
@@ -68714,37 +68536,148 @@
    ]
   },
   {
-   "id": "Wfc8ffebd98",
+   "id": "Wade3704305",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "Produkt leczniczy Azathioprine VIS jest lekiem immunosupresyjnym. Stosowany jest w monoterapii lub częściej w skojarzeniu z innymi lekami (zazwyczaj kortykosteroidami)",
+   "tekst": "Choroby o podłożu autoimmunologicznym (toczeń rumieniowaty układowy, ciężkie reumatoidalne zapalenie stawów, zapalenie skórno-mięśniowe, zapalenie wielomięśniowe, guzkowe zapalenie okołotętnicze, pęcherzyca zwyczajna, piodermia zgorzelinowa, autoimmunologiczna niedokrwistość hemolityczna, przewlekła oporna plamica małopłytkowa, autoimmunologiczne przewlekłe zapalenie wątroby), gdy choroby te są oporne na kortykosteroidy, kortykosteroidy są przeciwwskazane lub konieczne byłoby leczenie kortykosteroidami w dawkach powodujących ciężkie działania niepożądane",
    "produkty": [
     "100247341"
    ],
-   "dopasowania": []
-  },
-  {
-   "id": "W258340cd95",
-   "zrodla": [
-    "chpl"
-   ],
-   "tekst": "Choroby te są oporne na kortykosteroidy",
-   "produkty": [
-    "100247341"
-   ],
-   "dopasowania": []
-  },
-  {
-   "id": "Wc1581f0c7f",
-   "zrodla": [
-    "chpl"
-   ],
-   "tekst": "Kortykosteroidy są przeciwwskazane, lub konieczne byłoby leczenie kortykosteroidami w dawkach powodujących ciężkie działania niepożądane",
-   "produkty": [
-    "100247341"
-   ],
-   "dopasowania": []
+   "dopasowania": [
+    {
+     "kod": "M32",
+     "metoda": "leksykon",
+     "fragment": "toczeń rumieniowaty układowy",
+     "pew": 0.9,
+     "pojecie": "toczeń rumieniowaty układowy",
+     "linia_leksykonu": 504,
+     "poz": 39,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "nazwa": "Toczeń rumieniowaty układowy"
+    },
+    {
+     "kod": "M05",
+     "metoda": "leksykon",
+     "fragment": "reumatoidalne zapalenie stawów",
+     "pew": 0.9,
+     "pojecie": "reumatoidalne zapalenie stawów",
+     "linia_leksykonu": 494,
+     "poz": 77,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "nazwa": "Serododatnie reumatoidalne zapalenie stawów"
+    },
+    {
+     "kod": "M06",
+     "metoda": "leksykon",
+     "fragment": "reumatoidalne zapalenie stawów",
+     "pew": 0.9,
+     "pojecie": "reumatoidalne zapalenie stawów",
+     "linia_leksykonu": 494,
+     "poz": 77,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "nazwa": "Inne reumatoidalne zapalenia stawów"
+    },
+    {
+     "kod": "M33",
+     "metoda": "leksykon",
+     "fragment": "zapalenie skórno-mięśniowe",
+     "pew": 0.9,
+     "pojecie": "zapalenie skórno-mięśniowe / wielomięśniowe",
+     "linia_leksykonu": 507,
+     "poz": 109,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "nazwa": "Zapalenie skórno-wielomięśniowe"
+    },
+    {
+     "kod": "L10",
+     "metoda": "leksykon",
+     "fragment": "pęcherzyca",
+     "pew": 0.9,
+     "pojecie": "pęcherzyca",
+     "linia_leksykonu": 546,
+     "poz": 196,
+     "glowne": false,
+     "rola": "",
+     "nazwa": "Pęcherzyca"
+    },
+    {
+     "kod": "D55-D59",
+     "metoda": "leksykon",
+     "fragment": "niedokrwistość hemolityczna",
+     "pew": 0.9,
+     "pojecie": "niedokrwistość hemolityczna",
+     "linia_leksykonu": 140,
+     "poz": 261,
+     "glowne": false,
+     "rola": "",
+     "nazwa": "Niedokrwistości hemolityczne"
+    },
+    {
+     "kod": "M30.0",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroby autoimmunologiczne wymienione w pkt 4.1 (azatiopryna)",
+     "nazwa": "Guzkowe zapalenie tętnic"
+    },
+    {
+     "kod": "L10.0",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroby autoimmunologiczne wymienione w pkt 4.1 (azatiopryna)",
+     "nazwa": "Pęcherzyca zwykła"
+    },
+    {
+     "kod": "L88",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroby autoimmunologiczne wymienione w pkt 4.1 (azatiopryna)",
+     "nazwa": "Ropne zgorzelinowe zapalenie skóry"
+    },
+    {
+     "kod": "D59.1",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroby autoimmunologiczne wymienione w pkt 4.1 (azatiopryna)",
+     "nazwa": "Inne niedokrwistości autoimmunohemolityczne"
+    },
+    {
+     "kod": "D69.3",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroby autoimmunologiczne wymienione w pkt 4.1 (azatiopryna)",
+     "nazwa": "Samoistna plamica małopłytkowa"
+    },
+    {
+     "kod": "K75.4",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Choroby autoimmunologiczne wymienione w pkt 4.1 (azatiopryna)",
+     "nazwa": "Autoimmunologiczne zapalenie wątroby"
+    }
+   ]
   },
   {
    "id": "Waa6096950c",
@@ -70125,6 +70058,26 @@
      "glowne": false,
      "rola": "",
      "nazwa": "Choroba niedokrwienna serca"
+    },
+    {
+     "kod": "I20",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Stabilna choroba wieńcowa (także bez nadciśnienia)",
+     "nazwa": "Choroba niedokrwienna serca"
+    },
+    {
+     "kod": "I25",
+     "metoda": "korekta",
+     "fragment": "",
+     "pew": 0.9,
+     "glowne": true,
+     "rola": "rozpoznanie",
+     "pojecie": "Stabilna choroba wieńcowa (także bez nadciśnienia)",
+     "nazwa": "Przewlekła choroba niedokrwienna serca"
     }
    ]
   },
@@ -76642,26 +76595,38 @@
    ]
   },
   {
-   "id": "Wc42133a7ea",
+   "id": "Wcc6a90f527",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "Zakażenia grzybicze u pacjentów z przedłużającą się neutropenią [(np. u pacjentów z nowotworami krwi, otrzymujących chemioterapię lub u pacjentów po przeszczepieniu krwiotwórczych komórek macierzystych]",
+   "tekst": "Zapobieganie zakażeniom grzybiczym u pacjentów dorosłych z przedłużającą się neutropenią (np. u pacjentów z nowotworami krwi, otrzymujących chemioterapię lub u pacjentów po przeszczepieniu krwiotwórczych komórek macierzystych)",
    "produkty": [
     "100351096",
     "100351104"
    ],
    "dopasowania": [
     {
+     "kod": "Z29.2",
+     "metoda": "leksykon",
+     "fragment": "Zapobieganie zakażeniom",
+     "pew": 0.6,
+     "pojecie": "chemioprofilaktyka zakażeń",
+     "linia_leksykonu": 626,
+     "poz": 0,
+     "glowne": false,
+     "rola": "cel_profilaktyki",
+     "nazwa": "Inna chemioterapia profilaktyczna"
+    },
+    {
      "kod": "B35-B49",
      "metoda": "leksykon",
-     "fragment": "Zakażenia grzybicze",
+     "fragment": "zakażeniom grzybiczym",
      "pew": 0.8,
      "pojecie": "grzybice",
      "linia_leksykonu": 373,
-     "poz": 0,
-     "glowne": true,
-     "rola": "rozpoznanie",
+     "poz": 13,
+     "glowne": false,
+     "rola": "cel_profilaktyki",
      "nazwa": "Grzybice"
     },
     {
@@ -76671,9 +76636,9 @@
      "pew": 0.9,
      "pojecie": "neutropenia",
      "linia_leksykonu": 144,
-     "poz": 52,
-     "glowne": false,
-     "rola": "",
+     "poz": 77,
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "Agranulocytoza"
     },
     {
@@ -76683,7 +76648,7 @@
      "pew": 0.6,
      "pojecie": "nowotwory złośliwe",
      "linia_leksykonu": 164,
-     "poz": 116,
+     "poz": 140,
      "glowne": false,
      "rola": "",
      "nazwa": "Nowotwory złośliwe"
@@ -76695,7 +76660,7 @@
      "pew": 0.8,
      "pojecie": "przeszczepienie narządu / immunosupresja",
      "linia_leksykonu": 589,
-     "poz": 146,
+     "poz": 170,
      "glowne": false,
      "rola": "",
      "nazwa": "Stan po przeszczepieniu narządu lub tkanki"
@@ -80283,7 +80248,9 @@
    "tekst": "Leczenie paliatywne nowotworów złośliwych",
    "produkty": [
     "100386670",
-    "100386686"
+    "100386686",
+    "100459163",
+    "100459170"
    ],
    "dopasowania": [
     {
@@ -82307,15 +82274,16 @@
    ]
   },
   {
-   "id": "W10995e1490",
+   "id": "W6c61795b9f",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z agonistą receptora aktywowanego przez proliferatory peroksysomów typu gamma (PPAR) (tj. tiazolidynedionem), jeśli zastosowanie agonisty receptora PPAR jest wskazane i kiedy stosowanie diety i ćwiczeń fizycznych w połączeniu z agonistą receptora PPAR w monoterapii nie zapewnia odpowiedniej kontroli glikemii. w trójskładnikowej terapii doustnej w skojarzeniu z",
+   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z agonistą receptora aktywowanego przez proliferatory peroksysomów typu gamma (PPARγ) (tj. tiazolidynedionem), jeśli zastosowanie agonisty receptora PPARγ jest wskazane i kiedy stosowanie diety i ćwiczeń fizycznych w połączeniu z agonistą receptora PPARγ w monoterapii nie zapewnia odpowiedniej kontroli glikemii",
    "produkty": [
     "100412627",
     "100412633",
-    "100447086"
+    "100447086",
+    "100453950"
    ],
    "dopasowania": [
     {
@@ -87375,30 +87343,6 @@
    "dopasowania": []
   },
   {
-   "id": "W6c61795b9f",
-   "zrodla": [
-    "chpl"
-   ],
-   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z agonistą receptora aktywowanego przez proliferatory peroksysomów typu gamma (PPARγ) (tj. tiazolidynedionem), jeśli zastosowanie agonisty receptora PPARγ jest wskazane i kiedy stosowanie diety i ćwiczeń fizycznych w połączeniu z agonistą receptora PPARγ w monoterapii nie zapewnia odpowiedniej kontroli glikemii",
-   "produkty": [
-    "100453950"
-   ],
-   "dopasowania": [
-    {
-     "kod": "E11",
-     "metoda": "leksykon",
-     "fragment": "kontroli glikemii",
-     "pew": 0.8,
-     "pojecie": "kontrola glikemii (decyzja: E11)",
-     "linia_leksykonu": 61,
-     "poz": 344,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Cukrzyca insulinoniezależna"
-    }
-   ]
-  },
-  {
    "id": "W74685eb4b5",
    "zrodla": [
     "chpl"
@@ -88005,11 +87949,11 @@
    ]
   },
   {
-   "id": "W31adac537b",
+   "id": "W718914c6fb",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "Ciężkich chorób zakaźnych ze stanami toksycznymi (np. gruźlica, dur brzuszny; wyłącznie w połączeniu z terapią przeciwinfekcyjną). leczenia paliatywnego nowotworów złośliwych. choroby wywołanej przez koronawirusa 2019 (COVID-19) u pacjentów dorosłych i młodzieży (w wieku 12 lat i starszych, o masie ciała wynoszącej co najmniej 40 kg), wymagających tlenoterapii",
+   "tekst": "Ciężkie choroby zakaźne ze stanami toksycznymi (np. gruźlica, dur brzuszny) – wyłącznie w połączeniu z terapią przeciwinfekcyjną",
    "produkty": [
     "100459163",
     "100459170"
@@ -88022,7 +87966,7 @@
      "pew": 0.9,
      "pojecie": "gruźlica",
      "linia_leksykonu": 234,
-     "poz": 54,
+     "poz": 52,
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Gruźlica"
@@ -88034,23 +87978,24 @@
      "pew": 0.9,
      "pojecie": "dur brzuszny i rzekomy",
      "linia_leksykonu": 659,
-     "poz": 64,
+     "poz": 62,
      "glowne": true,
      "rola": "rozpoznanie",
      "nazwa": "Choroba zakaźna wywołana przez Salmonella typhi i Salmonella paratyphi [dur brzuszny i dury rzekome]"
-    },
-    {
-     "kod": "C00-C97",
-     "metoda": "leksykon",
-     "fragment": "nowotworów złośliwych",
-     "pew": 0.6,
-     "pojecie": "nowotwory złośliwe",
-     "linia_leksykonu": 164,
-     "poz": 153,
-     "glowne": true,
-     "rola": "rozpoznanie",
-     "nazwa": "Nowotwory złośliwe"
-    },
+    }
+   ]
+  },
+  {
+   "id": "W3b70032283",
+   "zrodla": [
+    "chpl"
+   ],
+   "tekst": "Choroba wywołana przez koronawirusa 2019 (COVID-19) u pacjentów dorosłych i młodzieży (w wieku 12 lat i starszych, o masie ciała wynoszącej co najmniej 40 kg), wymagających tlenoterapii",
+   "produkty": [
+    "100459163",
+    "100459170"
+   ],
+   "dopasowania": [
     {
      "kod": "U07.1",
      "metoda": "leksykon",
@@ -88058,9 +88003,9 @@
      "pew": 0.9,
      "pojecie": "COVID-19",
      "linia_leksykonu": 243,
-     "poz": 200,
-     "glowne": false,
-     "rola": "",
+     "poz": 23,
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "COVID-19, wirus zidentyfikowany"
     },
     {
@@ -88070,9 +88015,9 @@
      "pew": 0.9,
      "pojecie": "COVID-19",
      "linia_leksykonu": 243,
-     "poz": 200,
-     "glowne": false,
-     "rola": "",
+     "poz": 23,
+     "glowne": true,
+     "rola": "rozpoznanie",
      "nazwa": "COVID-19, wirus niezidentyfikowany"
     }
    ]
@@ -88347,11 +88292,11 @@
    ]
   },
   {
-   "id": "Wc10594d951",
+   "id": "Wbbcaa51c6e",
    "zrodla": [
     "chpl"
    ],
-   "tekst": "Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego), u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach",
+   "tekst": "Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u dorosłych pacjentów, u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach: u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego: zmniejszanie śmiertelności w ostrej fazie zawału u pacjentów z klinicznymi objawami niewydolności serca przy rozpoczynaniu leczenia po upływie >48 godzin od ostrego zawału mięśnia sercowego)",
    "produkty": [
     "100460899",
     "100460901",
@@ -88378,7 +88323,7 @@
      "pew": 0.8,
      "pojecie": "miażdżyca",
      "linia_leksykonu": 48,
-     "poz": 190,
+     "poz": 345,
      "glowne": false,
      "rola": "",
      "nazwa": "Miażdżyca"
@@ -88390,7 +88335,7 @@
      "pew": 0.9,
      "pojecie": "choroba niedokrwienna serca",
      "linia_leksykonu": 21,
-     "poz": 204,
+     "poz": 359,
      "glowne": false,
      "rola": "",
      "nazwa": "Choroba niedokrwienna serca"
@@ -88402,7 +88347,7 @@
      "pew": 0.9,
      "pojecie": "udar mózgu",
      "linia_leksykonu": 45,
-     "poz": 225,
+     "poz": 380,
      "glowne": false,
      "rola": "",
      "nazwa": "Zawał mózgu"
@@ -88414,7 +88359,7 @@
      "pew": 0.9,
      "pojecie": "udar mózgu",
      "linia_leksykonu": 45,
-     "poz": 225,
+     "poz": 380,
      "glowne": false,
      "rola": "",
      "nazwa": "Udar mózgu, nieokreślony jako krwotoczny lub zawałowy"
@@ -88426,7 +88371,7 @@
      "pew": 0.8,
      "pojecie": "choroba tętnic obwodowych",
      "linia_leksykonu": 49,
-     "poz": 241,
+     "poz": 396,
      "glowne": false,
      "rola": "",
      "nazwa": "Miażdżyca tętnic kończyn"
@@ -88438,7 +88383,7 @@
      "pew": 0.8,
      "pojecie": "choroba tętnic obwodowych",
      "linia_leksykonu": 49,
-     "poz": 241,
+     "poz": 396,
      "glowne": false,
      "rola": "",
      "nazwa": "Choroba naczyń obwodowych, nieokreślona"
@@ -88450,7 +88395,7 @@
      "pew": 0.8,
      "pojecie": "cukrzyca",
      "linia_leksykonu": 60,
-     "poz": 286,
+     "poz": 441,
      "glowne": false,
      "rola": "",
      "nazwa": "Cukrzyca"
@@ -88462,7 +88407,7 @@
      "pew": 0.9,
      "pojecie": "niewydolność serca",
      "linia_leksykonu": 19,
-     "poz": 377,
+     "poz": 532,
      "glowne": false,
      "rola": "",
      "nazwa": "Niewydolność serca"
@@ -88474,10 +88419,22 @@
      "pew": 0.9,
      "pojecie": "przebyty zawał serca",
      "linia_leksykonu": 25,
-     "poz": 465,
+     "poz": 620,
      "glowne": false,
      "rola": "",
      "nazwa": "Przebyty zawał serca"
+    },
+    {
+     "kod": "I21",
+     "metoda": "leksykon",
+     "fragment": "zawału mięśnia sercowego",
+     "pew": 0.9,
+     "pojecie": "zawał serca",
+     "linia_leksykonu": 24,
+     "poz": 821,
+     "glowne": false,
+     "rola": "",
+     "nazwa": "Ostry zawał mięśnia sercowego"
     }
    ]
   },
