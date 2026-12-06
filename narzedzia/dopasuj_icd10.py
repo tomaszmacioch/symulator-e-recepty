@@ -119,10 +119,11 @@ def kody_w_tekscie(t):
     return wynik
 
 
+RYZYKO = re.compile(r'ryzyk\w*\s+(?:\w+\s+){0,2}$')
 WYLICZENIE = re.compile(r'tak\w* jak|czynnik\w* ryzyka|kryteri|spełniając|następując\w*:|z co najmniej')
 NEGACJA = re.compile(r'(niezwiązan\w*\s+z|bez|z wyłączeniem|wyłączając|inn\w* niż|oprócz)\s+(\w+\s+){0,2}$')
 PREWENCJA = re.compile(r'zapobiega|profilakty|prewencj|zmniejszeni\w* (ryzyka|częstości|zachorowalności)|redukcj')
-PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych)[^;.]{0,45}?\bze?\s+(\w+\s+){0,3}$')
+PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dorosłych)[^;.]{0,45}?\bze?\s+(\S+\s+){0,4}\(?$')
 
 
 def dopasuj(tekst):
@@ -142,8 +143,6 @@ def dopasuj(tekst):
     for a, b, e, frag in traf:
         if any(a >= a2 and b <= b2 and (a, b) != (a2, b2) for a2, b2, _, _ in zostaja):
             continue
-        if any(e is e2 for _, _, e2, _ in zostaja):
-            continue
         zostaja.append((a, b, e, frag))
     if any(e['pew'] >= 0.6 for _, _, e, _ in zostaja):
         zostaja = [z for z in zostaja if z[2]['pew'] >= 0.5]
@@ -162,7 +161,7 @@ def dopasuj(tekst):
     wynik.sort(key=lambda x: x[0])
     glowne, koniec, pacjent_z = set(), None, False
     for i, (a, b, e, frag) in enumerate(wynik):
-        if NEGACJA.search(t[max(0, a - 35):a]):
+        if NEGACJA.search(t[max(0, a - 35):a]) or RYZYKO.search(t[max(0, a - 40):a]):
             continue
         przerwa = t[koniec:a] if koniec is not None else ''
         nowa_czesc = ';' in przerwa and not WYLICZENIE.search(t[:a])

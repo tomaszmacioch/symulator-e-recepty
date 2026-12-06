@@ -151,12 +151,13 @@ function wierszeWskazanie(lek) {
     if (z.p === '100%' || !POZIOMY[z.p]) return;
     (z.w.length ? z.w : [{ t: '', wiek: '' }]).forEach(function (x) {
       var blok = (x.wiek === 'dorosli' && wiek !== null && wiek < 18) ? 'Pozycja możliwa do wybrania tylko dla osób powyżej 18 roku życia' : '';
-      w.push({ klucz: z.p + '|' + x.t, poziom: z.p, cena: z.q, t: x.t, blok: blok });
+      w.push({ klucz: z.p + '|' + x.t, poziom: z.p, cena: z.q, t: x.t, blok: blok, w: x });
     });
   });
   return w;
 }
 function wybranaOdplatnosc(lek) {
+  if (lek.odpl.tryb === 'automatyczne') return wynikAutomatyczny(lek);
   var wiersze = lek.odpl.tryb === 'wskazanie' ? wierszeWskazanie(lek) : wierszePodstawowa(lek);
   return wiersze.filter(function (r) { return r.klucz === lek.odpl.klucz && !r.blok; })[0] || wiersze[0];
 }
@@ -318,6 +319,10 @@ function walidacja() {
     if (czyRecepturowy(l)) { walidujRecepture(l, blad); return; }
     if (!l.p) { blad(p + 'lek', WYM); return; }
     if (!l.g) { blad(p + 'opakowanie', WYM); return; }
+    if (l.odpl.tryb === 'automatyczne' && F.refundacja && opakowanie(l) && opakowanie(l).r) {
+      if (!opcjeIcd(l).length) blad(p + 'autoIcd', 'Brak definicji ankiety refundacyjnej – wybierz odpłatność „Podstawowa” lub „Wskazanie”.');
+      else if (!l.odpl.icd) blad(p + 'autoIcd', WYM);
+    }
     if (maPsych(l)) {
       if (!(liczba(l.psych.dawka) >= 0) || l.psych.dawka === '') blad(p + 'psychDawka', WYM);
       if (!l.psych.jedn) blad(p + 'psychJedn', WYM);
@@ -602,8 +607,10 @@ function renderOdplatnosc(l) {
   var h = '<div class="sekcja"><div class="etykieta-pola wym">Odpłatność</div><div class="wiersz-radio">' +
     rad(L + 'odpl.tryb', l.odpl.tryb, 'podstawowa', 'Podstawowa', ' data-po="trybOdpl"') +
     rad(L + 'odpl.tryb', l.odpl.tryb, 'wskazanie', 'Wskazanie', ref ? ' data-po="trybOdpl"' : ' disabled title="Tylko dla leków refundowanych"') +
-    rad(L + 'odpl.tryb', l.odpl.tryb, 'automatyczne', 'Automatyczne', ' disabled title="' + esc(TOOLTIPY.automatyczne) + '"') + '</div>';
-  if (l.odpl.tryb === 'wskazanie' && ref) {
+    rad(L + 'odpl.tryb', l.odpl.tryb, 'automatyczne', 'Automatyczne', ref ? ' data-po="trybOdpl"' : ' disabled title="Tylko dla leków refundowanych"') + '</div>';
+  if (l.odpl.tryb === 'automatyczne' && ref) {
+    h += renderAutomatyczne(l);
+  } else if (l.odpl.tryb === 'wskazanie' && ref) {
     h += '<div class="ramka-info">ⓘ Proszę wybrać odpowiedni poziom refundacji zgodny ze wskazaniami. Wyszukiwarka pozwoli zawęzić listę.</div>' +
       '<div class="pole" style="max-width:900px"><label class="etykieta-pola">Wyszukaj</label><input type="text" data-k="' + L + 'wskFiltr" data-filtr="' + l.id + '" value="' + esc(l.wskFiltr) + '" placeholder="Wpisz, aby wyszukać wskazanie"></div>' +
       '<div class="tab-odpl" id="odpltab-' + l.id + '">' + renderTabelaOdpl(l) + '</div>';
@@ -623,7 +630,7 @@ function renderTabelaOdpl(l) {
       var cena = ref ? zl(r.cena) : info(TOOLTIPY.nieref);
       return '<tr class="' + (r.klucz === wybrany ? 'wybrany ' : '') + (r.blok ? 'blok' : '') + '"' + (r.blok ? ' title="' + esc(r.blok) + '"' : '') + '><td>' +
         (r.blok ? '<span class="wykrzyknik" title="' + esc(r.blok) + '">!</span>' : '<input type="radio" name="odpl' + l.id + '" data-a="wybierzOdpl" data-l="' + l.id + '" data-arg="' + esc(r.klucz) + '"' + (r.klucz === wybrany ? ' checked' : '') + '>') +
-        '</td><td><b>' + esc(POZIOMY[r.poziom].d) + '</b></td>' + (wsk ? '<td>' + esc(r.t) + '</td>' : '') + '<td>' + cena + '</td></tr>';
+        '</td><td><b>' + esc(POZIOMY[r.poziom].d) + '</b></td>' + (wsk ? '<td>' + esc(r.t) + (r.w ? renderWarunkiWskazania(l.p, r.w) : '') + '</td>' : '') + '<td>' + cena + '</td></tr>';
     }).join('') + '</tbody></table>';
 }
 
@@ -905,7 +912,11 @@ formEl.addEventListener('change', function (e) {
   if (l && czyRecepturowy(l)) poZmianieReceptury(l, k, v);
   if (l && /\.sposob$/.test(k)) { /* zmiana sposobu wyszukiwania czyści wybór (jak w gabinecie) */ l.p = null; l.pid = null; l.g = ''; }
   if (l && po === 'opakowanie') { l.odpl = { tryb: 'podstawowa', klucz: '100%|' }; poWyborzeOpakowania(l); }
-  if (l && po === 'trybOdpl') l.odpl.klucz = '100%|';
+  if (l && po === 'trybOdpl') {
+    l.odpl.klucz = '100%|';
+    if (l.odpl.tryb === 'automatyczne') l.odpl = { tryb: 'automatyczne', klucz: '100%|', icd: '', icd2: '', odp: {}, otw: {}, nr: nowyNumerAnkiety() };
+  }
+  if (l && po === 'autoIcd') l.odpl.icd2 = '';
   if (l && po === 'psych' && v) { l.dawk = nowyDawk(); l.psych = { dawka: '', jedn: '', slownie: '' }; }
   if (l && po === 'trybDawk') { var tr = l.dawk.tryb; l.dawk = nowyDawk(); l.dawk.tryb = tr; l.liczbaOp = ''; }
   if (l && po === 'trybOkresu') { var ok = l.dawk.okresy[0]; ok.dni = ''; ok.od = ''; ok.do = ''; ok.auto = false; ok.przerwa = false; l.dawk.okresy.forEach(function (x) { x.tryb = ok.tryb; x.dni = ''; x.od = ''; x.do = ''; }); }
@@ -916,6 +927,12 @@ formEl.addEventListener('change', function (e) {
   if (l) odswiezWyliczenia(l);
   renderFormularz();
 });
+formEl.addEventListener('toggle', function (e) {
+  var d = e.target;
+  if (!d.getAttribute || !d.getAttribute('data-otw-l')) return;
+  var l = lekPoId(d.getAttribute('data-otw-l'));
+  if (l && l.odpl) { if (!l.odpl.otw) l.odpl.otw = {}; l.odpl.otw[d.getAttribute('data-otw-k')] = d.open; }
+}, true);
 formEl.addEventListener('mousedown', function (e) {
   var d = e.target.closest('[data-wybierz]');
   if (d) {
@@ -1014,6 +1031,14 @@ formEl.addEventListener('click', function (e) {
       break;
     }
     case 'strona': l[k].strona = Number(arg); break;
+    case 'autoOdp': {
+      var ra = wierszeAutomatyczne(l)[Number(a.getAttribute('data-i'))];
+      if (!l.odpl.odp) l.odpl.odp = {};
+      (l.odpl.odp[ra.klucz] = l.odpl.odp[ra.klucz] || {})[a.getAttribute('data-q')] = a.getAttribute('data-v');
+      przerysuj = false;
+      var ca = $('odpl-' + l.id); if (ca) ca.innerHTML = renderOdplatnosc(l);
+      break;
+    }
     case 'wybierzOdpl':
       l.odpl.klucz = arg;
       przerysuj = false;

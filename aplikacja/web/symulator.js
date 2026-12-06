@@ -6,7 +6,7 @@
 'use strict';
 /* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz */
 
-var WERSJA_INTERFEJSU = '0.6';
+var WERSJA_INTERFEJSU = '0.7';
 var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
 var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 
@@ -96,9 +96,13 @@ function zaladujDane(komunikat) {
   wczytywanie(komunikat || 'Wczytywanie bazy leków i pacjentów…');
   var surowce = pobierzJson('symulator_surowce.json').catch(function () { return { surowce: [] }; });   // brak słownika nie blokuje programu
   var chpl = pobierzJson('symulator_wskazania_chpl.json').catch(function () { return { w: {} }; });
-  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json'), surowce, chpl]).then(function (w) {
+  var ankiety = pobierzJson('symulator_ankiety.json').catch(function () { return null; });   // tryb Automatyczne
+  var icd = pobierzJson('symulator_icd10.json').catch(function () { return null; });
+  return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json'), surowce, chpl, ankiety, icd]).then(function (w) {
     przygotujLeki(w[0]);
     rozwinWskazaniaChpl(w[3] && w[3].w);
+    stan.ankiety = w[4] || null;
+    przygotujIcd(w[5]);
     stan.surowce = (w[2] && w[2].surowce) || [];
     stan.skladniki = null;   // słownik składników leku recepturowego budowany przy pierwszym użyciu
     stan.pacjenci = (w[1].pacjenci || []).slice();
@@ -148,7 +152,7 @@ function rozwinWskazaniaChpl(mapa) {
         var nowe = [];
         z.w.forEach(function (x) {
           if (!WSZYSTKIE_ZAREJESTROWANE.test(x.t)) { nowe.push(x); return; }
-          lista.forEach(function (c) { nowe.push({ t: c[0], wiek: c[1] || '', poza: false, chpl: true }); });
+          lista.forEach(function (c) { nowe.push({ t: c[0], t0: c[0], wiek: c[1] || '', poza: false, chpl: true }); });
           n++;
         });
         z.w = nowe;
@@ -171,7 +175,7 @@ function przygotujLeki(dane) {
     p._subst = (p.s || '').split(/\s*\+\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
     p._subst.forEach(function (s) { substancje[s] = 1; });
     p.op.forEach(function (o) {
-      if (o.r && o.r.poz) o.r.poz.forEach(function (z) { (z.w || []).forEach(function (w) { w.t = porzadkujWskazanie(w.t); }); });
+      if (o.r && o.r.poz) o.r.poz.forEach(function (z) { (z.w || []).forEach(function (w) { w.t0 = w.t; w.t = porzadkujWskazanie(w.t); }); });
     });
     (p.dp || []).forEach(function (d) { drogi[d] = 1; });
     licznik[p._szukaj] = (licznik[p._szukaj] || 0) + 1;

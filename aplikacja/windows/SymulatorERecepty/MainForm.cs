@@ -312,6 +312,7 @@ namespace SymulatorERecepty
                 case "/formularz.js": zasob = "formularz.js"; typ = "text/javascript; charset=utf-8"; break;
                 case "/pakiety.js": zasob = "pakiety.js"; typ = "text/javascript; charset=utf-8"; break;
                 case "/receptura.js": zasob = "receptura.js"; typ = "text/javascript; charset=utf-8"; break;
+                case "/ankieta.js": zasob = "ankieta.js"; typ = "text/javascript; charset=utf-8"; break;
                 default: zasob = null; typ = "application/octet-stream"; break;
             }
             return zasob is null ? null : WczytajLubNull(zasob);

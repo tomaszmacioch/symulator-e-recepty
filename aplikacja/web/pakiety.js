@@ -77,6 +77,7 @@ function zbudujRecepte(l, dataOd, numer, cykl) {
     numer: numer, lekId: l.id, dataOd: dataOd, cykl: cykl || null,
     nazwa: l.p.n, moc: l.p.m, postac: l.p.f, pod: l.p.pod, opakowanie: o.o, gtin: o.g, kategoria: o.k, refundowany: !!o.r,
     odplatnosc: POZIOMY[odpl.poziom].k, odplatnoscOpis: POZIOMY[odpl.poziom].d, cena: odpl.cena, wskazanie: odpl.t && odpl.t !== '—' ? odpl.t : '', trybOdpl: l.odpl.tryb,
+    ankieta: l.odpl.tryb === 'automatyczne' ? { nr: l.odpl.nr || nowyNumerAnkiety(), data: dzisISO(), icd: rozpoznanieEfektywne(l) } : null,
     d365: l.opcje.d365, cito: l.opcje.cito, nz: l.opcje.nz,
     rodzaj: 'gotowy', psych: maPsych(l) ? { dawka: l.psych.dawka, jedn: l.psych.jedn, slownie: l.psych.slownie } : null,
     dawkowanie: l.dawk.tryb, ds: liniaDS(l), dniTerapii: l.dawk.tryb === 'rozszerzone' ? w.dni : null,
@@ -506,6 +507,8 @@ function wydrukHtml(p, tylko) {
       '<div class="w3 male">cz. I-V sys. kod. res. ' + esc(PLACOWKA.kodResortowy) + '</div><div class="w3 male">REGON ' + esc(PLACOWKA.regon) + '</div>' +
       '<div class="w2"><b>Adres</b>&nbsp; ' + esc(PLACOWKA.adres) + '</div><div class="w2"><b>Kontakt</b> ' + esc(PLACOWKA.kontakt) + '</div></div></div>' +
       '<div class="gruba"></div>' + rp + '<div class="cienka"></div>' +
+      (r.ankieta ? '<div class="ub"><div class="tyt">Podstawa wyliczenia refundacji recepty</div><div>Ankieta refundacyjna: <b>' + esc(r.ankieta.nr) +
+        '</b> z dnia ' + dataSlownie(r.ankieta.data) + '</div></div><div class="cienka"></div>' : '') +
       '<div class="ub"><div class="tyt">Dane o ubezpieczeniu i uprawnieniach</div><div>Oddział NFZ <b>' + esc(p.naglowek.oddzial || '') + '</b></div>' +
       (p.naglowek.upr.length ? '<div>Uprawnienia dodatkowe <b>' + esc(p.naglowek.upr.join(', ')) + '</b></div>' : '') + '</div>' +
       '<div class="stopka">Symulator e-recepty – wydruk szkoleniowy, nie jest receptą</div>' +

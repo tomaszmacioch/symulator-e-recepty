@@ -205,6 +205,32 @@
   .okres { border: 1px solid var(--ramka); border-top: none; padding: 16px 18px; background: #fff; max-width: 1000px; }
   .warunek { border-left: 3px solid #b9d3ec; padding: 8px 12px; margin: 10px 0; background: #fafcfe; }
   .pora { border-left: 3px solid #d7e3f0; padding: 6px 12px; margin: 6px 0 10px; }
+  /* odpłatność Automatyczne – ankieta refundacyjna */
+  .ramka-ankiety { border: 1px solid #7fb0df; padding: 12px 16px 6px; margin: 10px 0 12px; max-width: 900px; background: #fff; }
+  .ankieta-tyt { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+  .ankieta-podtyt { font-weight: 700; margin: 6px 0 4px; display: flex; gap: 6px; align-items: center; }
+  .ank-info { font-size: 14px; color: var(--szary); margin: 6px 0; }
+  details.ankieta-wsk { border: 1px solid #d3dbe3; border-left: 4px solid var(--granat, #0b3a6e); margin: 8px 0; background: #fbfcfd; }
+  details.ankieta-wsk > summary { cursor: pointer; padding: 8px 10px; list-style: revert; }
+  .ankieta-tresc { padding: 4px 14px 10px; }
+  .ank-auto, .ank-cel, .ank-bez { font-size: 14px; color: #334; margin: 4px 0 6px; }
+  .ank-cel { color: var(--szary); }
+  .pyt { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid #edf0f3; align-items: center; }
+  .pyt-t { flex: 1; font-size: 15px; }
+  .pyt-o { white-space: nowrap; display: flex; gap: 14px; }
+  .pyt-auto .pyt-o { color: var(--szary); font-size: 14px; }
+  .ank-grupa { margin: 8px 0 4px; padding: 6px 10px; background: #f3f6f9; border-radius: 4px; }
+  .ank-grupa-tyt { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .plakietka-poziom { display: inline-block; background: #198754; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+  .st-ok { color: #198754; font-weight: 700; } .st-nie { color: #c0392b; font-weight: 700; } .st-brak { color: #e8891a; font-weight: 700; }
+  .wynik-ankiety { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin: 6px 0 14px; max-width: 900px; border: 1px solid; }
+  .wynik-ankiety.ok { background: #e9f6ee; border-color: #8fd1a8; }
+  .wynik-ankiety.uwaga { background: #fdf3e6; border-color: #f0c48a; }
+  .wynik-ankiety .ikona { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; justify-content: center; align-items: center; color: #fff; font-weight: 700; flex: none; }
+  .wynik-ankiety.ok .ikona { background: #198754; } .wynik-ankiety.uwaga .ikona { background: #e8891a; }
+  .ramka-blad { background: #fdecea; border: 1px solid #f1b0a9; padding: 10px 14px; margin: 10px 0 16px; max-width: 690px; font-size: 15px; }
+  details.warunki-wsk { margin-top: 4px; font-size: 13px; } details.warunki-wsk summary { cursor: pointer; color: var(--niebieski, #0061a3); }
+  details.warunki-wsk ul { margin: 4px 0 2px 18px; padding: 0; }
   .box-ilosc { border: 1px solid #7fb0df; background: #fff; padding: 10px 14px; margin: 14px 0; max-width: 690px; }
   .box-ilosc b { font-size: 18px; }
   textarea { width: 100%; min-height: 76px; padding: 8px 12px; border: 1px solid #8e99a4; border-radius: 3px; font: inherit; resize: vertical; }
@@ -477,6 +503,7 @@
 <script src="symulator.js"></script>
 <script src="formularz.js"></script>
 <script src="receptura.js"></script>
+<script src="ankieta.js"></script>
 <script src="pakiety.js"></script>
 </body>
 </html>

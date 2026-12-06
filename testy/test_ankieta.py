@@ -1,0 +1,74 @@
+# Test odpłatności „Automatyczne” (rozpoznanie ICD-10 + ankieta refundacyjna).
+# Najpierw: node testy/serwer_atrapa.js 8765   potem: python testy/test_ankieta.py
+import os
+from playwright.sync_api import sync_playwright
+import test_interfejs_pomoc as T
+
+with sync_playwright() as p:
+    b = p.chromium.launch(**({'executable_path': '/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}), args=['--no-sandbox'])
+    pg = b.new_page(viewport={'width': 1280, 'height': 1000})
+    bledy = []
+    pg.on('console', lambda m: bledy.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: bledy.append(str(e)))
+    pg.add_init_script(T.MOSTEK)
+    pg.goto(T.BASE + '/aplikacja/web/index.html')
+    pg.wait_for_selector('#wczytywanie.ukryte', state='attached', timeout=60000)
+    pg.evaluate("localStorage.clear()")
+    assert pg.evaluate("Object.keys(stan.ankiety.t).length") > 1000 and pg.evaluate("stan.icd['I48'].n").startswith('Migotanie')
+    # --- Abatixent 5 mg (apiksaban), pacjent 78 lat: I48 + ankieta (niezastawkowe + czynniki ryzyka, wiek ≥75 automatycznie)
+    T.pacjent(pg, '48013000000')
+    pg.evaluate("idz('nowa')")
+    T.wybierz_lek(pg, 'abatixent', 'Abatixent, 5 mg'); T.opcja_opakowania(pg, '60 tabl.')
+    pg.click('input[value=automatyczne][data-po=trybOdpl]')
+    opcje = pg.locator('select[data-k$="odpl.icd"] option').all_inner_texts()
+    print('ICD Abatixent:', [o[:40] for o in opcje])
+    assert any(o.startswith('I48 - ') for o in opcje), opcje
+    assert not any(o.startswith('I63 - ') for o in opcje), 'udar to cel profilaktyki, nie rozpoznanie'
+    pg.select_option('select[data-k$="odpl.icd"]', 'I48')
+    tresc = pg.inner_text('.ramka-ankiety'); print(tresc[:900])
+    assert 'niezastawkowa' in tresc and 'Wiek pacjenta ≥ 75 lat' in tresc and 'TAK – spełnione automatycznie' in tresc
+    assert '100% (pełnopłatne)' in pg.inner_text('.wynik-ankiety')
+    pyt = pg.locator('details.ankieta-wsk[open] .pyt:has-text("niezastawkowa")').first
+    pyt.locator('input[data-v=TAK]').click()
+    w = pg.inner_text('.wynik-ankiety'); print('wynik:', w)
+    assert '30%' in w and pg.locator('.wynik-ankiety.ok').count() == 1
+    pg.screenshot(path='zrzut_ankieta_apiksaban.png', full_page=True)
+    pg.locator('details.ankieta-wsk[open] .pyt:has-text("niezastawkowa")').first.locator('input[data-v=NIE]').click()
+    assert '100%' in pg.inner_text('.wynik-ankiety') and pg.locator('.wynik-ankiety.uwaga').count() == 1
+    pg.locator('details.ankieta-wsk[open] .pyt:has-text("niezastawkowa")').first.locator('input[data-v=TAK]').click()
+    # tryb Wskazanie – rozwijane warunki przy wskazaniu
+    pg.click('input[value=wskazanie][data-po=trybOdpl]')
+    assert pg.locator('details.warunki-wsk').count() >= 1
+    pg.locator('details.warunki-wsk summary').first.click()
+    print('warunki (Wskazanie):', pg.locator('details.warunki-wsk').first.inner_text()[:300])
+    # --- Forxiga, pacjent 42 lata: E11, reguła 1 ∧ 2 ∧ (3 ∨ 4 ∨ 5)
+    T.pacjent(pg, '84060200000')
+    pg.evaluate("resetFormularza(); idz('nowa')")
+    T.wybierz_lek(pg, 'forxiga', 'Forxiga, 10 mg'); T.opcja_opakowania(pg, '30 tabl.')
+    pg.click('input[value=automatyczne][data-po=trybOdpl]')
+    pg.select_option('select[data-k$="odpl.icd"]', 'E11')
+    assert pg.locator('select[data-k$="odpl.icd2"] option').count() == 11      # E11.0–E11.9 + podpowiedź
+    pg.select_option('select[data-k$="odpl.icd2"]', 'E11.9')
+    det = pg.locator('details.ankieta-wsk')
+    print('wskazań dla E11:', det.count())
+    d0 = det.filter(has_text='potwierdzona choroba sercowo-naczyniowa').first
+    if not d0.get_attribute('open') is not None:
+        d0.locator('summary').click()
+    for frag in ['lek hipoglikemizujący', 'HbA1c', 'potwierdzona choroba sercowo-naczyniowa']:
+        assert '30%' not in pg.inner_text('.wynik-ankiety') or frag == 'x'
+        d0.locator('.pyt', has_text=frag).first.locator('input[data-v=TAK]').click()
+    w = pg.inner_text('.wynik-ankiety'); print('Forxiga:', w)
+    assert '30%' in w
+    # dawkowanie i wystawienie → wydruk z „Podstawa wyliczenia refundacji recepty”
+    pg.select_option('select[data-k=daneRef]', '123456')
+    pg.click('button[data-a=ustaw][data-arg="30"][data-k$="okresy.0.dni"]')
+    T.wpisz(pg, 'input[data-k$="okresy.0.dawka"]', '1')
+    pg.select_option('select[data-k$="okresy.0.czest"]', 'Raz dziennie')
+    pg.click('button[data-a=wystaw]'); pg.wait_for_selector('#widokLista:not(.ukryte)')
+    html = pg.evaluate("wydrukHtml(pakietyPacjenta().slice(-1)[0])")
+    assert 'Podstawa wyliczenia refundacji recepty' in html and 'Ankieta refundacyjna' in html, html[:300]
+    bledy = [e for e in bledy if 'favicon' not in e and '404' not in e]
+    print('BŁĘDY KONSOLI:', bledy)
+    assert not bledy
+    print('OK – ankieta refundacyjna')
+    b.close()

@@ -105,3 +105,29 @@ Kolumny CSV:
 Weryfikacja w innym silniku polega na tym, że dla każdego `id_wskazania` ocenia się, czy kody z `glowne = 1` są właściwe.
 Wynik warto zapisać jako CSV z kolumnami `id_wskazania;kod;ocena(ok/zle/brakuje);kod_poprawny;uwagi`. Taki plik
 można wczytać z powrotem i nadpisać nim wynik automatyczny.
+
+## Ankiety refundacyjne (tryb Automatyczne)
+
+`python narzedzia/ankiety_wskazan.py` – uruchamiać po `dopasuj_icd10.py`. Dla każdego wskazania tworzy ankietę:
+
+- **rozpoznanie** – kody ICD-10 choroby pacjenta, czyli to, co lekarz wybiera w trybie Automatyczne. Przy wskazaniach
+  profilaktycznych („Zapobieganie udarom … u pacjentów z migotaniem przedsionków”) jest to choroba pacjenta (I48),
+  a choroba, której się zapobiega (I63, I64, I74), trafia do pola **cel**.
+- **auto** – wiek (z PESEL) i płeć, sprawdzane bez pytania.
+- **pytania** – dodatkowe wymogi z obwieszczenia lub ChPL, każde TAK/NIE. Kolumna `oczekiwana` podaje odpowiedź,
+  która spełnia warunek.
+- **grupy** – wyliczenia („takim jak …”, „rozumianym jako: 1. … 2. …”) tworzą grupę „co najmniej 1”.
+  Wyłączenia („z wyłączeniem … z którąkolwiek z poniższych cech”) tworzą grupę „żadne”.
+  Element „wiek ≥75 lat” w grupie jest sprawdzany automatycznie.
+- **logika** – czytelny zapis, np. `P1 ∧ (P2 ∨ P3 ∨ P4)`.
+
+Pliki wynikowe:
+
+- `ankiety_wskazan.csv` – plik do weryfikacji (UTF-8 z BOM, `;`). Jeden wiersz to jedno pytanie; wskazanie bez pytań
+  ma jeden wiersz z pustym pytaniem.
+- `ankiety_wskazan.json` – pełna struktura.
+- `symulator_ankiety.json` – plik dla programu.
+
+W programie wynikiem jest najkorzystniejszy dla pacjenta poziom spośród wskazań, których warunki są spełnione.
+Jeśli żadne nie jest spełnione, odpłatność wynosi 100%. Brak odpowiedzi nie blokuje wyniku, gdy warunek jest już
+rozstrzygnięty – tak jak w gabinecie.

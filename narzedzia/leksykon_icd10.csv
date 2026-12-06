@@ -603,6 +603,10 @@ brak~ łaknienia|utrat~ łaknienia|jadłowstręt~|pobudzeni~ apetytu;R63.0;brak 
 osłabieni~|zmęczeni~|astenia|rekonwalescencj~|wyczerpani~;R53 Z54;osłabienie / rekonwalescencja;0.5
 chorob~ wieku podeszłego|starcz~;R54;starość;0.4
 # --- uzupełnienia po pierwszym przebiegu
+wrodzon~ (lub reumatyczn~ )?wad~ serca|wad~ wrodzon~ serca;Q20-Q24 I05-I09;wrodzona wada serca;0.9
+reumatyczn~ wad~ serca|reumatyczn~ chorob~ serca;I05-I09;reumatyczna choroba serca;0.9
+wad~ serca;I05-I09 I34-I37 Q20-Q24;wada serca;0.8
+zapaleni~ narządów miednicy mniejszej|zapaleni~ przydatków|zapaleni~ (błony śluzowej )?macicy;N70-N77;zapalenie narządów miednicy mniejszej;0.9
 zapaleni~ trzustki;K85 K86;zapalenie trzustki;0.8
 wodogłowi~;G91;wodogłowie;0.9
 nieneurogenn~ dysfunkcj~ pęcherza|dysfunkcj~ pęcherza;N31.9 N32.8 N39.8;dysfunkcja pęcherza moczowego;0.8

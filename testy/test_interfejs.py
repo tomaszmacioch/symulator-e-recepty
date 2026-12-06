@@ -93,8 +93,8 @@ with sync_playwright() as p:
     assert pg.locator('.tab-odpl input[data-arg="100%|"]').is_checked()
     pg.click('.tab-odpl input[data-arg="ryczałt|"]')
     assert pg.locator('.tab-odpl tr.wybrany').inner_text().find('R (ryczałt)') >= 0
-    # automatyczne – nieaktywne
-    assert pg.locator('input[value=automatyczne]').is_disabled()
+    # automatyczne – dostępne dla opakowania refundowanego (szczegóły: test_ankieta.py)
+    assert not pg.locator('input[value=automatyczne]').is_disabled()
     # --- dawkowanie rozszerzone: 30 dni × 2 × 1 tabl. = 60 tabl., 2 opakowania
     pg.click('button[data-a=ustaw][data-arg="30"][data-k$="okresy.0.dni"]')
     # częstotliwość: „Wybierz z listy” tylko jako podpowiedź, nie pozycja listy
@@ -384,7 +384,7 @@ with sync_playwright() as p:
     wybierz_lek(pg, 'accofil', 'Accofil, 30 mln j./0,5 ml'); opcja_opakowania(pg, '5 amp.')
     pg.click('input[value=wskazanie][data-po=trybOdpl]')
     tab = pg.inner_text('.tab-odpl'); print('Accofil:', tab.replace('\n', ' | ')[:300])
-    assert 'Neutropenia wrodzona\t' in tab and 'w przypadkach innych niż określone w ChPL' not in tab and '170,38 zł' in tab and '8,65 zł' in tab
+    assert 'Neutropenia wrodzona' in tab and 'w przypadkach innych niż określone w ChPL' not in tab and '170,38 zł' in tab and '8,65 zł' in tab
     # „We wszystkich zarejestrowanych wskazaniach…” zastąpione wskazaniami z ChPL (pkt 4.1)
     assert 'We wszystkich zarejestrowanych' not in tab and 'neutropenii' in tab.lower() and tab.count('R (ryczałt)') >= 6, tab
     # --- dziecko: blokada wskazań „dorośli”, uprawnienia DZ
