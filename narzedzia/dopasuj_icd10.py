@@ -129,12 +129,15 @@ PACJENCI_Z = re.compile(r'(pacjent\w*|chorych|osób|kobiet|mężczyzn|dzieci|dor
 PROFILAKTYKA_START = re.compile(r'^\W*(?:w\s+)?(?:zapobiega\w*|profilaktyk\w*|prewencj\w*|zmniejszeni\w* ryzyka|przedzabiegowe zapobiega\w*)\b', re.I)
 
 
-OGOLNE = {'zakażenia bakteryjne', 'zakażenia (ogólnie)', 'alergia', 'ból (ogólnie)', 'choroby zakaźne (ogólnie)'}
+OGOLNE = {'zakażenia bakteryjne', 'zakażenia (ogólnie)', 'alergia', 'ból (ogólnie)', 'choroby zakaźne (ogólnie)',
+          'choroby autoimmunologiczne / tkanki łącznej'}
+# decyzja użytkownika (06.12.2026): ogólne kody autoimmunologiczne tylko wtedy, gdy tekst nie wymienia konkretnych chorób
+USUN_GDY_SWOISTE = {'choroby autoimmunologiczne / tkanki łącznej'}
 
 
 def dodatkowy(k):
     """Kody, które nie mogą być rozpoznaniem głównym: manifestacje (*), etiologia zakażeń B95–B97, przyczyny zewnętrzne V–Y."""
-    return (KODY.get(k, {}).get('oz') == '*') or ('B95' <= k[:3] <= 'B97') or k[:1] in 'VWXY'
+    return (KODY.get(k, {}).get('oz') == '*') or (KODY.get(k[:3], {}).get('oz') == '*') or ('B95' <= k[:3] <= 'B97') or k[:1] in 'VWXY'
 
 
 def role_kodow(out):
@@ -142,6 +145,8 @@ def role_kodow(out):
         if x.get('glowne') and dodatkowy(x['kod']):
             x['glowne'], x['rola'] = False, 'dodatkowy'
     # ogólny kod alergii ustępuje swoistej postaci alergii
+    if any(x.get('glowne') and x.get('pojecie') not in USUN_GDY_SWOISTE for x in out):
+        out = [x for x in out if not (x.get('pojecie') in USUN_GDY_SWOISTE and not x.get('glowne'))]
     if any(x.get('glowne') and x['kod'] != 'T78.4' for x in out):
         for x in out:
             if x['kod'] == 'T78.4' and x.get('glowne'):

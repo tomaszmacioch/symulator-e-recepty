@@ -37,7 +37,8 @@ gorącz~ reumatyczn~|zapaleni~ serca w przebiegu gorączki;I00-I02;gorączka reu
 zastawk~ (mechaniczn~|sztuczn~)|wszczepieni~ zastawki|protez~ zastawk~;Z95.2;sztuczna zastawka serca;0.8
 wad~ zastawk~|wadą zastawkową|zwężeni~ zastawki;I34-I37 I05-I08;wady zastawkowe;0.8
 przetrwał~ przew~ tętnicz~|przewodu tętniczego;Q25.0;przetrwały przewód tętniczy;0.9
-zakrzepic~ żył~ głęboki~|zakrzepic~ żyln~|zakrzepow~ zapaleni~ żył;I80 I82;zakrzepica żył;0.9
+zakrzepic~ żył~ głęboki~|zakrzepic~ żył~ głęboki~ kończyn~|zakrzep~ żył~ głębok~;I80.1 I80.2 I80.3 I80.8 I82.8;zakrzepica żył głębokich;0.9
+zakrzepic~ żyln~|zakrzepow~ zapaleni~ żył;I80 I82;zakrzepica żył;0.9
 zatorowoś~ płucn~|zator~ płucn~|zatorowości płucnej;I26;zatorowość płucna;0.9
 żyln~ chorob~ zakrzepowo|żyln~ (powikła~ )?zakrzepowo|choroby zakrzepowo zatorowej|zakrzepowo zatorow~|zmian~ zakrzepowo;I26 I80 I82;żylna choroba zakrzepowo-zatorowa;0.8
 zatorowoś~ (systemow~|obwodow~)|zator~ obwodow~;I74;zatorowość obwodowa;0.9
@@ -56,14 +57,15 @@ niedociśnieni~|hipotoni~ tętnicz~;I95;niedociśnienie;0.7
 wstrząs~ (kardiogenn~|septyczn~|hipowolemiczn~)?;R57;wstrząs;0.6
 zatrzymani~ krążenia|resuscytacj~;I46;zatrzymanie krążenia;0.8
 # --- metabolizm, endokrynologia
-cukrzyc~|przeciwcukrzycow~|glikemi~ (na czczo|po posiłku)|kontrol~ glikemii|wyrównani~ glikemii;E10-E14;cukrzyca;0.8
+cukrzyc~|przeciwcukrzycow~;E10-E14;cukrzyca;0.8
+glikemi~ (na czczo|po posiłku)|kontrol~ glikemii|wyrównani~ glikemii|glikemi~ (nie jest |są )?(niedostatecznie |niewystarczająco |odpowiednio |wystarczająco )?(kontrolowan~|wyrównan~)|niedostatecznie wyrównan~ glikemi~;E11;kontrola glikemii (decyzja: E11);0.8
 cukrzyc~ (typu (1|i)|insulinozależn~)|(typu (1|i)) cukrzyc~;E10;cukrzyca typu 1;0.9
 cukrzyc~ (typu (2|ii)|insulinoniezależn~)|(typu (2|ii)) cukrzyc~;E11;cukrzyca typu 2;0.9
 cukrzyc~ ciążow~|cukrzyc~ w ciąży;O24;cukrzyca w ciąży;0.9
-nefropati~ cukrzycow~|cukrzycow~ chorob~ nerek;E10.2 E11.2 E14.2 N08.3;nefropatia cukrzycowa;0.9
-(poli)?neuropati~ cukrzycow~|cukrzycow~ (poli)?neuropati~;E10.4 E11.4 E14.4 G63.2;neuropatia cukrzycowa;0.9
-retinopati~ cukrzycow~|cukrzycow~ obrzęk~ plamki;E10.3 E11.3 E14.3 H36.0;retinopatia cukrzycowa;0.9
-stop~ cukrzycow~;E10.5 E11.5 E14.5;stopa cukrzycowa;0.9
+nefropati~ cukrzycow~|cukrzycow~ chorob~ nerek;E10.2 E11.2 E12.2 E13.2 E14.2 N08.3;nefropatia cukrzycowa;0.9
+(poli)?neuropati~ cukrzycow~|cukrzycow~ (poli)?neuropati~;E10.4 E11.4 E12.4 E13.4 E14.4 G63.2;neuropatia cukrzycowa;0.9
+retinopati~ cukrzycow~|cukrzycow~ obrzęk~ plamki;E10.3 E11.3 E12.3 E13.3 E14.3 H36.0;retinopatia cukrzycowa;0.9
+stop~ cukrzycow~;E10.5 E11.5 E12.5 E13.5 E14.5;stopa cukrzycowa;0.9
 hipoglikemi(?!zuj)~;E16.0 E16.1 E16.2;hipoglikemia;0.9
 hiperinsulinizm~;E16.1;hiperinsulinizm;0.9
 insulinooporn~;E88.8 E16.8;insulinooporność;0.7
@@ -203,7 +205,7 @@ naczyniak~ płask~;Q82.5;naczyniak płaski;0.9
 naczyniak~ (jamist~|niemowlęc~)?|naczyniaków;D18.0;naczyniak;0.8
 zesp~ klippel~|klippel~ trénaunay~|klippel~ trenaunay~;Q87.2;zespół Klippla-Trenaunaya;0.9
 zesp~ gumiast~ zmian barwnikow~|blue rubber bleb;Q27.3 Q82.8;zespół niebieskich gumiastych znamion;0.7
-ból~ (w przebiegu )?(chorób |choroby )?nowotworow~|ból~ nowotworow~|ból~ przebijając~|ból~ spowodowan~ procesem nowotworowym;R52.1 R52.2;ból nowotworowy;0.8
+ból~ (w przebiegu )?(chorób |choroby )?nowotworow~|ból~ nowotworow~|ból~ przebijając~|ból~ spowodowan~ procesem nowotworowym;R52;ból nowotworowy;0.8
 # --- układ oddechowy, laryngologia
 astm~|przeciwastmatyczn~|skurcz~ oskrzeli (wywołan~ )?wysiłk~;J45;astma;0.9
 przewlekł~ obturacyjn~ chorob~ płuc|przewlekłej obturacyjnej choroby płuc;J44;POChP;0.9
@@ -307,7 +309,7 @@ zakażeni~ (w obrębie )?jamy brzusznej|zapaleni~ otrzewnej|wewnątrzbrzuszn~ za
 przewlekł~ chorob~ nerek|przewlekłej choroby nerek;N18;przewlekła choroba nerek;0.9
 przewlekł~ niewydolnoś~ nerek|niewydolnoś~ nerek|niewydolności nerek|zaburze~ czynności nerek|niewydolnością nerek;N17-N19;niewydolność nerek;0.8
 ostr~ niewydolnoś~ nerek|ostr~ uszkodzeni~ nerek;N17;ostra niewydolność nerek;0.9
-dializ~|hemodializ~|leczeni~ nerkozastępcz~;Z49 Z99.2 N18;dializoterapia;0.8
+dializ~|hemodializ~|leczeni~ nerkozastępcz~;N18 Z99.2;dializoterapia;0.8
 zesp~ nerczyc~|nerczyc~|nefrotyczn~;N04;zespół nerczycowy;0.9
 nefropati~ iga|iga nefropati~;N02;nefropatia IgA;0.8
 nefropati~ toczniow~|toczniow~ zapaleni~ nerek;M32.1 N08.5;nefropatia toczniowa;0.9
@@ -363,7 +365,8 @@ grzybic~ (skóry|stóp|owłosionej skóry|tułowia|pachwin)|dermatofit~;B35;grzy
 łupież~ pstr~;B36.0;łupież pstry;0.9
 kandydoz~|drożdżyc~|candida|zakażeni~ drożdżakow~|drożdżakow~;B37;kandydoza;0.9
 kandydoz~ (jamy ustnej|przełyku|jamy ustnej i gardła)|pleśniawk~;B37.0 B37.8;kandydoza jamy ustnej/przełyku;0.9
-(inwazyjn~|układow~) kandydoz~|kandydemi~;B37.7 B37.8;kandydoza inwazyjna;0.9
+kandydemi~;B37.7;kandydemia;0.9
+(inwazyjn~|układow~|rozsian~) kandydoz~;B37.8;kandydoza inwazyjna;0.9
 aspergiloz~|aspergillus;B44;aspergiloza;0.9
 kryptokok~;B45;kryptokokoza;0.9
 mukormykoz~|zygomykoz~;B46;mukormykoza;0.9
@@ -411,7 +414,7 @@ zakażeni~|zakaźn~|antybiotyk~|przeciwbakteryjn~|przeciwdrobnoustrojow~;A49;zak
 pałeczk~ ropy błękitnej|pseudomonas aeruginosa;B96.5;zakażenie Pseudomonas;0.8
 # --- układ nerwowy
 padaczk~|przeciwpadaczkow~|napad~ (padaczkow~|drgawkow~|częściow~|uogólnion~|toniczno|nieświadomości|ogniskow~|miokloniczn~|atoniczn~)|epilepsj~;G40;padaczka;0.9
-padaczk~ ogniskow~|napad~ (częściow~|ogniskow~)|częściow~ napad~|ogniskow~ napad~|padaczk~ częściow~;G40.1 G40.2;padaczka ogniskowa;0.9
+padaczk~ ogniskow~|napad~ (częściow~|ogniskow~)|częściow~ napad~|ogniskow~ napad~|padaczk~ częściow~;G40.0 G40.1 G40.2;padaczka ogniskowa;0.9
 padaczk~ (uogólnion~|miokloniczn~)|napad~ (uogólnion~|toniczno kloniczn~|nieświadomości|miokloniczn~)|uogólnion~ napad~|młodzieńcz~ padaczk~ miokloniczn~;G40.3;padaczka uogólniona;0.9
 zesp~ westa|napad~ zgięciow~|kurcz~ niemowlęc~;G40.4;zespół Westa;0.9
 zesp~ lennoxa|lennox gastaut~|zesp~ dravet|encefalopati~ padaczkow~|padaczkow~ encefalopati~;G40.4;zespoły padaczkowe (Lennoxa-Gastauta, Dravet);0.9
@@ -491,7 +494,7 @@ zaburze~ psychiczn~|chorob~ psychiczn~;F00-F99;zaburzenia psychiczne;0.6
 reumatoidaln~ zapaleni~ stawów|reumatoidalnego zapalenia stawów;M05 M06;reumatoidalne zapalenie stawów;0.9
 młodzieńcz~ (idiopatyczn~ )?zapaleni~ stawów|młodzieńczego (idiopatycznego )?zapalenia stawów|miz~;M08;młodzieńcze idiopatyczne zapalenie stawów;0.9
 zesztywniają~ zapaleni~ stawów kręgosłupa|osiow~ spondyloartropati~|spondyloartropati~ osiow~|spondyloartropati~;M45 M46.8;zesztywniające zapalenie stawów kręgosłupa;0.9
-łuszczycow~ zapaleni~ stawów|łuszczycowego zapalenia stawów;L40.5 M07;łuszczycowe zapalenie stawów;0.9
+łuszczycow~ zapaleni~ stawów|łuszczycowego zapalenia stawów;L40.5 M07.0 M07.1 M07.2 M07.3;łuszczycowe zapalenie stawów;0.9
 reaktywn~ zapaleni~ stawów;M02;reaktywne zapalenie stawów;0.9
 zapaleni~ stawów|zapalnych chorób stawów|zapaln~ chorob~ reumatyczn~|chorob~ reumatyczn~|chorób reumatycznych|reumatyzm~|reumatycz~;M00-M25 M79.0;zapalenie stawów / choroby reumatyczne;0.6
 chorob~ zwyrodnieniow~ stawów|choroby zwyrodnieniowej stawów|osteoartroz~|choroby zwyrodnieniow~|zmian~ zwyrodnieniow~|artroz~|zwyrodnieni~ stawów|choroba zwyrodnieniowa stawów|gonartroz~|koksartroz~;M15-M19;choroba zwyrodnieniowa stawów;0.9
@@ -522,7 +525,8 @@ operacj~ ortopedyczn~|zabieg~ ortopedyczn~|zabiegach ortopedycznych|zabieg~ chir
 ból~ pooperacyjn~|bólu pooperacyjnego;R52.0;ból pooperacyjny;0.8
 ból~ zęba|ekstrakcj~ zęba|bóle zębów|zabieg~ stomatologiczn~|stomatolog~;K08.8 K04;bóle zębów / zabiegi stomatologiczne;0.8
 ból~ (o (dużym|umiarkowanym|silnym) nasileniu|silny|przewlekł~|ostr~|umiarkowan~|ciężk~)|silnego bólu|silnych bólów|przewlekłego bólu|ostrego bólu|przeciwbólow~|analgety~|bólu przewlekłego|bólów;R52;ból;0.6
-ból~ przewlekł~|przewlekł~ ból~|bólu przewlekłego|przewlekłego bólu;R52.1 R52.2;ból przewlekły;0.7
+ból~ przewlekł~|przewlekł~ ból~|bólu przewlekłego|przewlekłego bólu;R52.2;ból przewlekły;0.7
+nieustępując~ ból~|ból~ nieustępując~|bólu nieustępującego|bólów nieustępujących;R52.1;ból przewlekły nieustępujący;0.8
 ból~|bólowy|bólow~ zesp~|dolegliwości bólow~;R52;ból (ogólnie);0.4
 gorączk(?!ow~ dermatoz)~(?! q(?![a-z]))|przeciwgorączkow~|stan~ gorączkow~|podwyższon~ temperatur~|gorączce;R50;gorączka;0.7
 kurcz~ (łydek|mięśni nocn~)|kurcz~ mięśni;R25.2;kurcze mięśni;0.8
@@ -604,6 +608,7 @@ osłabieni~|zmęczeni~|astenia|rekonwalescencj~|wyczerpani~;R53 Z54;osłabienie 
 chorob~ wieku podeszłego|starcz~;R54;starość;0.4
 # --- uzupełnienia po pierwszym przebiegu
 # --- po audycie innego silnika (06.12.2026)
+przebyt~ udar~|wcześniejsz~ udar~|udar~ (mózgu )?w wywiadzie|po (przebytym )?udarze|stan~ po udarze;I69.3 I69.4;udar w wywiadzie (decyzja: I69);0.9
 ciężk~ (ostr~ )?(napad~|zaostrzeni~) astm~|ostr~ ciężk~ (napad~ )?astm~;J46;ciężka ostra astma;0.9
 dławic~ piersiow~;I20;dławica piersiowa;0.9
 chorob~ zakaźn~|chorób zakaźnych;B99;choroby zakaźne (ogólnie);0.5
