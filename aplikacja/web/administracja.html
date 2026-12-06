@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Symulator e-recepty – administracja pacjentów</title>
+<title>Symulator e-recepty – administracja</title>
 <!--
   Panel administratora fikcyjnych pacjentów. W programie będzie widokiem „Administracja”
   (dostępnym tylko z siecią); na razie działa też jako osobna strona otwierana z repozytorium.
@@ -77,11 +77,18 @@
   .wczytywanie { opacity: .55; pointer-events: none; }
   details summary { cursor: pointer; color: var(--glowny); }
   .pusta { color: var(--szary); text-align: center; padding: 24px; }
+  #zakladki { display: flex; gap: 6px; }
+  #zakladki button.aktywna { background: var(--glowny); color: #fff; }
+  .kody-wynik { font-family: Consolas, monospace; font-size: 13px; max-height: 260px; overflow-y: auto; background: #f8f9fb; border: 1px solid var(--ramka); padding: 8px 12px; columns: 3 220px; }
+  textarea.klucz { font-family: Consolas, monospace; font-size: 11px; min-height: 64px; }
+  td .akcje button { padding: 3px 8px; font-size: 12px; margin: 0 4px 4px 0; }
+  tr.niewazna td { color: var(--szary); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Symulator e-recepty · Administracja pacjentów</h1>
+  <h1>Symulator e-recepty · Administracja</h1>
+  <nav id="zakladki" class="ukryte"><button class="obrys" id="zakPacjenci">Pacjenci</button> <button class="obrys" id="zakLicencje">Licencje</button></nav>
   <span class="etykieta">środowisko szkoleniowe</span>
   <span class="odstep"></span>
   <a href="index.html" class="pomoc" style="color:var(--glowny)">← Powrót do symulatora</a>
@@ -211,6 +218,57 @@
       <button class="pelny" id="btnZglos" type="button">Zgłoś zmianę do zatwierdzenia</button>
     </div>
   </section>
+  <!-- Licencje programu (tylko właściciel) -->
+  <section id="widokLicencje" class="karta ukryte">
+    <div class="pasek">
+      <h2 style="margin:0">Licencje programu</h2>
+      <span style="flex:1"></span>
+      <button class="obrys" id="btnOdswiezLic">Odśwież</button>
+    </div>
+    <div id="licBrakKluczy" class="info uwaga ukryte">Serwer nie ma jeszcze kluczy licencji (KLUCZ_LICENCJI, SEKRET_DANYCH). Wygeneruj je niżej w „Konfiguracja kluczy” i wpisz we właściwości skryptu – patrz serwer/README.md.</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Licencja</th><th>Uczelnia / jednostka</th><th>Rodzaj</th><th>Ważna do</th><th>Kody / komputery</th><th>Status</th><th>Akcje</th></tr></thead>
+        <tbody id="tabLicencje"></tbody>
+      </table>
+    </div>
+
+    <h3>Nowa licencja</h3>
+    <div class="pole"><label>Rodzaj</label>
+      <label class="ch"><input type="radio" name="licTyp" value="kody" checked> Kody aktywacyjne dla studentów (program na własnych komputerach)</label>
+      <label class="ch"><input type="radio" name="licTyp" value="pracownia"> Plik licencji dla pracowni (dział IT, dowolna liczba komputerów uczelni)</label>
+    </div>
+    <div class="siatka">
+      <div class="pole"><label for="l_uczelnia" class="wymagane">Uczelnia</label><input type="text" id="l_uczelnia" maxlength="150"></div>
+      <div class="pole"><label for="l_jednostka">Jednostka</label><input type="text" id="l_jednostka" maxlength="150" placeholder="np. Wydział Farmaceutyczny"></div>
+      <div class="pole"><label for="l_kontakt">Osoba kontaktowa</label><input type="text" id="l_kontakt" maxlength="150"></div>
+      <div class="pole"><label for="l_do" class="wymagane">Ważna do</label><input type="date" id="l_do"></div>
+    </div>
+    <div class="siatka" id="l_blokKody">
+      <div class="pole"><label for="l_liczba" class="wymagane">Liczba kodów</label><input type="text" id="l_liczba" inputmode="numeric" value="30"></div>
+      <div class="pole"><label for="l_naKod">Komputerów na kod</label><select id="l_naKod"><option>1</option><option selected>2</option><option>3</option></select></div>
+    </div>
+    <div class="pole"><label class="ch"><input type="checkbox" id="l_proba"> Licencja próbna (w programie widać „wersja próbna”)</label></div>
+    <div class="pole"><label for="l_uwagi">Uwagi (umowa, faktura…)</label><input type="text" id="l_uwagi" maxlength="500"></div>
+    <div class="przyciski"><button class="pelny" id="btnNowaLic">Utwórz licencję</button></div>
+    <div id="licWynik" class="ukryte"></div>
+
+    <h3>Student zmienił komputer</h3>
+    <div class="wiersz">
+      <div class="pole"><label for="l_kodReset">Kod aktywacyjny studenta</label><input type="text" id="l_kodReset" placeholder="ABCD-EFGH-JK23"></div>
+      <div class="pole" style="flex:0 0 auto"><button class="obrys" id="btnKodReset">Zwolnij komputery tego kodu</button></div>
+    </div>
+
+    <details style="margin-top:18px"><summary>Konfiguracja kluczy (jednorazowo, przy uruchamianiu licencji)</summary>
+      <div class="info uwaga">Klucze generuje ta przeglądarka – nie są nigdzie wysyłane. <b>Klucz prywatny i sekret danych to hasła</b>: wpisz je tylko we właściwości skryptu (i sekret w GitHub), nie wysyłaj e-mailem ani na czat. Klucz publiczny możesz przekazać do wbudowania w program. Ponowne wygenerowanie unieważnia wszystkie wydane licencje.</div>
+      <div class="przyciski" style="justify-content:flex-start"><button class="obrys" id="btnGenerujKlucze">Wygeneruj klucze</button></div>
+      <div id="kluczeWynik" class="ukryte">
+        <div class="pole"><label>KLUCZ_LICENCJI – właściwość skryptu (tajne)</label><textarea class="klucz" id="k_prywatny" readonly></textarea></div>
+        <div class="pole"><label>SEKRET_DANYCH – właściwość skryptu oraz sekret DANE_SEKRET w GitHub (tajne)</label><input type="text" id="k_sekret" readonly style="font-family:Consolas,monospace"></div>
+        <div class="pole"><label>Klucz publiczny – do wbudowania w program (jawny)</label><textarea class="klucz" id="k_publiczny" readonly></textarea></div>
+      </div>
+    </details>
+  </section>
 </main>
 
 <!-- Okno: kod zatwierdzenia zmiany -->
@@ -237,6 +295,17 @@
     <h2>Usunięcie pacjenta</h2>
     <p>Czy zgłosić do zatwierdzenia usunięcie pacjenta <b id="usunKto"></b>?</p>
     <div class="przyciski"><button class="obrys" id="btnNieUsuwaj">Nie</button><button class="niebezp" id="btnTakUsun">Tak, zgłoś usunięcie</button></div>
+  </div>
+</div>
+
+<!-- Okno: zmiana licencji -->
+<div id="oknoLic" class="zaslona ukryte">
+  <div class="okno">
+    <button class="zamknij" id="btnZamknijLic">×</button>
+    <h2 id="oknoLicTytul">Licencja</h2>
+    <div class="pole"><label for="z_do">Ważna do</label><input type="date" id="z_do"></div>
+    <div class="pole" id="z_blokKody"><label for="z_kody">Dodaj kodów</label><input type="text" id="z_kody" inputmode="numeric" placeholder="0"></div>
+    <div class="przyciski"><button class="obrys" id="btnAnulujLic">Anuluj</button><button class="pelny" id="btnZapiszLic">Zapisz</button></div>
   </div>
 </div>
 
@@ -300,6 +369,8 @@ function start() {
   Object.keys(UPRAWNIENIA).filter(function (k) { return UPRAWNIENIA_AUTOMATYCZNE.indexOf(k) < 0; }).forEach(function (k) {
     $('f_uprawnienia').insertAdjacentHTML('beforeend', '<label><input type="checkbox" value="' + k + '"> <span><b>' + k + '</b> – ' + esc(UPRAWNIENIA[k]) + '</span></label>');
   });
+  var r = new Date().getFullYear() + (new Date().getMonth() >= 8 ? 1 : 0);
+  $('l_do').value = r + '-09-30';   // domyślnie do końca roku akademickiego
   stan.serwer = SERWER_WBUDOWANY || pamiec('adm_serwer');
   stan.token = sessionStorageGet('adm_token');
   $('email').value = pamiec('adm_email') || WLASCICIEL_DOMYSLNY;
@@ -315,8 +386,11 @@ function pokazWidok(w) {
   pokaz('widokLogowanie', w === 'logowanie');
   pokaz('widokLista', w === 'lista');
   pokaz('widokFormularz', w === 'formularz');
+  pokaz('widokLicencje', w === 'licencje');
+  pokaz('zakladki', stan.wlasciciel && (w === 'lista' || w === 'formularz' || w === 'licencje'));
+  zakladka(w);
   pokaz('widokOczekujace', (w === 'lista') && $('tabOczekujace').children.length > 0);
-  pokaz('btnWyloguj', w === 'lista' || w === 'formularz');
+  pokaz('btnWyloguj', w === 'lista' || w === 'formularz' || w === 'licencje');
   if (w === 'serwer') $('adresSerwera').value = stan.serwer;
   if (w === 'logowanie') { pokaz('krokEmail', true); pokaz('krokKod', false); }
   window.scrollTo(0, 0);
@@ -618,6 +692,154 @@ $('btnZamknijKod').onclick = function () {
   pokaz('oknoKod', false);
   tost('Zmiana czeka na zatwierdzenie – znajdziesz ją na liście „Zmiany oczekujące na zatwierdzenie”.', 'info');
   wczytajBaze();
+};
+
+// ---------------------------------------------------------------- licencje (tylko właściciel)
+$('zakPacjenci').onclick = function () { wczytajBaze(); };
+$('zakLicencje').onclick = function () { wczytajLicencje(); };
+function zakladka(w) {
+  $('zakPacjenci').classList.toggle('aktywna', w !== 'licencje');
+  $('zakLicencje').classList.toggle('aktywna', w === 'licencje');
+}
+function dataPL(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : (d || '—'); }
+function dzisISO_() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function pobierzPlik(nazwa, tresc, typ) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tresc], { type: typ || 'text/plain;charset=utf-8' }));
+  a.download = nazwa; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function nazwaPliku(l) { return (l.uczelnia + ' ' + (l.jednostka || '')).trim().replace(/[^0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+/g, '_').replace(/^_|_$/g, '').substr(0, 60); }
+function csvKodow(l, kody) {
+  var w = ['nr;kod;uczelnia;jednostka;wazna_do'];
+  kody.forEach(function (k) { w.push([k.nr, k.kod, l.uczelnia, l.jednostka || '', l.do].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(';')); });
+  return '\ufeff' + w.join('\r\n') + '\r\n';
+}
+function pokazWynikLicencji(w) {
+  var l = w.licencja, h = '';
+  if (w.kody && w.kody.length) {
+    h = '<div class="info"><b>Kody aktywacyjne (' + w.kody.length + ')</b> – ' + esc(l.uczelnia) + (l.jednostka ? ', ' + esc(l.jednostka) : '') + ', ważne do ' + dataPL(l.do) +
+      '. <b>Pobierz je teraz</b> – serwer przechowuje tylko skróty kodów i nie pokaże ich ponownie.</div>' +
+      '<div class="kody-wynik">' + w.kody.map(function (k) { return esc(k.nr + '. ' + k.kod); }).join('<br>') + '</div>' +
+      '<div class="przyciski" style="justify-content:flex-start"><button class="pelny" id="btnPobierzKody">Pobierz kody (CSV)</button></div>';
+  }
+  if (w.plik) {
+    h += '<div class="info">Plik licencji pracowni – ' + esc(l.uczelnia) + (l.jednostka ? ', ' + esc(l.jednostka) : '') + ', ważny do ' + dataPL(l.do) +
+      '. Dział IT kopiuje go do <code>C:\\ProgramData\\SymulatorERecepty\\licencja.lic</code> albo użytkownik wczytuje go w programie.</div>' +
+      '<div class="przyciski" style="justify-content:flex-start"><button class="pelny" id="btnPobierzPlikLic">Pobierz licencja.lic</button></div>';
+  }
+  $('licWynik').innerHTML = h;
+  pokaz('licWynik', !!h);
+  if (w.kody && w.kody.length) $('btnPobierzKody').onclick = function () { pobierzPlik('kody_' + nazwaPliku(l) + '_' + l.id + '.csv', csvKodow(l, w.kody), 'text/csv;charset=utf-8'); };
+  if (w.plik) $('btnPobierzPlikLic').onclick = function () { pobierzPlik('licencja.lic', w.plik.tresc); };
+  if (h) $('licWynik').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function wczytajLicencje() {
+  zajety($('widokLicencje'), true);
+  return api('licencje').then(function (w) {
+    stan.licencje = w.licencje;
+    pokaz('licBrakKluczy', !(w.klucze && w.klucze.podpis && w.klucze.dane));
+    rysujLicencje();
+    pokazWidok('licencje');
+  }).catch(pokazBlad).then(function () { zajety($('widokLicencje'), false); });
+}
+function rysujLicencje() {
+  var dzis = dzisISO_();
+  $('tabLicencje').innerHTML = (stan.licencje || []).map(function (l) {
+    var niewazna = l.status !== 'aktywna' || l.do < dzis;
+    var status = l.status !== 'aktywna' ? '<span class="chip czerw">unieważniona</span>' : l.do < dzis ? '<span class="chip pom">wygasła</span>' : '<span class="chip auto">aktywna</span>';
+    return '<tr class="' + (niewazna ? 'niewazna' : '') + '"><td><b>' + esc(l.id) + '</b>' + (l.proba ? ' <span class="chip pom">próba</span>' : '') + '<div class="pomoc">od ' + dataPL(l.od) + '</div></td>' +
+      '<td>' + esc(l.uczelnia) + (l.jednostka ? '<div class="pomoc">' + esc(l.jednostka) + '</div>' : '') + (l.kontakt ? '<div class="pomoc">' + esc(l.kontakt) + '</div>' : '') + (l.uwagi ? '<div class="pomoc">' + esc(l.uwagi) + '</div>' : '') + '</td>' +
+      '<td>' + (l.typ === 'pracownia' ? 'pracownia (plik)' : 'kody dla studentów') + '</td>' +
+      '<td>' + dataPL(l.do) + '</td>' +
+      '<td>' + (l.typ === 'kody' ? 'kody: ' + l.kody_uzyte + ' z ' + l.liczba_kodow + ' użyte<br>komputery: ' + l.instalacje + ' (limit ' + l.aktywacji_na_kod + ' na kod)' : 'komputery: ' + l.instalacje) + '</td>' +
+      '<td>' + status + '</td>' +
+      '<td><div class="akcje">' +
+        '<button class="obrys" data-lic="zmien" data-id="' + esc(l.id) + '">' + (l.typ === 'kody' ? 'Przedłuż / dodaj kody' : 'Przedłuż') + '</button>' +
+        (l.typ === 'pracownia' ? '<button class="obrys" data-lic="plik" data-id="' + esc(l.id) + '">Pobierz plik</button>' : '') +
+        (l.status === 'aktywna' ? '<button class="niebezp" data-lic="uniewaznij" data-id="' + esc(l.id) + '">Unieważnij</button>' : '<button class="obrys" data-lic="przywroc" data-id="' + esc(l.id) + '">Przywróć</button>') +
+      '</div></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="pusta">Brak licencji.</td></tr>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-lic]');
+  if (!b) return;
+  var l = (stan.licencje || []).filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
+  if (!l) return;
+  var akcja = b.getAttribute('data-lic');
+  if (akcja === 'zmien') {
+    stan.licEdytowana = l;
+    $('oknoLicTytul').textContent = l.id + ' – ' + l.uczelnia;
+    $('z_do').value = l.do; $('z_kody').value = '';
+    pokaz('z_blokKody', l.typ === 'kody');
+    pokaz('oknoLic', true);
+  } else if (akcja === 'plik') {
+    api('licencja_plik', { id: l.id }).then(function (w) { pobierzPlik('licencja.lic', w.plik.tresc); }).catch(pokazBlad);
+  } else if (akcja === 'uniewaznij' || akcja === 'przywroc') {
+    var st = akcja === 'uniewaznij' ? 'uniewazniona' : 'aktywna';
+    if (akcja === 'uniewaznij' && !confirm('Unieważnić licencję ' + l.id + ' (' + l.uczelnia + ')? Programy z tą licencją zablokują się przy najbliższym połączeniu z internetem.')) return;
+    api('licencja_zmien', { id: l.id, status: st }).then(function () { tost('Licencja ' + l.id + ': ' + (st === 'aktywna' ? 'przywrócona.' : 'unieważniona.'), 'sukces'); return wczytajLicencje(); }).catch(pokazBlad);
+  }
+});
+$('btnZamknijLic').onclick = $('btnAnulujLic').onclick = function () { pokaz('oknoLic', false); };
+$('btnZapiszLic').onclick = function () {
+  var l = stan.licEdytowana, dane = { id: l.id };
+  if ($('z_do').value && $('z_do').value !== l.do) dane.do = $('z_do').value;
+  var n = parseInt($('z_kody').value, 10);
+  if (n > 0) dane.dodaj_kody = n;
+  if (!dane.do && !dane.dodaj_kody) { pokaz('oknoLic', false); return; }
+  zajety($('oknoLic'), true);
+  api('licencja_zmien', dane).then(function (w) {
+    pokaz('oknoLic', false);
+    tost('Zapisano licencję ' + l.id + '.', 'sukces');
+    pokazWynikLicencji(w);
+    return wczytajLicencje();
+  }).catch(pokazBlad).then(function () { zajety($('oknoLic'), false); });
+};
+Array.prototype.forEach.call(document.querySelectorAll('input[name=licTyp]'), function (r) {
+  r.onchange = function () { pokaz('l_blokKody', this.value === 'kody' && this.checked); };
+});
+$('btnNowaLic').onclick = function () {
+  var typ = document.querySelector('input[name=licTyp]:checked').value;
+  var dane = { typ: typ, uczelnia: $('l_uczelnia').value.trim(), jednostka: $('l_jednostka').value.trim(), kontakt: $('l_kontakt').value.trim(),
+    do: $('l_do').value, proba: $('l_proba').checked, uwagi: $('l_uwagi').value.trim() };
+  if (typ === 'kody') { dane.liczba_kodow = parseInt($('l_liczba').value, 10); dane.aktywacji_na_kod = parseInt($('l_naKod').value, 10); }
+  if (!dane.uczelnia) return tost('Podaj nazwę uczelni.', 'blad');
+  if (!dane.do) return tost('Podaj datę ważności.', 'blad');
+  zajety($('widokLicencje'), true);
+  api('licencja_nowa', dane).then(function (w) {
+    tost('Utworzono licencję ' + w.licencja.id + '.', 'sukces');
+    ['l_uczelnia', 'l_jednostka', 'l_kontakt', 'l_uwagi'].forEach(function (id) { $(id).value = ''; });
+    $('l_proba').checked = false;
+    return wczytajLicencje().then(function () { pokazWynikLicencji(w); });
+  }).catch(pokazBlad).then(function () { zajety($('widokLicencje'), false); });
+};
+$('btnKodReset').onclick = function () {
+  var kod = $('l_kodReset').value.trim();
+  if (!kod) return tost('Wpisz kod aktywacyjny.', 'blad');
+  api('licencja_kod_reset', { kod: kod }).then(function (w) {
+    tost('Kod nr ' + w.nr + ' (licencja ' + w.licencja + '): zwolniono komputerów: ' + w.zwolniono + '. Student może aktywować program ponownie.', 'sukces');
+    $('l_kodReset').value = '';
+    return wczytajLicencje();
+  }).catch(pokazBlad);
+};
+
+// Generator kluczy (WebCrypto w przeglądarce): RSA 2048 do podpisu licencji + 32 bajty sekretu danych.
+function base64(bufor) { return btoa(String.fromCharCode.apply(null, new Uint8Array(bufor))); }
+function pem(typ, bufor) { return '-----BEGIN ' + typ + '-----\n' + base64(bufor).replace(/(.{64})/g, '$1\n').replace(/\n$/, '') + '\n-----END ' + typ + '-----'; }
+$('btnGenerujKlucze').onclick = function () {
+  if (!$('kluczeWynik').classList.contains('ukryte') && !confirm('Wygenerować nowe klucze? Poprzednio wygenerowane przestaną pasować.')) return;
+  crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify'])
+    .then(function (para) {
+      return Promise.all([crypto.subtle.exportKey('pkcs8', para.privateKey), crypto.subtle.exportKey('spki', para.publicKey)]);
+    }).then(function (k) {
+      var sekret = new Uint8Array(32); crypto.getRandomValues(sekret);
+      $('k_prywatny').value = pem('PRIVATE KEY', k[0]).replace(/\n/g, '\\n');   // jeden wiersz – pole właściwości skryptu
+      $('k_sekret').value = Array.prototype.map.call(sekret, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      $('k_publiczny').value = pem('PUBLIC KEY', k[1]);
+      pokaz('kluczeWynik', true);
+    }).catch(function (e) { tost('Nie udało się wygenerować kluczy: ' + e.message, 'blad'); });
 };
 
 start();

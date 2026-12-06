@@ -2,10 +2,13 @@
 ; Najpierw zbuduj jeden plik exe:  dotnet publish SymulatorERecepty\SymulatorERecepty.csproj -p:PublishProfile=JedenPlik
 ; potem otwórz ten plik w Inno Setup i wybierz Build → Compile (Ctrl+F9).
 ; Wynik: instalator\wynik\SymulatorERecepty-{wersja}-instalator.exe
-; Instalacja nie wymaga uprawnień administratora (folder użytkownika), skrót w menu Start i opcjonalnie na pulpicie.
+; Domyślnie instalacja bez uprawnień administratora (folder użytkownika), skrót w menu Start i opcjonalnie na pulpicie.
+; Pracownie uczelni (dział IT): instalacja dla wszystkich użytkowników i bez pytań:
+;   SymulatorERecepty-{wersja}-instalator.exe /ALLUSERS /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+; Jeśli obok instalatora leży plik licencja.lic (licencja pracowni), zostanie skopiowany do folderu programu.
 
 #define Nazwa "Symulator e-recepty"
-#define Wersja "0.8"
+#define Wersja "0.9"
 #define Exe "SymulatorERecepty.exe"
 
 [Setup]
@@ -15,10 +18,11 @@ AppVersion={#Wersja}
 AppVerName={#Nazwa} {#Wersja}
 AppPublisher=TomMacMed
 AppCopyright=© Tomasz Macioch
-DefaultDirName={localappdata}\Programs\{#Nazwa}
+DefaultDirName={autopf}\{#Nazwa}
 DefaultGroupName={#Nazwa}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=commandline dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=wynik
@@ -38,6 +42,8 @@ Name: "pulpit"; Description: "Utwórz skrót na pulpicie"; GroupDescription: "Sk
 
 [Files]
 Source: "..\SymulatorERecepty\bin\Publikacja\jeden-plik\{#Exe}"; DestDir: "{app}"; Flags: ignoreversion
+; licencja pracowni położona obok instalatora (opcjonalnie)
+Source: "{src}\licencja.lic"; DestDir: "{app}"; Flags: external skipifsourcedoesntexist ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#Nazwa}"; Filename: "{app}\{#Exe}"

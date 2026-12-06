@@ -1,0 +1,69 @@
+name: Publikacja danych
+
+# Szyfruje dane programu (narzedzia/publikuj_dane.js) i publikuje je w publicznym repozytorium
+# tomaszmacioch/symulator-e-recepty-dane (jedna wersja, bez historii). Program pobiera stamtąd pliki .enc,
+# a klucz wydania dostaje od serwera licencji tylko z ważną licencją.
+#
+# Sekrety tego repozytorium (Settings → Secrets and variables → Actions):
+#   DANE_SEKRET – 64 znaki szesnastkowe, ten sam co właściwość SEKRET_DANYCH serwera licencji,
+#   DANE_TOKEN  – token GitHub (fine-grained) z dostępem Contents: Read and write tylko do symulator-e-recepty-dane.
+# Bez sekretów publikacja jest pomijana (ostrzeżenie w logu), więc workflow nie zgłasza błędów przed konfiguracją.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'symulator_leki.json'
+      - 'pacjenci.json'
+      - 'symulator_surowce.json'
+      - 'symulator_wskazania_chpl.json'
+      - 'symulator_ankiety.json'
+      - 'symulator_icd10.json'
+      - 'narzedzia/publikuj_dane.js'
+  workflow_run:
+    workflows: ['Wskazania z ChPL', 'Słownik ICD-10']
+    types: [completed]
+
+concurrency:
+  group: publikacja-danych
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publikuj:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DANE_SEKRET: ${{ secrets.DANE_SEKRET }}
+      DANE_TOKEN: ${{ secrets.DANE_TOKEN }}
+      REPO_DANYCH: tomaszmacioch/symulator-e-recepty-dane
+    steps:
+      - name: Sprawdzenie konfiguracji
+        run: |
+          if [ -z "$DANE_SEKRET" ] || [ -z "$DANE_TOKEN" ]; then
+            echo "::warning::Brak sekretów DANE_SEKRET lub DANE_TOKEN – publikacja danych pominięta (patrz serwer/README.md)."
+            echo "POMIN=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+        if: env.POMIN != '1'
+        with:
+          ref: main
+      - name: Szyfrowanie
+        if: env.POMIN != '1'
+        run: node narzedzia/publikuj_dane.js /tmp/dane --sprawdz
+      - name: Publikacja w repozytorium danych
+        if: env.POMIN != '1'
+        run: |
+          cp narzedzia/README_repozytorium_danych.md /tmp/dane/README.md
+          cd /tmp/dane
+          WYDANIE=$(node -p "require('./manifest.json').wydanie")
+          git init -q -b main
+          git config user.name "Symulator e-recepty – publikacja"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Wydanie danych $WYDANIE"
+          git push -q --force "https://x-access-token:${DANE_TOKEN}@github.com/${REPO_DANYCH}.git" main
+          echo "Opublikowano wydanie $WYDANIE" >> "$GITHUB_STEP_SUMMARY"

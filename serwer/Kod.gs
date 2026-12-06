@@ -1,5 +1,6 @@
 /*
  * Symulator e-recepty — serwer administracji pacjentów (Google Apps Script).
+ * Licencje programu i klucze danych: Licencje.gs (ten sam projekt).
  *
  * Zadania:
  *   1. logowanie administratora: adres e-mail + 8-cyfrowy kod wysłany na ten adres,
@@ -12,7 +13,7 @@
  * Konfiguracja we „Właściwościach skryptu” — patrz serwer/README.md.
  */
 
-var WERSJA_SERWERA = '1.0.0';
+var WERSJA_SERWERA = '1.1.0';
 var WAZNOSC_KODU_LOGOWANIA_MIN = 10;
 var WAZNOSC_KODU_ZMIANY_MIN = 30;
 var WAZNOSC_SESJI_GODZ = 8;
@@ -26,14 +27,14 @@ var KOLUMNY_ZMIAN = ['id', 'zgloszono', 'autor', 'typ', 'id_pacjenta', 'opis', '
 
 // ------------------------------------------------------------------ wejście HTTP
 function doGet() {
-  return odpowiedz_({ ok: true, usluga: 'Symulator e-recepty – administracja pacjentów', wersja: WERSJA_SERWERA });
+  return odpowiedz_({ ok: true, usluga: 'Symulator e-recepty – administracja i licencje', wersja: WERSJA_SERWERA });
 }
 
 function doPost(e) {
   var wynik;
   try {
     var z = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    var akcja = AKCJE[z.akcja];
+    var akcja = AKCJE[z.akcja] || (typeof AKCJE_LICENCJI !== 'undefined' ? AKCJE_LICENCJI[z.akcja] : null);
     if (!akcja) throw blad_('NIEZNANA_AKCJA', 'Nieznana akcja.');
     wynik = akcja(z);
     wynik.ok = true;

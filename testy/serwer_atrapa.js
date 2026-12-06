@@ -3,8 +3,11 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { srodowisko } = require('./atrapa_gas.js');
-const s = srodowisko();
+// Klucze licencji (testowe, nowe przy każdym starcie) – panel może wydawać licencje.
+const klucze = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
+const s = srodowisko({ kluczPrywatny: klucze.privateKey, sekretDanych: crypto.randomBytes(32).toString('hex') });
 s.gh.plik = fs.readFileSync(path.join(__dirname, '../pacjenci.json'), 'utf8');
 s.gh.sha = 'start';
 const KORZEN = path.join(__dirname, '..');
@@ -21,6 +24,7 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (req.url === '/klucz-publiczny') { res.writeHead(200, Object.assign({ 'Content-Type': 'text/plain' }, cors)); return res.end(klucze.publicKey); }
   if (req.url === '/poczta') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors)); return res.end(JSON.stringify(s.poczta)); }
   if (req.url === '/github') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ plik: JSON.parse(s.gh.plik), commity: s.gh.commity })); }
   const p = path.join(KORZEN, decodeURIComponent(req.url.split('?')[0]));

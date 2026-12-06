@@ -14,8 +14,8 @@
     <Description>Symulator e-recepty – program szkoleniowy do nauki wystawiania recept elektronicznych</Description>
     <Company>TomMacMed</Company>
     <Copyright>© Tomasz Macioch</Copyright>
-    <Version>0.8.0</Version>
-    <InformationalVersion>0.8</InformationalVersion>
+    <Version>0.9.0</Version>
+    <InformationalVersion>0.9</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>pl</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -34,6 +34,7 @@
     <EmbeddedResource Include="..\..\web\pakiety.js" LogicalName="SymulatorERecepty.Web.pakiety.js" Link="Web\pakiety.js" />
     <EmbeddedResource Include="..\..\web\receptura.js" LogicalName="SymulatorERecepty.Web.receptura.js" Link="Web\receptura.js" />
     <EmbeddedResource Include="..\..\web\ankieta.js" LogicalName="SymulatorERecepty.Web.ankieta.js" Link="Web\ankieta.js" />
+    <EmbeddedResource Include="..\..\web\licencja.js" LogicalName="SymulatorERecepty.Web.licencja.js" Link="Web\licencja.js" />
     <EmbeddedResource Include="..\..\..\wspolne\pacjent.js" LogicalName="SymulatorERecepty.Web.pacjent.js" Link="Web\pacjent.js" />
     <EmbeddedResource Include="Web\mostek-windows.js" LogicalName="SymulatorERecepty.Web.mostek-windows.js" />
   </ItemGroup>

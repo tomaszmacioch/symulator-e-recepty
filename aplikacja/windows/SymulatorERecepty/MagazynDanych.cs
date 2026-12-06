@@ -12,7 +12,7 @@ namespace SymulatorERecepty
     internal readonly record struct WynikAktualizacji(bool Przeladuj, string Komunikat);
 
     /// <summary>
-    /// Pliki danych (symulator_leki.json, pacjenci.json): pamięć podręczna na dysku + kopia w pamięci.
+    /// Pliki danych (zaszyfrowana baza leków, pacjenci, manifest): pamięć podręczna na dysku + kopia w pamięci.
     /// Logika jak w RefundLek, z jedną różnicą: baza leków ma kilkanaście MB, więc program pyta serwer
     /// warunkowo (nagłówek If-None-Match z zapamiętanym ETag) i pobiera plik tylko wtedy, gdy się zmienił.
     /// </summary>
@@ -75,7 +75,7 @@ namespace SymulatorERecepty
                         continue;
                     }
                     byte[] swieze = await odp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                    if (!WygladaNaJson(swieze))
+                    if (!WygladaNaDane(swieze))
                     {
                         bladZrodla = true;
                         continue;
@@ -109,9 +109,10 @@ namespace SymulatorERecepty
             return new WynikAktualizacji(false, "Dane są aktualne.");
         }
 
-        /// <summary>Pierwszy znak (po BOM i spacjach) to { albo [.</summary>
-        private static bool WygladaNaJson(byte[] dane)
+        /// <summary>Zaszyfrowany plik danych (nagłówek SER1) albo JSON (pierwszy znak po BOM i spacjach to { albo [).</summary>
+        private static bool WygladaNaDane(byte[] dane)
         {
+            if (dane.Length > 32 && dane[0] == (byte)'S' && dane[1] == (byte)'E' && dane[2] == (byte)'R' && dane[3] == (byte)'1') return true;
             int i = 0;
             if (dane.Length >= 3 && dane[0] == 0xEF && dane[1] == 0xBB && dane[2] == 0xBF) i = 3;
             while (i < dane.Length && (dane[i] == (byte)' ' || dane[i] == (byte)'\t' || dane[i] == (byte)'\r' || dane[i] == (byte)'\n')) i++;

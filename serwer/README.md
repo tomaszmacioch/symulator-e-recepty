@@ -1,4 +1,6 @@
-# Serwer administracji pacjentów (Google Apps Script)
+# Serwer administracji i licencji (Google Apps Script)
+
+Ten sam projekt Apps Script obsługuje dwie rzeczy: bazę fikcyjnych pacjentów (`Kod.gs`) i licencje programu (`Licencje.gs`, opis niżej).
 
 Mały serwer na firmowym koncie Google Workspace właściciela (tomasz.macioch@tommacmed.com) –
 z tego konta wychodzą e-maile z kodami (limit 1500 odbiorców dziennie) i na nie przychodzą kody zatwierdzeń. Zabezpiecza zmiany w bazie fikcyjnych pacjentów
@@ -22,6 +24,7 @@ jest zapisany wyłącznie we właściwościach skryptu i nigdy nie trafia do pro
 | Plik w repozytorium | Plik w projekcie Apps Script |
 | --- | --- |
 | `serwer/Kod.gs` | `Kod.gs` |
+| `serwer/Licencje.gs` | `Licencje.gs` (licencje i klucze danych) |
 | `wspolne/pacjent.js` | `Pacjent.gs` (ta sama walidacja co w programie) |
 | `serwer/appsscript.json` | `appsscript.json` (manifest) |
 
@@ -100,10 +103,83 @@ Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: **Nowa wersja** →
 
 Błąd: `{ok: false, kod, komunikat, bledy?}`.
 
+## Licencje programu (`Licencje.gs`)
+
+Model sprzedaży (decyzje z 06.12.2026): licencje instytucjonalne dla uczelni.
+
+- **Kody dla studentów.** Uczelnia dostaje N jednorazowych kodów (np. `ABCD-EFGH-JK23`). Jeden kod działa na K komputerach studenta, domyślnie 2. Student wpisuje kod w programie, a serwer zwraca licencję przypisaną do tego komputera.
+- **Pracownia.** Podpisany plik `licencja.lic` działa bez aktywacji i bez limitu komputerów. Dział IT kopiuje go do `C:\ProgramData\SymulatorERecepty\licencja.lic` albo kładzie obok instalatora.
+- **Licencja próbna** to zwykła licencja z krótką datą. Program pokazuje przy niej „wersja próbna”.
+- **Po dacie ważności program się blokuje.** Unieważnienie działa przy najbliższym połączeniu programu z internetem (sprawdzenie raz na dobę).
+
+Jak to działa:
+
+- Licencja to token `SER-LIC-1.<dane>.<podpis RSA-SHA256>`. Program sprawdza podpis kluczem publicznym wbudowanym w `aplikacja/web/licencja.js`, więc działa bez internetu.
+- Dane programu są publikowane zaszyfrowane (AES-256-GCM) w publicznym repozytorium `symulator-e-recepty-dane`. Klucz wydania danych to `HMAC-SHA256(SEKRET_DANYCH, "dane:" + wydanie)`. Serwer podaje go tylko ważnym licencjom.
+- Serwer nie przetwarza danych osobowych studentów. Kody są anonimowe (w arkuszu `Kody` leżą tylko skróty), a identyfikator instalacji to skrót identyfikatora komputera.
+- Arkusze: `Licencje`, `Kody`, `Instalacje` (dziennik aktywacji i pobrań kluczy).
+
+### Uruchomienie licencji (jednorazowo)
+
+1. **Klucze.** W programie (Ctrl+Shift+A) albo w pliku `aplikacja/web/administracja.html` otwartym w przeglądarce:
+   - zaloguj się i przejdź do zakładki **Licencje**;
+   - rozwiń **Konfiguracja kluczy** i kliknij **Wygeneruj klucze**.
+
+   Klucze powstają w przeglądarce i nigdzie nie są wysyłane. Nie zamykaj strony, dopóki nie skończysz kroków 2–5.
+2. **Projekt Apps Script.**
+   - Dodaj plik skryptu `Licencje` (+ → Skrypt) i wklej `serwer/Licencje.gs`.
+   - Wklej też nowy `serwer/Kod.gs`.
+3. **Właściwości skryptu** (Ustawienia projektu → Właściwości skryptu):
+   - `KLUCZ_LICENCJI` – całe pole „KLUCZ_LICENCJI” z panelu (jeden wiersz, zaczyna się od `-----BEGIN PRIVATE KEY-----\n`);
+   - `SEKRET_DANYCH` – 64 znaki z pola „SEKRET_DANYCH”.
+4. **Sprawdzenie i publikacja serwera.**
+   - Uruchom funkcję **`przygotujLicencje`**. W logu ma być: „Klucz podpisu licencji: OK; sekret danych: OK”.
+   - Wdróż → Zarządzaj wdrożeniami → ołówek → **Nowa wersja** → Wdróż. Adres `/exec` zostaje ten sam.
+5. **GitHub.**
+   - **Repozytorium danych.** Utwórz puste **publiczne** repozytorium `symulator-e-recepty-dane` (bez README).
+   - **Token.** Utwórz token fine-grained: Repository access → Only select repositories → `symulator-e-recepty-dane`, uprawnienie **Contents: Read and write**.
+   - **Sekrety.** W repozytorium `symulator-e-recepty` → Settings → Secrets and variables → Actions dodaj:
+     - `DANE_SEKRET` – ta sama wartość co `SEKRET_DANYCH`;
+     - `DANE_TOKEN` – token z poprzedniego kroku.
+6. **Klucz publiczny.** Pole „Klucz publiczny” (jawne) trzeba wbudować w program (`LICENCJA_KLUCZ_PUBLICZNY` w `aplikacja/web/licencja.js`). Wyślij je Claude albo wklej sam.
+7. **Pierwsza publikacja danych.**
+   - Actions → **Publikacja danych** → Run workflow.
+   - W repozytorium danych mają się pojawić pliki `.enc` i `manifest.json`.
+8. **Zamknięcie repozytorium programu.** Repozytorium `symulator-e-recepty` przełącz na **prywatne** (Settings → Danger zone → Change visibility). Program pobiera już dane z repozytorium danych.
+
+Klucze trzymaj tylko we właściwościach skryptu i w sekrecie GitHub, nie wysyłaj ich e-mailem ani na czat.
+Ponowne wygenerowanie kluczy unieważnia wszystkie wydane licencje i wymaga nowej wersji programu.
+
+### Wydawanie licencji (panel → zakładka Licencje)
+
+- **Nowa licencja.** Wybierz rodzaj i podaj uczelnię, jednostkę, datę ważności, a dla kodów także liczbę kodów i komputerów na kod.
+  - Kody pobierz od razu (**Pobierz kody (CSV)**). Serwer pokazuje je tylko raz.
+  - Plik pracowni: **Pobierz licencja.lic** (można pobrać ponownie).
+- **Przedłuż / dodaj kody.** Programy dostają nową datę przy najbliższym sprawdzeniu online. Plik pracowni po przedłużeniu pobierz ponownie i przekaż działowi IT; programy z internetem odświeżą licencję same.
+- **Unieważnij / Przywróć.**
+- **Student zmienił komputer.** Wpisz jego kod, aby zwolnić przypisane komputery.
+
+### Akcje licencji (POST)
+
+| `akcja` | Parametry | Wynik |
+| --- | --- | --- |
+| `aktywuj` | `kod`, `instalacja`, `wersja` | `licencja` (token) |
+| `klucz_danych` | `licencja`, `instalacja`, `wydanie?`, `wersja` | `wazna`, `do`, `klucz?`, `licencja?` (odświeżona) |
+| `licencje` | `token` (właściciel) | `licencje` ze statystyką, `klucze` (czy skonfigurowane) |
+| `licencja_nowa` | `token`, `typ` (`kody`/`pracownia`), `uczelnia`, `jednostka`, `kontakt`, `do`, `liczba_kodow`, `aktywacji_na_kod`, `proba`, `uwagi` | `licencja`, `kody` albo `plik` |
+| `licencja_zmien` | `token`, `id`, `do?`, `status?`, `dodaj_kody?`, `uwagi?` | `licencja`, `kody?`, `plik?` |
+| `licencja_plik` | `token`, `id` | `plik` |
+| `licencja_kod_reset` | `token`, `kod` | `licencja`, `nr`, `zwolniono` |
+
+Błędy blokujące program: `LICENCJA_WYGASLA`, `LICENCJA_UNIEWAZNIONA`, `LICENCJA_COFNIETA`, `LICENCJA_INNEGO_KOMPUTERA`, `NIEZNANA_LICENCJA`.
+
 ## Testy (bez konta Google)
 
 ```
 node testy/test_pacjent.js        # model pacjenta, PESEL, walidacja, baza startowa
 node testy/test_serwer.js         # serwer na atrapach usług Google i API GitHub
+node testy/test_licencje.js       # licencje: kody, aktywacja, klucze danych, przedłużenie, unieważnienie, pracownia
 node testy/serwer_atrapa.js 8765  # lokalna atrapa serwera do sprawdzania panelu w przeglądarce
+python testy/test_licencja.py     # program w przeglądarce: aktywacja, plik pracowni, dane zaszyfrowane, blokady
+python testy/test_panel_licencje.py  # zakładka Licencje w panelu
 ```

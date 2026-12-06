@@ -28,11 +28,23 @@ Symulator obejmuje recepty na **leki gotowe** i **leki recepturowe**.
 | `aplikacja/web/index.html` | interfejs symulatora (wspólny dla Windows, Androida i iOS) |
 | `aplikacja/windows/` | program dla Windows (WinForms + WebView2, .NET 10) i instalator – instrukcja w `aplikacja/windows/README-Windows.md` |
 | `aplikacja/web/administracja.html` | panel administratora (logowanie kodem, lista, formularz pacjenta, zatwierdzanie zmian) |
-| `testy/` | testy modelu pacjenta i serwera (Node.js) |
+| `aplikacja/web/licencja.js` | licencja w programie: ekran aktywacji, podpis, blokada po wygaśnięciu, odszyfrowanie danych |
+| `narzedzia/publikuj_dane.js` | szyfrowanie danych do publikacji (AES-256-GCM, klucz wydania z serwera licencji) |
+| `testy/` | testy modelu pacjenta, serwera, licencji i interfejsu |
 
-Adresy pobierania danych przez aplikację:
-- `https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/symulator_leki.json`
-- `https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/pacjenci.json`
+Dane dla programu (od wersji 0.9) są publikowane **zaszyfrowane** w publicznym repozytorium
+`tomaszmacioch/symulator-e-recepty-dane` (workflow „Publikacja danych”, `narzedzia/publikuj_dane.js`).
+Program odczytuje je tylko z ważną licencją.
+
+## Licencje
+
+Program jest licencjonowany dla uczelni:
+
+- kody aktywacyjne dla studentów;
+- plik licencji dla pracowni;
+- licencje próbne.
+
+Po dacie ważności program się blokuje. Licencje wydaje się w panelu administratora (zakładka „Licencje”). Konfiguracja i opis działania: `serwer/README.md`, część „Licencje programu”.
 
 ## Fikcyjni pacjenci
 

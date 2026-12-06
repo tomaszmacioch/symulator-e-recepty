@@ -6,8 +6,7 @@
 'use strict';
 /* global WOJEWODZTWA, UPRAWNIENIA, peselInfo, wiekNaDzien, oddzialNfz */
 
-var WERSJA_INTERFEJSU = '0.8';
-var BAZA_URL = 'https://raw.githubusercontent.com/tomaszmacioch/symulator-e-recepty/refs/heads/main/';
+var WERSJA_INTERFEJSU = '0.9';
 var DNI = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 
 // Fikcyjny wystawca i placówka (bez danych z systemu publicznego).
@@ -75,25 +74,48 @@ function pamiecZapisz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); 
 // ------------------------------------------------------------------ dane
 function adresyDanych(plik) {
   if (window.SymulatorBridge) return [window.SymulatorBridge.adresDanych(plik)];
-  var a = [];
-  if (/^https?:$/.test(location.protocol)) a.push('../../' + plik);   // podgląd z repozytorium
-  a.push(BAZA_URL + plik);
-  return a;
+  if (typeof Licencja !== 'undefined' && Licencja.adresDanych()) return [Licencja.adresDanych() + plik];   // testy
+  return /^https?:$/.test(location.protocol) ? ['../../' + plik] : [];   // podgląd z repozytorium (dane jawne)
 }
-function pobierzJson(plik) {
+function pobierzOdpowiedz(plik) {
   var adresy = adresyDanych(plik);
   function proba(i) {
     if (i >= adresy.length) return Promise.reject(new Error('Brak danych: ' + plik));
     return fetch(adresy[i], { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
+      return r;
     }).catch(function () { return proba(i + 1); });
   }
   return proba(0);
 }
+/** Plik danych jako JSON; w wersji licencjonowanej odszyfrowany kluczem bieżącego wydania (Licencja.kluczDanych). */
+function pobierzJson(plik) {
+  if (stan.kluczDanych) {
+    return pobierzOdpowiedz(plik + '.enc').then(function (r) { return r.arrayBuffer(); })
+      .then(function (b) { return Licencja.odszyfruj(b, stan.kluczDanych, plik); });
+  }
+  return pobierzOdpowiedz(plik).then(function (r) { return r.json(); });
+}
+/** manifest.json → klucz wydania danych (tylko wersja licencjonowana; dane jawne – bez manifestu). */
+function przygotujKlucz() {
+  stan.kluczDanych = null;
+  if (typeof Licencja === 'undefined' || !Licencja.wymagana()) return Promise.resolve();
+  return pobierzOdpowiedz('manifest.json').then(function (r) { return r.json(); }, function () { return null; }).then(function (m) {
+    if (!m || !m.wydanie) return;
+    stan.wydanieDanych = m.wydanie;
+    return Licencja.kluczDanych(m.wydanie).then(function (k) { stan.kluczDanych = k; });
+  });
+}
 
 function zaladujDane(komunikat) {
   wczytywanie(komunikat || 'Wczytywanie bazy leków i pacjentów…');
+  return przygotujKlucz().then(function () { return wczytajPliki(); }, function (e) {
+    wczytywanie('');
+    if (e && e.komunikat) { $('stanDanych').textContent = e.komunikat; tost(e.komunikat, 'blad', 15000); }
+    return false;
+  });
+}
+function wczytajPliki() {
   var surowce = pobierzJson('symulator_surowce.json').catch(function () { return { surowce: [] }; });   // brak słownika nie blokuje programu
   var chpl = pobierzJson('symulator_wskazania_chpl.json').catch(function () { return { w: {} }; });
   var ankiety = pobierzJson('symulator_ankiety.json').catch(function () { return null; });   // tryb Automatyczne
@@ -118,7 +140,7 @@ function zaladujDane(komunikat) {
     if (window.SymulatorBridge && !stan.leki) {
       // Pierwsze uruchomienie: danych jeszcze nie ma – program je pobiera i zawoła appReloadFromBridge.
       stan.czekamNaDane = true;
-      wczytywanie('Pobieranie bazy leków i pacjentów (pierwsze uruchomienie, ok. 16 MB)…');
+      wczytywanie('Pobieranie bazy leków i pacjentów (pierwsze uruchomienie, ok. 2 MB)…');
       return false;
     }
     wczytywanie('');
@@ -268,6 +290,8 @@ $('menuOProgramie').onclick = function (e) {
     '<tr><th>Rejestr Produktów Leczniczych</th><td>' + esc(m.plik_rpl || '—') + '</td></tr>' +
     '<tr><th>Baza leków wygenerowana</th><td>' + esc(m.wygenerowano || '—') + ' · produktów: ' + esc(m.liczba_produktow || '—') + '</td></tr>' +
     '<tr><th>Pacjenci szkoleniowi</th><td>' + stan.pacjenci.length + ' (wersja ' + esc(mp.wersja || 0) + ')</td></tr>' +
+    (stan.wydanieDanych ? '<tr><th>Wydanie danych</th><td>' + esc(stan.wydanieDanych) + '</td></tr>' : '') +
+    Licencja.opisDoOkna() +
     '</tbody></table>';
   pokaz('oknoOProgramie', true);
 };
@@ -402,5 +426,5 @@ window.addEventListener('DOMContentLoaded', function () {
     var d = new Date(); el.textContent = DNI[d.getDay()] + ', ' + dwa(d.getDate()) + '.' + dwa(d.getMonth() + 1) + '.' + d.getFullYear();
   });
   idz('glowna');
-  zaladujDane();
+  Licencja.start().then(function (ok) { if (ok) zaladujDane(); });
 });

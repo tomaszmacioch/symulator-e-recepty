@@ -87,7 +87,11 @@ namespace SymulatorERecepty
             ust.IsZoomControlEnabled = true;
 
             // Mostek: window.SymulatorBridge tworzony przed skryptami strony (mostek-windows.js).
-            await core.AddScriptToExecuteOnDocumentCreatedAsync(_mostekJs);
+            // + stały identyfikator komputera dla licencji (Instalacja.cs).
+            string? instalacja = Instalacja.Identyfikator();
+            string mostek = _mostekJs + (instalacja is null ? "" :
+                "\n;if (window.SymulatorBridge) window.SymulatorBridge.instalacja = " + JsonSerializer.Serialize(instalacja) + ";\n");
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(mostek);
 
             core.AddWebResourceRequestedFilter("https://" + AppConfig.HostAplikacji + "/*", CoreWebView2WebResourceContext.All);
             core.WebResourceRequested += ObsluzZasob;
@@ -129,8 +133,14 @@ namespace SymulatorERecepty
 
             if (sciezka.StartsWith("/dane/", StringComparison.Ordinal))
             {
-                tresc = _magazyn.Pobierz(sciezka.Substring("/dane/".Length));
-                typ = "application/json; charset=utf-8";
+                string plik = sciezka.Substring("/dane/".Length);
+                tresc = _magazyn.Pobierz(plik);
+                typ = plik.EndsWith(".enc", StringComparison.Ordinal) ? "application/octet-stream" : "application/json; charset=utf-8";
+            }
+            else if (sciezka == "/licencja-pracowni")
+            {
+                tresc = LicencjaPracowni.Wczytaj();
+                typ = "text/plain; charset=utf-8";
             }
             else
             {
@@ -276,6 +286,28 @@ namespace SymulatorERecepty
         }
     }
 
+    /// <summary>Plik licencji pracowni (licencja.lic) – treść sprawdza interfejs (podpis RSA, data ważności).</summary>
+    internal static class LicencjaPracowni
+    {
+        public static byte[]? Wczytaj()
+        {
+            foreach (string sciezka in AppConfig.SciezkiLicencjiPracowni)
+            {
+                try
+                {
+                    if (!File.Exists(sciezka)) continue;
+                    byte[] dane = File.ReadAllBytes(sciezka);
+                    if (dane.Length > 0 && dane.Length < 16384) return dane;
+                }
+                catch (Exception)
+                {
+                    // Brak uprawnień, plik zablokowany itp. — sprawdź następne miejsce.
+                }
+            }
+            return null;
+        }
+    }
+
     /// <summary>Pliki interfejsu wbudowane w program i ikona.</summary>
     internal static class Zasoby
     {
@@ -313,6 +345,7 @@ namespace SymulatorERecepty
                 case "/pakiety.js": zasob = "pakiety.js"; typ = "text/javascript; charset=utf-8"; break;
                 case "/receptura.js": zasob = "receptura.js"; typ = "text/javascript; charset=utf-8"; break;
                 case "/ankieta.js": zasob = "ankieta.js"; typ = "text/javascript; charset=utf-8"; break;
+                case "/licencja.js": zasob = "licencja.js"; typ = "text/javascript; charset=utf-8"; break;
                 default: zasob = null; typ = "application/octet-stream"; break;
             }
             return zasob is null ? null : WczytajLubNull(zasob);

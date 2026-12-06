@@ -11,6 +11,8 @@
 //    openChplViewer(url)  otwórz ChPL (PDF) w oknie podglądu
 //    zapiszPdf(id, nazwa, html)  zapisz wydruk recepty jako PDF na pulpicie
 //                         (wynik: window.appPdfZapisany(id, ok, sciezkaLubBlad))
+//    instalacja           stały identyfikator komputera dla licencji (dopisuje MainForm.cs)
+//  Plik licencji pracowni: GET /licencja-pracowni (C:\ProgramData\SymulatorERecepty\licencja.lic).
 // =====================================================================
 (function () {
   'use strict';
