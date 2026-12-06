@@ -1,0 +1,1325 @@
+{
+ "meta": {
+  "opis": "Korekty podziału ChPL pkt 4.1 po audycie ankiet (06.12.2026)"
+ },
+ "wskazania": {
+  "W382d9a8ce8": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W49000ffb23": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W28f0ededa7": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wd9d0654e1f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W664bf8396e": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wcbc1fc5dda": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wbd7a53bc25": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W16ffad4cbe": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W251c5b0d48": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W9ee43c7817": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W6ea0df8f75": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wa86e5e8ccf": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W3637bb04cd": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W3b12f90b42": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W6e9d203107": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wbc87bedd75": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W7cc5087c45": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W3d6d90b959": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W33294474e4": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wa2596696d9": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W3beaa6619e": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W2d53ff952f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W48a058b755": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W6aedb62bf8": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W744f0353de": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W99e37a5f62": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W7242852acb": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W22ef201986": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W62c98ec86b": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W484fe9f06f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wd3bb16599e": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W343ca71660": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W449fa8fc16": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W7478005ed2": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W923908267e": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wf5cffd1a02": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W528e8faa39": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W48eca6cc93": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W1550bed77f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W33c2f27950": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W179112ccb9": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W3ba7d2f15b": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "Wfcce561560": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "W5fb5811b1d": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "Wb647ad6d42": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "W5164f24cdf": {
+   "akcja": "dolacz",
+   "lacznik": "; ",
+   "uzasadnienie": "Warunek rozpoczęcia (>48 h po zawale) należy do wskazania prewencji wtórnej."
+  },
+  "W7caf0b9f77": {
+   "akcja": "zastap",
+   "tekst": [
+    "Terapia zastępcza pierwotnej i wtórnej niewydolności kory nadnerczy w chorobie Addisona",
+    "Leczenie zespołu nadnerczowo-płciowego z utratą soli"
+   ],
+   "uzasadnienie": "Dwa niezależne wskazania w jednym zdaniu."
+  },
+  "W35ecd8df8e": {
+   "akcja": "zastap",
+   "tekst": [
+    "Reumatoidalne zapalenie stawów (jako leczenie wspomagające w stanach zaostrzenia)",
+    "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)"
+   ],
+   "uzasadnienie": "Dwa wskazania; zastrzeżenie oporności dotyczy MIZS."
+  },
+  "W19367fa8fc": {
+   "akcja": "zastap",
+   "tekst": [
+    "Endometrioza: leczenie objawów związanych z endometriozą i (lub) zmniejszenie ognisk endometriozy",
+    "UWAGA: Danazol może być stosowany w skojarzeniu z leczeniem operacyjnym, a także, jako jedyny lek, u pacjentek, u których inne leczenie jest nieskuteczne."
+   ],
+   "uzasadnienie": "Niejednoznaczny zakres warunku nieskuteczności – przeniesiony do uwag, bez automatycznej kwalifikacji."
+  },
+  "Wcd81ee04c3": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wc069269b0f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wa4c7a68484": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W48929b78aa": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wec0dd6d297": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W149ba04e0f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W4e0c65b311": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wc290c90995": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W9801ddbd5a": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W9b70340f4e": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wb13b27178b": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W194640cc08": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W7467253429": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W6ba67ac6d6": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W96796fb238": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wd12a29e751": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wdf667c34db": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "W5d7617fe15": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wc56a8d84ff": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wef5f1b2723": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (ostrzeżenie, zalecenie, populacja produktu) – uwaga przy wskazaniach produktu."
+  },
+  "Wd70794af63": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "W8cb0f1955c": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "Wc41072318f": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "W8b745b7b03": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "W3ceb2ce204": {
+   "akcja": "zastap",
+   "tekst": [
+    "W leczeniu nadciśnienia tętniczego samoistnego i (lub) stabilnej choroby wieńcowej, jako leczenie zastępcze u pacjentów, u których objawy są kontrolowane podczas jednoczesnego podawania peryndoprylu i amlodypiny w takich samych dawkach"
+   ],
+   "uzasadnienie": "Przywrócony urwany warunek (pełne zdanie z ChPL)."
+  },
+  "W84735af2f1": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "Web39b31052": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "Wa237650381": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W40ae00f076": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "Wdbde904154": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "Wffd820d39c": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "Wd7c056fb2b": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W7f8cad2aa1": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W891ccfedb0": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W6fb333c903": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W9519c6eaf3": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W7c79035f1f": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W236b0ce9dc": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W811c989bfb": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W6bdc52f8af": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W6ea82c77e3": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "We2fb772920": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "Wb4b3eb950e": {
+   "akcja": "uwaga",
+   "uzasadnienie": "Zdanie nie jest wskazaniem (populacja produktu, definicja, ostrzeżenie) – uwaga przy wskazaniach produktu."
+  },
+  "W02ba4f38ed": {
+   "akcja": "uwaga",
+   "tekst": "Pacjenci poddani opioidowej terapii podtrzymującej, to pacjenci otrzymujący co najmniej 60 mg morfiny w postaci doustnej na dobę, co najmniej 25 mikrogramów przezskórnego fentanylu na godzinę, co najmniej 30 mg oksykodonu na dobę, co najmniej 8 mg doustnego hydromorfonu na dobę, lub równoważną dawkę innego leku opioidowego przez tydzień lub dłużej",
+   "uzasadnienie": "Definicja populacji – uwaga."
+  },
+  "W36cb8b666b": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W9a50021e20": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W35d46083f7": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W1df51ac7d5": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "Waf7878a498": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W194f948e69": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "Wddf4a90c2d": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W9db5e7ef1a": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W5a2b35e8ba": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "We2b0f7bdcf": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W9b7688d29c": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "Wc3dfc36585": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "Wb64e868bdc": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W38eeaf2217": {
+   "akcja": "usun",
+   "uzasadnienie": "Fragment scalony z poprzednim wskazaniem, nagłówek bez treści albo numer procedury."
+  },
+  "W6bc8eadc40": {
+   "akcja": "dolacz",
+   "uzasadnienie": "Kontynuacja zdania przerwana przez złamanie wiersza w ChPL."
+  },
+  "W3477c87545": {
+   "akcja": "kontekst",
+   "tekst": "u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+   "uzasadnienie": "Nagłówek populacji pediatrycznej – dopisany do kolejnych wskazań."
+  },
+  "W31233b6b9e": {
+   "akcja": "kontekst",
+   "tekst": "u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+   "uzasadnienie": "Nagłówek populacji pediatrycznej – dopisany do kolejnych wskazań."
+  },
+  "We37ba32d54": {
+   "akcja": "kontekst",
+   "tekst": "u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+   "uzasadnienie": "Nagłówek populacji pediatrycznej – dopisany do kolejnych wskazań."
+  },
+  "Wbf862ceca4": {
+   "akcja": "kontekst",
+   "tekst": "u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+   "uzasadnienie": "Nagłówek populacji pediatrycznej – dopisany do kolejnych wskazań."
+  },
+  "W93f67acecf": {
+   "akcja": "kontekst",
+   "tekst": "u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+   "uzasadnienie": "Nagłówek populacji pediatrycznej – dopisany do kolejnych wskazań."
+  },
+  "W0597ee0deb": {
+   "akcja": "kontekst",
+   "tekst": "u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+   "uzasadnienie": "Nagłówek populacji pediatrycznej – dopisany do kolejnych wskazań."
+  },
+  "W189df460f0": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie zespołu Zollingera-Ellisona",
+    "KONTEKST: u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg"
+   ],
+   "uzasadnienie": "Rozdzielenie wskazania i nagłówka populacji."
+  },
+  "W794ff47a96": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie zespołu Zollingera-Ellisona",
+    "KONTEKST: u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg"
+   ],
+   "uzasadnienie": "Rozdzielenie wskazania i nagłówka populacji."
+  },
+  "Wb8575a1e63": {
+   "akcja": "zastap",
+   "tekst": [
+    "Objawowe leczenie zgagi i zarzucania kwaśnej treści żołądkowej w chorobie refluksowej przełyku",
+    "KONTEKST: u dzieci i młodzieży w wieku powyżej 4 lat"
+   ],
+   "uzasadnienie": "Rozdzielenie wskazania i nagłówka populacji."
+  },
+  "W03b23ce8ca": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie objawowe zgagi i zarzucania kwaśnej treści żołądkowej w chorobie refluksowej przełyku",
+    "KONTEKST: u dzieci i młodzieży w wieku powyżej 4 lat"
+   ],
+   "uzasadnienie": "Rozdzielenie wskazania i nagłówka populacji."
+  },
+  "W2e55d132ba": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dzieci i młodzieży w wieku powyżej 4 lat",
+    "@"
+   ],
+   "uzasadnienie": "Wskazanie z sekcji „dzieci i młodzież powyżej 4 lat” (nagłówek pominięty przy podziale)."
+  },
+  "We279d31e4d": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dzieci i młodzieży w wieku powyżej 4 lat",
+    "@"
+   ],
+   "uzasadnienie": "Wskazanie z sekcji „dzieci i młodzież powyżej 4 lat” (nagłówek pominięty przy podziale)."
+  },
+  "W2c8b5f0735": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dzieci i młodzieży w wieku powyżej 4 lat",
+    "@"
+   ],
+   "uzasadnienie": "Wskazanie z sekcji „dzieci i młodzież powyżej 4 lat” (nagłówek pominięty przy podziale)."
+  },
+  "W578aba55b9": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dzieci i młodzieży w wieku powyżej 4 lat",
+    "W skojarzeniu z antybiotykami w leczeniu owrzodzenia dwunastnicy wywołanego przez H. pylori"
+   ],
+   "uzasadnienie": "Rozdzielenie nagłówka populacji."
+  },
+  "W9363dd9fb2": {
+   "akcja": "zastap",
+   "tekst": [
+    "Długotrwałe leczenie pacjentów po ustąpieniu refluksowego zapalenia przełyku",
+    "Objawowe leczenie choroby refluksowej przełyku",
+    "Leczenie zespołu Zollingera-Ellisona"
+   ],
+   "uzasadnienie": "Sklejone wskazania."
+  },
+  "W7fd0b04d44": {
+   "akcja": "zastap",
+   "tekst": [
+    "Choroba wrzodowa żołądka lub dwunastnicy, również współistniejąca z zakażeniem Helicobacter pylori",
+    "Refluksowe zapalenie przełyku",
+    "Objawowe leczenie choroby refluksowej przełyku (pieczenie w przełyku – zgaga)",
+    "Zespół Zollingera-Ellisona",
+    "Profilaktyka zachłystowego zapalenia płuc przed znieczuleniem ogólnym u pacjentów, u których istnieje ryzyko aspiracji kwaśnej treści żołądkowej",
+    "Objawy niestrawności związane z działaniem kwasu",
+    "Leczenie i profilaktyka łagodnego wrzodu żołądka i wrzodu dwunastnicy oraz nadżerek spowodowanych stosowaniem niesteroidowych leków przeciwzapalnych (NLPZ) u pacjentów z uszkodzeniem błony śluzowej żołądka i dwunastnicy w wywiadzie, którzy wymagają leczenia NLPZ"
+   ],
+   "uzasadnienie": "Wyliczenie wskazań rozdzielone przecinkami."
+  },
+  "W39ed0b6931": {
+   "akcja": "zastap",
+   "tekst": [
+    "Refluksowe zapalenie przełyku – u dorosłych i młodzieży w wieku 12 lat i powyżej"
+   ],
+   "uzasadnienie": "Nagłówek populacji."
+  },
+  "W5ac6dd65d1": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dorosłych",
+    "Eradykacja Helicobacter pylori (H. pylori) w skojarzeniu z odpowiednimi antybiotykami u pacjentów z chorobą wrzodową wywołaną przez H. pylori",
+    "Choroba wrzodowa żołądka i (lub) dwunastnicy",
+    "Zespół Zollingera-Ellisona oraz inne stany chorobowe związane z nadmiernym wydzielaniem kwasu solnego"
+   ],
+   "uzasadnienie": "Sklejone wskazania."
+  },
+  "W79eeccaf70": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie przewlekłej skurczowej niewydolności serca (grupa III-IV NYHA) jako uzupełnienie standardowego leczenia",
+    "Leczenie obrzęków spowodowanych zespołem nerczycowym, gdy inne sposoby leczenia obrzęków nie przyniosły skutku, w szczególności w przypadku podejrzenia hiperaldosteronizmu",
+    "Leczenie puchliny brzusznej i obrzęków związanych z niewyrównaną marskością wątroby lub nadciśnieniem wrotnym i innymi chorobami wątroby, gdy inne sposoby leczenia obrzęków nie przyniosły skutku, w szczególności w przypadku podejrzenia hiperaldosteronizmu",
+    "Leczenie nadciśnienia tętniczego jako lek dodatkowy u pacjentów niereagujących dostatecznie na inne leki przeciwnadciśnieniowe",
+    "Pierwotny hiperaldosteronizm"
+   ],
+   "uzasadnienie": "Sklejone wskazania (puste punktory)."
+  },
+  "W2cd660eae2": {
+   "akcja": "zastap",
+   "tekst": [
+    "Złożony produkt leczniczy Polsart Plus (zawierający telmisartan w dawce 80 mg i hydrochlorotiazyd w dawce 25 mg) jest wskazany do stosowania u osób dorosłych, u których ciśnienie tętnicze nie jest kontrolowane w wystarczający sposób produktem Polsart Plus, 80 mg + 12,5 mg (zawierającym telmisartan w dawce 80 mg i hydrochlorotiazyd w dawce 12,5 mg) lub u osób dorosłych, które wcześniej były ustabilizowane za pomocą telmisartanu i hydrochlorotiazydu podawanych osobno"
+   ],
+   "uzasadnienie": "Przywrócone pełne zdanie."
+  },
+  "W76853a9c70": {
+   "akcja": "zastap",
+   "tekst": [
+    "Złożony produkt leczniczy Telmizek HCT (zawierający telmisartan w dawce 80 mg i hydrochlorotiazyd w dawce 25 mg) jest wskazany do stosowania u osób dorosłych, u których ciśnienie tętnicze nie jest kontrolowane w wystarczający sposób produktem Telmizek HCT 80 mg/12,5 mg (zawierającym telmisartan w dawce 80 mg i hydrochlorotiazyd w dawce 12,5 mg) lub u osób dorosłych, które wcześniej były ustabilizowane za pomocą telmisartanu i hydrochlorotiazydu podawanych osobno"
+   ],
+   "uzasadnienie": "Przywrócone pełne zdanie."
+  },
+  "W0f1d9e07fb": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dorosłych",
+    "Leczenie wszystkich postaci hiperurykemii, których nie można kontrolować dietą, w tym hiperurykemia wtórna różnego pochodzenia i powikłania kliniczne stanów przebiegających z hiperurykemią, zwłaszcza jawna dna moczanowa, nefropatia moczanowa oraz w celu rozpuszczenia złogów i zapobiegania powstawaniu kamieni moczanowych",
+    "Leczenie nawracającej kamicy nerkowej z kamieniami nerkowymi o mieszanym składzie wapniowo-szczawianowym, z towarzyszącą hiperurykemią, gdy leczenie płynami, dietą i innymi sposobami okazało się nieskuteczne"
+   ],
+   "uzasadnienie": "Dwa wskazania i nagłówek populacji."
+  },
+  "Wbc55e31c7b": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dzieci i młodzieży",
+    "Wtórna hiperurykemia różnego pochodzenia"
+   ],
+   "uzasadnienie": "Nagłówek populacji pediatrycznej (dotyczy też kolejnych pozycji)."
+  },
+  "We9d30793ef": {
+   "akcja": "zastap",
+   "tekst": [
+    "Terapia substytucyjna nadciśnienia tętniczego lub nadciśnienia tętniczego ze współistniejącym przewlekłym zespołem wieńcowym u pacjentów z jawną klinicznie chorobą sercowo-naczyniową na tle miażdżycowym (choroba wieńcowa lub udar mózgu, lub choroba naczyń obwodowych w wywiadzie) lub z cukrzycą i co najmniej jednym czynnikiem ryzyka sercowo-naczyniowego, i (lub) z przewlekłą niewydolnością serca ze zmniejszoną czynnością skurczową lewej komory (prewencja wtórna po ostrym zawale mięśnia sercowego), u których odpowiednią kontrolę ciśnienia tętniczego zapewniały podawane jednocześnie ramipryl i bisoprolol w analogicznych dawkach"
+   ],
+   "uzasadnienie": "Jedno wskazanie rozbite na dwa rekordy."
+  },
+  "W64a2a1ff3e": {
+   "akcja": "zastap",
+   "tekst": [
+    "Jako uzupełnienie diety i ćwiczeń fizycznych w celu poprawy kontroli glikemii u dorosłych z cukrzycą typu 2 z glikemią niedostatecznie wyrównaną podczas stosowania maksymalnej tolerowanej dawki metforminy w monoterapii, lub u pacjentów już leczonych sytagliptyną w skojarzeniu z metforminą"
+   ],
+   "uzasadnienie": "Przywrócony urwany warunek."
+  },
+  "W7c2e7c2eac": {
+   "akcja": "zastap",
+   "tekst": [
+    "Oprócz diety i ćwiczeń fizycznych w celu poprawy kontroli glikemii u dorosłych z cukrzycą typu 2 z glikemią niedostatecznie wyrównaną podczas stosowania maksymalnej tolerowanej dawki metforminy w monoterapii, lub u pacjentów już leczonych sytagliptyną w skojarzeniu z metforminą"
+   ],
+   "uzasadnienie": "Przywrócony urwany warunek."
+  },
+  "W7069bc3a98": {
+   "akcja": "zastap",
+   "tekst": [
+    "Czynne uodpornienie osób dorosłych i dzieci od ukończenia 6. miesiąca życia w celu zapobiegania zachorowaniu na grypę"
+   ],
+   "uzasadnienie": "Przywrócona granica wieku (6. miesiąc)."
+  },
+  "W70d7e8d500": {
+   "akcja": "zastap",
+   "tekst": [
+    "Szczepienie kobiet w ciąży w celu biernego uodpornienia niemowląt od urodzenia do wieku poniżej 6 miesięcy"
+   ],
+   "uzasadnienie": "Pacjentką (osobą szczepioną) jest kobieta w ciąży; chronione jest niemowlę."
+  },
+  "W509805ac54": {
+   "akcja": "zastap",
+   "tekst": [
+    "Hormonalna terapia zastępcza w leczeniu objawów niedoboru estrogenów takich jak zaburzenia naczynioruchowe (uderzenia gorąca), atrofia narządów moczowo-płciowych związanych z menopauzą u kobiet po histerektomii",
+    "UWAGA: U kobiet z zachowaną macicą należy stosować dodatkowo progestagen w celu zapobiegania hiperplazji i raka endometrium."
+   ],
+   "uzasadnienie": "Zalecenie dla kobiet z macicą przeniesione do uwag."
+  },
+  "W4d06b6e5f9": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie przeciwbólowe po zabiegach chirurgicznych"
+   ],
+   "uzasadnienie": "Przywrócony kontekst „przeciwbólowo”."
+  },
+  "W4db5f960da": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie przeciwbólowe w bolesnym miesiączkowaniu"
+   ],
+   "uzasadnienie": "Przywrócony kontekst „przeciwbólowo”."
+  },
+  "W2260dbdfa3": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie objawowe zapalnych postaci chorób reumatycznych (np. reumatoidalne zapalenie stawów, zesztywniające zapalenie stawów kręgosłupa, choroby zwyrodnieniowe stawów)"
+   ],
+   "uzasadnienie": "Przywrócony kontekst „leczenie objawowe”."
+  },
+  "Wccfc809cdf": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie objawowe reumatycznych i pourazowych stanów zapalnych ścięgien, więzadeł i tkanek miękkich okołostawowych"
+   ],
+   "uzasadnienie": "Przywrócony kontekst „leczenie objawowe”."
+  },
+  "Waee0c305cb": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenia dróg oddechowych o przebiegu lekkim do umiarkowanego, wywołane przez drobnoustroje wrażliwe na penicylinę: bakteryjne zapalenie oskrzeli, bakteryjne zapalenie płuc, odoskrzelowe zapalenie płuc (jako kontynuacja leczenia produktami leczniczymi podawanymi parenteralnie)"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek (przebieg lekki do umiarkowanego, wrażliwość na penicylinę)."
+  },
+  "W87f864a1ef": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenia dróg oddechowych o przebiegu lekkim do umiarkowanego, wywołane przez drobnoustroje wrażliwe na penicylinę: bakteryjne zapalenie oskrzeli, bakteryjne zapalenie płuc, odoskrzelowe zapalenie płuc (z wyjątkiem przypadków, w których penicylinę należy podawać parenteralnie, lub jako kontynuacja leczenia produktami leczniczymi podawanymi parenteralnie)"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek."
+  },
+  "W9234865093": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenia skóry i tkanek miękkich o przebiegu lekkim do umiarkowanego, wywołane przez drobnoustroje wrażliwe na penicylinę: róża, różyca, ropne zapalenie skóry (np. liszajec, czyraczność), ropnie, ropowica"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek."
+  },
+  "Wb8a007e54e": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zapobieganie gorączce reumatycznej"
+   ],
+   "uzasadnienie": "Porządek tekstu."
+  },
+  "W930ad34885": {
+   "akcja": "uwaga",
+   "tekst": "W leczeniu ciężkiego zapalenia płuc, ropniaka opłucnej, posocznicy, zapalenia osierdzia, zapalenia wsierdzia, zapalenia opon mózgowo-rdzeniowych, zapalenia stawów i zapalenia szpiku penicylinę należy podawać parenteralnie w ostrej fazie zakażenia.",
+   "uzasadnienie": "Zalecenie, nie wskazanie dla postaci doustnej."
+  },
+  "W3ec0a6e759": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dzieci i młodzieży w wieku od 6 miesięcy o masie ciała poniżej 45 kg",
+    "Ostre paciorkowcowe zapalenie migdałków i zapalenie gardła",
+    "Ostre bakteryjne zapalenie zatok",
+    "Ostre bakteryjne zapalenie ucha środkowego",
+    "Pozaszpitalne zapalenie płuc (PZP)",
+    "Ostre bakteryjne zakażenia skóry i tkanek miękkich (ABSSSI)"
+   ],
+   "uzasadnienie": "Lista wskazań z nagłówkiem populacji."
+  },
+  "W6a55defe0e": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: ",
+    "Ostre zaostrzenie przewlekłego zapalenia oskrzeli u dorosłych",
+    "UWAGA: U dorosłych i młodzieży o masie ciała co najmniej 45 kg niezdolnych do połykania stałych postaci farmaceutycznych zawiesina jest wskazana także we wskazaniach wymienionych dla dzieci."
+   ],
+   "uzasadnienie": "Wskazanie dla dorosłych; zakończenie nagłówka pediatrycznego."
+  },
+  "Wf9f5c09ce8": {
+   "akcja": "zastap",
+   "tekst": [
+    "KONTEKST: u dorosłych i młodzieży o masie ciała co najmniej 45 kg",
+    "Ostre paciorkowcowe zapalenie migdałków i zapalenie gardła",
+    "Ostre bakteryjne zapalenie zatok",
+    "Ostre bakteryjne zapalenie ucha środkowego",
+    "Pozaszpitalne zapalenie płuc (PZP)",
+    "Ostre bakteryjne zakażenia skóry i tkanek miękkich (ABSSSI)",
+    "Rumień wędrujący (wczesna miejscowa borelioza)",
+    "Zapalenie cewki moczowej i szyjki macicy wywołane przez Chlamydia trachomatis",
+    "Zapalenie cewki moczowej i szyjki macicy wywołane przez Neisseria gonorrhoeae, w skojarzeniu z innym odpowiednim lekiem przeciwbakteryjnym (np. ceftriaksonem)",
+    "KONTEKST: ",
+    "Ostre zaostrzenie przewlekłego zapalenia oskrzeli u dorosłych"
+   ],
+   "uzasadnienie": "Lista wskazań sklejona przez punktory (miękki dywiz)."
+  },
+  "W595bf92533": {
+   "akcja": "zastap",
+   "tekst": [
+    "Grzybice układowe: aspergiloza układowa i kandydoza układowa",
+    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne"
+   ],
+   "uzasadnienie": "Warunek nieskuteczności I rzutu dotyczy kryptokokozy u pacjentów z osłabioną odpornością lub z zajęciem OUN (audyt)."
+  },
+  "W6f8a50f10b": {
+   "akcja": "zastap",
+   "tekst": [
+    "Grzybice układowe: aspergiloza układowa i kandydoza układowa",
+    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne"
+   ],
+   "uzasadnienie": "Warunek nieskuteczności I rzutu dotyczy kryptokokozy u pacjentów z osłabioną odpornością lub z zajęciem OUN (audyt)."
+  },
+  "Wbf795c4d6a": {
+   "akcja": "zastap",
+   "tekst": [
+    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów bez osłabionej odporności i bez zajęcia ośrodkowego układu nerwowego",
+    "Kryptokokoza (w tym kryptokokowe zapalenie opon mózgowo-rdzeniowych) u pacjentów z osłabioną odpornością lub z kryptokokozą ośrodkowego układu nerwowego, gdy leczenie pierwszego rzutu jest nieskuteczne"
+   ],
+   "uzasadnienie": "Jw."
+  },
+  "W07a520e3a4": {
+   "akcja": "zastap",
+   "tekst": [
+    "Histoplazmoza",
+    "Blastomikoza",
+    "Sporotrychoza, w tym limfatyczno-skórna/skórna i pozaskórna",
+    "Parakokcydioidomikoza",
+    "Chromoblastomikoza (dawniej chromomikoza)"
+   ],
+   "uzasadnienie": "Lista grzybic oddzielona od warunku dla kryptokokozy."
+  },
+  "Wc7add25b4b": {
+   "akcja": "zastap",
+   "tekst": [
+    "Histoplazmoza",
+    "Blastomikoza",
+    "Sporotrychoza",
+    "Parakokcydioidomikoza",
+    "Inne, rzadko występujące, układowe lub tropikalne zakażenia grzybicze"
+   ],
+   "uzasadnienie": "Jw."
+  },
+  "W909e49baf8": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zapobieganie chorobom układu sercowo-naczyniowego: zmniejszenie zachorowalności i umieralności z przyczyn sercowo-naczyniowych u pacjentów z jawną chorobą układu sercowo-naczyniowego pochodzenia miażdżycowego (z chorobą niedokrwienną serca lub udarem mózgu, lub z chorobą naczyń obwodowych w wywiadzie) lub cukrzycą i co najmniej jednym czynnikiem ryzyka dla choroby sercowo-naczyniowej"
+   ],
+   "uzasadnienie": "Zdanie rozbite przez numer procedury w tekście ChPL."
+  },
+  "W6b4bfbdcff": {
+   "akcja": "zastap",
+   "tekst": [
+    "Początkowe stadium cukrzycowej nefropatii kłębuszkowej stwierdzone na podstawie obecności mikroalbuminurii",
+    "Jawna cukrzycowa nefropatia kłębuszkowa stwierdzona na podstawie białkomoczu u pacjentów z co najmniej jednym czynnikiem ryzyka dla choroby sercowo-naczyniowej",
+    "Jawna niecukrzycowa nefropatia kłębuszkowa, w której białkomocz wynosi co najmniej 3 g/dobę"
+   ],
+   "uzasadnienie": "Trzy wskazania nerkowe sklejone punktorami „o”."
+  },
+  "W2f7ca4df34": {
+   "akcja": "zastap",
+   "tekst": [
+    "Prewencja wtórna po ostrym zawale mięśnia sercowego: zmniejszenie umieralności u pacjentów z klinicznymi objawami niewydolności serca po ostrej fazie zawału mięśnia sercowego (leczenie włączane po upływie 48 godzin od ostrej fazy zawału)"
+   ],
+   "uzasadnienie": "Usunięty śmieć „o”, warunek czasu w treści."
+  },
+  "Wfc9519ad84": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie objawowe choroby refluksowej przełyku (GERD)"
+   ],
+   "uzasadnienie": "Doklejony nagłówek kolejnej grupy wskazań."
+  },
+  "W815c5f4a9a": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie objawowe choroby refluksowej przełyku (GERD)"
+   ],
+   "uzasadnienie": "Doklejony nagłówek kolejnej grupy wskazań."
+  },
+  "W4c605fac7f": {
+   "akcja": "zastap",
+   "tekst": [
+    "Leczenie wrzodów żołądka związanych z leczeniem niesteroidowymi lekami przeciwzapalnymi u pacjentów, u których konieczne jest długotrwałe leczenie NLPZ"
+   ],
+   "uzasadnienie": "Nagłówek populacji doklejony do wskazania."
+  },
+  "W876bd93971": {
+   "akcja": "zastap",
+   "tekst": [
+    "W monoterapii u dorosłych z cukrzycą typu 2 nieodpowiednio kontrolowanych wyłącznie dietą i ćwiczeniami fizycznymi, u których stosowanie metforminy jest niewłaściwe z powodu przeciwwskazań lub nietolerancji"
+   ],
+   "uzasadnienie": "Nagłówek i populacja monoterapii scalone."
+  },
+  "W1594a82dc5": {
+   "akcja": "prefiks",
+   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
+  },
+  "Wa8c9b1eac9": {
+   "akcja": "prefiks",
+   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
+  },
+  "W464c56bb3b": {
+   "akcja": "prefiks",
+   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
+  },
+  "Wef9d08cd42": {
+   "akcja": "prefiks",
+   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
+  },
+  "Weecdc56dcb": {
+   "akcja": "prefiks",
+   "tekst": "W dwuskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia dwuskładnikowa)."
+  },
+  "W08fce31f42": {
+   "akcja": "prefiks",
+   "tekst": "W trójskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia trójskładnikowa)."
+  },
+  "Wc35b6b59d7": {
+   "akcja": "prefiks",
+   "tekst": "W trójskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia trójskładnikowa)."
+  },
+  "Wfc8cea6534": {
+   "akcja": "prefiks",
+   "tekst": "W trójskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia trójskładnikowa)."
+  },
+  "Wf2570d2f34": {
+   "akcja": "prefiks",
+   "tekst": "W trójskładnikowej terapii doustnej w skojarzeniu z ",
+   "uzasadnienie": "Przywrócony początek zdania (terapia trójskładnikowa)."
+  },
+  "Weafc1c85b6": {
+   "akcja": "zastap",
+   "tekst": [
+    "W dwuskładnikowej terapii doustnej w skojarzeniu z pochodną sulfonylomocznika w przypadku, gdy dieta i ćwiczenia fizyczne oraz stosowanie jedynie maksymalnej tolerowanej dawki pochodnej sulfonylomocznika nie wystarczają do odpowiedniej kontroli glikemii oraz w przypadku, gdy stosowanie metforminy jest niewłaściwe z powodu przeciwwskazań lub nietolerancji"
+   ],
+   "uzasadnienie": "Scalenie urwanego zdania."
+  },
+  "W280469b469": {
+   "akcja": "zastap",
+   "tekst": [
+    "W dwuskładnikowej terapii doustnej w skojarzeniu z pochodną sulfonylomocznika w przypadku, gdy dieta i ćwiczenia fizyczne oraz stosowanie jedynie maksymalnej tolerowanej dawki pochodnej sulfonylomocznika nie zapewniają odpowiedniej kontroli glikemii oraz w przypadku, gdy stosowanie metforminy jest niewłaściwe z powodu przeciwwskazań lub nietolerancji"
+   ],
+   "uzasadnienie": "Scalenie urwanego zdania."
+  },
+  "W0bc0dde1ef": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenia górnych dróg oddechowych (np. zapalenie gardła wywołane przez paciorkowce, zapalenie zatok)",
+    "Zakażenia dolnych dróg oddechowych (np. zapalenie oskrzeli, zapalenie płuc)"
+   ],
+   "uzasadnienie": "Sklejone wskazania."
+  },
+  "W4ff425d671": {
+   "akcja": "zastap",
+   "tekst": [
+    "Ostre zapalenie ucha środkowego",
+    "Zakażenia skóry i tkanek miękkich (np. liszajec zakaźny, zapalenie mieszków włosowych, zapalenie tkanki łącznej, ropnie)",
+    "Rozsiane lub zlokalizowane zakażenia Mycobacterium avium lub Mycobacterium intracellulare"
+   ],
+   "uzasadnienie": "Sklejone wskazania i resztka odsyłacza."
+  },
+  "We97c8bc54d": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zlokalizowane zakażenia Mycobacterium chelonae, Mycobacterium fortuitum lub Mycobacterium kansasii",
+    "Zapobieganie rozsianym zakażeniom wywołanym przez kompleks Mycobacterium avium (MAC) u pacjentów zakażonych HIV (liczba limfocytów CD4 ≤100/mm3)"
+   ],
+   "uzasadnienie": "Sklejone wskazania."
+  },
+  "Wa6fa8294d8": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenie dróg oddechowych – zaostrzenie przewlekłego zapalenia oskrzeli"
+   ],
+   "uzasadnienie": "Usunięty wstęp „Wskazania do stosowania”."
+  },
+  "W9c23ef61bb": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenie dróg oddechowych – zaostrzenie przewlekłego zapalenia oskrzeli",
+    "Zapalenie ucha środkowego"
+   ],
+   "uzasadnienie": "Sklejone wskazania."
+  },
+  "W1245723ca4": {
+   "akcja": "zastap",
+   "tekst": [
+    "Niedobór kwasu foliowego u pacjentów leczonych dializą",
+    "Niedobór kwasu foliowego u pacjentów przyjmujących niektóre leki (barbiturany, prymidon, cyklosporyna, sulfasalazyna, trimetoprym)"
+   ],
+   "uzasadnienie": "Dwie niezależne gałęzie; przywrócony kontekst niedoboru kwasu foliowego."
+  },
+  "W129ed1e277": {
+   "akcja": "zastap",
+   "tekst": [
+    "Niedobór kwasu foliowego u kobiet stosujących doustne środki antykoncepcyjne"
+   ],
+   "uzasadnienie": "Przywrócony kontekst niedoboru kwasu foliowego."
+  },
+  "Wb23fb034cf": {
+   "akcja": "zastap",
+   "tekst": [
+    "Akromegalia – jako lek wspomagający lub w specjalnych przypadkach jako lek alternatywny dla zabiegu chirurgicznego lub radioterapii"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek choroby."
+  },
+  "W4e5cfaab8f": {
+   "akcja": "zastap",
+   "tekst": [
+    "Gruczolaki przysadki wydzielające prolaktynę – przed operacjami podejmowanymi w celu zmniejszenia wielkości guza i ułatwienia usunięcia guza"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek choroby."
+  },
+  "Wd89c8631e5": {
+   "akcja": "zastap",
+   "tekst": [
+    "Gruczolaki przysadki wydzielające prolaktynę – po operacji, jeżeli poziom prolaktyny jest nadal podwyższony"
+   ],
+   "uzasadnienie": "Przywrócony nagłówek choroby."
+  },
+  "We920800e6c": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zapalenie stawów w sarkoidozie (SD: b początkowa)",
+    "Zapalenie serca w gorączce reumatycznej, w ciężkich przypadkach powyżej 2-3 miesięcy (SD: a)",
+    "Młodzieńcze idiopatyczne zapalenie stawów z ciężką progresją ogólnoustrojową (choroba Stilla) lub z zapaleniem tęczówki i ciała rzęskowego, gdy leczenie miejscowe jest nieskuteczne (SD: a)"
+   ],
+   "uzasadnienie": "Sklejone wskazania."
+  },
+  "Wbbc0ce2aad": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenia narządów płciowych: grzybica pochwy i sromu"
+   ],
+   "uzasadnienie": "Usunięte punktory „o”."
+  },
+  "Wcab93455fd": {
+   "akcja": "zastap",
+   "tekst": [
+    "Zakażenia skóry, błony śluzowej lub oczu: grzybica skóry, łupież pstry, kandydoza jamy ustnej, grzybicze zakażenie rogówki"
+   ],
+   "uzasadnienie": "Usunięte punktory „o”."
+  },
+  "W48f239875c": {
+   "akcja": "zostaw",
+   "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  },
+  "W93df12dcaa": {
+   "akcja": "zostaw",
+   "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  },
+  "W11c999b3c1": {
+   "akcja": "zostaw",
+   "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  },
+  "W62b56c4b30": {
+   "akcja": "zostaw",
+   "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  },
+  "W6bfaf45ff0": {
+   "akcja": "zostaw",
+   "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  },
+  "W8d454482e5": {
+   "akcja": "zostaw",
+   "uzasadnienie": "Treść wskazania poprawna; ankieta poprawiona ręcznie."
+  }
+ },
+ "dokumenty": {
+  "8159": {
+   "wskazania": [
+    "Leczenie owrzodzenia dwunastnicy",
+    "Zapobieganie nawrotom owrzodzenia dwunastnicy",
+    "Leczenie owrzodzenia żołądka",
+    "Zapobieganie nawrotom owrzodzenia żołądka",
+    "W skojarzeniu z odpowiednimi antybiotykami, terapia eradykacyjna Helicobacter pylori (H. pylori) w chorobie wrzodowej",
+    "Leczenie owrzodzeń żołądka i dwunastnicy związanych z przyjmowaniem NLPZ (niesteroidowych leków przeciwzapalnych)",
+    "Zapobieganie powstawaniu owrzodzeń żołądka i dwunastnicy związanych z przyjmowaniem NLPZ (niesteroidowych leków przeciwzapalnych) u pacjentów narażonych na ryzyko ich wystąpienia",
+    "Leczenie refluksowego zapalenia przełyku",
+    "Długoterminowe leczenie podtrzymujące pacjentów po wygojeniu refluksowego zapalenia przełyku",
+    "Leczenie objawowej choroby refluksowej przełyku",
+    "Leczenie zespołu Zollingera-Ellisona",
+    "Leczenie refluksowego zapalenia przełyku – u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+    "Leczenie objawowe zgagi i zarzucania kwaśnej treści żołądkowej w chorobie refluksowej przełyku – u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+    "W skojarzeniu z antybiotykami w leczeniu owrzodzenia dwunastnicy wywołanego przez H. pylori – u dzieci i młodzieży w wieku powyżej 4 lat"
+   ],
+   "uzasadnienie": "Lista sklejona przez puste punktory – odtworzona z pkt 4.1."
+  },
+  "41844": {
+   "wskazania": [
+    "Leczenie owrzodzenia dwunastnicy",
+    "Zapobieganie nawrotom owrzodzenia dwunastnicy",
+    "Leczenie owrzodzenia żołądka",
+    "Zapobieganie nawrotom owrzodzenia żołądka",
+    "W skojarzeniu z odpowiednimi antybiotykami, terapia eradykacyjna Helicobacter pylori (H. pylori) w chorobie wrzodowej",
+    "Leczenie owrzodzeń żołądka i dwunastnicy związanych z przyjmowaniem NLPZ (niesteroidowych leków przeciwzapalnych)",
+    "Zapobieganie powstawaniu owrzodzeń żołądka i dwunastnicy związanych z przyjmowaniem NLPZ (niesteroidowych leków przeciwzapalnych) u pacjentów narażonych na ryzyko ich wystąpienia",
+    "Leczenie refluksowego zapalenia przełyku",
+    "Długoterminowe leczenie podtrzymujące pacjentów po wygojeniu refluksowego zapalenia przełyku",
+    "Leczenie objawowej choroby refluksowej przełyku",
+    "Leczenie zespołu Zollingera-Ellisona",
+    "Leczenie refluksowego zapalenia przełyku – u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+    "Leczenie objawowe zgagi i zarzucania kwaśnej treści żołądkowej w chorobie refluksowej przełyku – u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+    "W skojarzeniu z antybiotykami w leczeniu owrzodzenia dwunastnicy wywołanego przez H. pylori – u dzieci i młodzieży w wieku powyżej 4 lat"
+   ],
+   "uzasadnienie": "Lista sklejona przez puste punktory – odtworzona z pkt 4.1."
+  },
+  "8709": {
+   "wskazania": [
+    "Leczenie owrzodzenia dwunastnicy",
+    "Zapobieganie nawrotom owrzodzenia dwunastnicy",
+    "Leczenie owrzodzenia żołądka",
+    "Zapobieganie nawrotom owrzodzenia żołądka",
+    "W skojarzeniu z odpowiednimi antybiotykami, terapia eradykacyjna Helicobacter pylori (H. pylori) w chorobie wrzodowej",
+    "Leczenie owrzodzeń żołądka i dwunastnicy związanych z przyjmowaniem NLPZ (niesteroidowych leków przeciwzapalnych)",
+    "Zapobieganie powstawaniu owrzodzeń żołądka i dwunastnicy związanych z przyjmowaniem NLPZ (niesteroidowych leków przeciwzapalnych) u pacjentów narażonych na ryzyko ich wystąpienia",
+    "Leczenie refluksowego zapalenia przełyku",
+    "Długoterminowe leczenie podtrzymujące pacjentów po wygojeniu refluksowego zapalenia przełyku",
+    "Leczenie objawowej choroby refluksowej przełyku",
+    "Leczenie zespołu Zollingera-Ellisona",
+    "Leczenie refluksowego zapalenia przełyku – u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+    "Leczenie objawowe zgagi i zarzucania kwaśnej treści żołądkowej w chorobie refluksowej przełyku – u dzieci w wieku powyżej 1 roku i o masie ciała ≥10 kg",
+    "W skojarzeniu z antybiotykami w leczeniu owrzodzenia dwunastnicy wywołanego przez H. pylori – u dzieci i młodzieży w wieku powyżej 4 lat"
+   ],
+   "uzasadnienie": "Lista sklejona przez puste punktory – odtworzona z pkt 4.1."
+  },
+  "1455": {
+   "wskazania": [
+    "Zaostrzenie przewlekłej obturacyjnej choroby płuc wywołane przez bakterie Gram-ujemne (gdy użycie innych leków przeciwbakteryjnych powszechnie zalecanych do leczenia tych zakażeń uzna się za niewłaściwe)",
+    "Zakażenia płucno-oskrzelowe w przebiegu mukowiscydozy lub rozstrzenie oskrzeli wywołane przez bakterie Gram-ujemne",
+    "Pozaszpitalne zapalenie płuc wywołane przez bakterie Gram-ujemne",
+    "Przewlekłe ropne zapalenie ucha środkowego",
+    "Zaostrzenie przewlekłego zapalenia zatok, szczególnie spowodowane przez bakterie Gram-ujemne",
+    "Niepowikłane ostre zapalenie pęcherza moczowego (gdy użycie innych leków przeciwbakteryjnych powszechnie zalecanych do leczenia tego zakażenia uzna się za niewłaściwe)",
+    "Ostre odmiedniczkowe zapalenie nerek",
+    "Powikłane zakażenia układu moczowego",
+    "Bakteryjne zapalenie gruczołu krokowego",
+    "Rzeżączkowe zapalenie cewki moczowej i zapalenie szyjki macicy wywołane przez wrażliwe szczepy Neisseria gonorrhoeae",
+    "Zapalenie jądra i najądrza, w tym wywołane przez wrażliwe szczepy Neisseria gonorrhoeae",
+    "Zapalenie narządów miednicy mniejszej, w tym wywołane przez Neisseria gonorrhoeae",
+    "Zakażenia układu pokarmowego (np. biegunka podróżnych)",
+    "Zakażenia w obrębie jamy brzusznej",
+    "Zakażenia skóry i tkanek miękkich wywołane przez bakterie Gram-ujemne",
+    "Złośliwe zapalenie ucha zewnętrznego",
+    "Zakażenia kości i stawów",
+    "Zapobieganie inwazyjnym zakażeniom wywołanym przez Neisseria meningitidis",
+    "Płucna postać wąglika (zapobieganie zakażeniom po kontakcie z bakteriami i leczenie)",
+    "Neutropenia z gorączką, która przypuszczalnie jest wywołana przez zakażenie bakteryjne",
+    "Zakażenia płucno-oskrzelowe wywołane przez Pseudomonas aeruginosa u pacjentów z mukowiscydozą – u dzieci i młodzieży",
+    "Powikłane zakażenia układu moczowego i ostre odmiedniczkowe zapalenie nerek – u dzieci i młodzieży",
+    "Płucna postać wąglika (zapobieganie zakażeniom po kontakcie z bakteriami i leczenie) – u dzieci i młodzieży",
+    "Ciężkie zakażenia u dzieci i młodzieży, jeżeli uzna się to za konieczne"
+   ],
+   "uwagi": [
+    "Przed rozpoczęciem terapii należy zwrócić szczególną uwagę na dostępne informacje dotyczące oporności na cyprofloksacynę.",
+    "Jeżeli podejrzewa się lub rozpozna, że zakażenia układu płciowego są wywołane przez Neisseria gonorrhoeae, szczególnie istotne jest uzyskanie lokalnych danych o oporności na cyprofloksacynę i potwierdzenie wrażliwości w badaniach laboratoryjnych.",
+    "Leczenie dzieci i młodzieży powinni zalecać wyłącznie lekarze, którzy mają doświadczenie w leczeniu mukowiscydozy i (lub) ciężkich zakażeń u dzieci i młodzieży.",
+    "Należy uwzględnić oficjalne wytyczne dotyczące właściwego stosowania leków przeciwbakteryjnych."
+   ],
+   "uzasadnienie": "Lista sklejona przez puste punktory – odtworzona z pkt 4.1."
+  },
+  "1456": {
+   "wskazania": [
+    "Zaostrzenie przewlekłej obturacyjnej choroby płuc wywołane przez bakterie Gram-ujemne (gdy użycie innych leków przeciwbakteryjnych powszechnie zalecanych do leczenia tych zakażeń uzna się za niewłaściwe)",
+    "Zakażenia płucno-oskrzelowe w przebiegu mukowiscydozy lub rozstrzenie oskrzeli wywołane przez bakterie Gram-ujemne",
+    "Pozaszpitalne zapalenie płuc wywołane przez bakterie Gram-ujemne",
+    "Przewlekłe ropne zapalenie ucha środkowego",
+    "Zaostrzenie przewlekłego zapalenia zatok, szczególnie spowodowane przez bakterie Gram-ujemne",
+    "Niepowikłane ostre zapalenie pęcherza moczowego (gdy użycie innych leków przeciwbakteryjnych powszechnie zalecanych do leczenia tego zakażenia uzna się za niewłaściwe)",
+    "Ostre odmiedniczkowe zapalenie nerek",
+    "Powikłane zakażenia układu moczowego",
+    "Bakteryjne zapalenie gruczołu krokowego",
+    "Rzeżączkowe zapalenie cewki moczowej i zapalenie szyjki macicy wywołane przez wrażliwe szczepy Neisseria gonorrhoeae",
+    "Zapalenie jądra i najądrza, w tym wywołane przez wrażliwe szczepy Neisseria gonorrhoeae",
+    "Zapalenie narządów miednicy mniejszej, w tym wywołane przez Neisseria gonorrhoeae",
+    "Zakażenia układu pokarmowego (np. biegunka podróżnych)",
+    "Zakażenia w obrębie jamy brzusznej",
+    "Zakażenia skóry i tkanek miękkich wywołane przez bakterie Gram-ujemne",
+    "Złośliwe zapalenie ucha zewnętrznego",
+    "Zakażenia kości i stawów",
+    "Zapobieganie inwazyjnym zakażeniom wywołanym przez Neisseria meningitidis",
+    "Płucna postać wąglika (zapobieganie zakażeniom po kontakcie z bakteriami i leczenie)",
+    "Neutropenia z gorączką, która przypuszczalnie jest wywołana przez zakażenie bakteryjne",
+    "Zakażenia płucno-oskrzelowe wywołane przez Pseudomonas aeruginosa u pacjentów z mukowiscydozą – u dzieci i młodzieży",
+    "Powikłane zakażenia układu moczowego i ostre odmiedniczkowe zapalenie nerek – u dzieci i młodzieży",
+    "Płucna postać wąglika (zapobieganie zakażeniom po kontakcie z bakteriami i leczenie) – u dzieci i młodzieży",
+    "Ciężkie zakażenia u dzieci i młodzieży, jeżeli uzna się to za konieczne"
+   ],
+   "uwagi": [
+    "Przed rozpoczęciem terapii należy zwrócić szczególną uwagę na dostępne informacje dotyczące oporności na cyprofloksacynę.",
+    "Jeżeli podejrzewa się lub rozpozna, że zakażenia układu płciowego są wywołane przez Neisseria gonorrhoeae, szczególnie istotne jest uzyskanie lokalnych danych o oporności na cyprofloksacynę i potwierdzenie wrażliwości w badaniach laboratoryjnych.",
+    "Leczenie dzieci i młodzieży powinni zalecać wyłącznie lekarze, którzy mają doświadczenie w leczeniu mukowiscydozy i (lub) ciężkich zakażeń u dzieci i młodzieży.",
+    "Należy uwzględnić oficjalne wytyczne dotyczące właściwego stosowania leków przeciwbakteryjnych."
+   ],
+   "uzasadnienie": "Lista sklejona przez puste punktory – odtworzona z pkt 4.1."
+  },
+  "1469": {
+   "wskazania": [
+    "Kamica dróg moczowych złożona z kwasu moczowego i moczanów",
+    "Dna moczanowa"
+   ],
+   "uwagi": [
+    "Citrolyt jest wskazany do stosowania u osób dorosłych i dzieci w wieku powyżej 12 lat."
+   ],
+   "uzasadnienie": "Brakujące wskazanie „Dna moczanowa”."
+  },
+  "2201": {
+   "wskazania": [
+    "Niewydolność kory nadnerczy pierwotna (choroba Addisona) i wtórna (lekami z wyboru są hydrokortyzon i kortyzon, syntetyczne analogi mogą być stosowane z mineralokortykoidami)",
+    "Zespół nadnerczowo-płciowy (wrodzony, hiperplazja nadnerczy)",
+    "Ostra niewydolność kory nadnerczy",
+    "Nieropne zapalenie tarczycy",
+    "Hiperkalcemia związana z chorobą nowotworową",
+    "Choroba posurowicza – o ciężkim przebiegu, oporne na inne metody leczenia",
+    "Reakcje nadwrażliwości na leki – o ciężkim przebiegu, oporne na inne metody leczenia",
+    "Całoroczny lub sezonowy alergiczny nieżyt nosa – o ciężkim przebiegu, oporne na inne metody leczenia",
+    "Ostre gośćcowe zapalenie mięśnia sercowego – w okresach zaostrzenia lub w niektórych przypadkach jako leczenie podtrzymujące",
+    "Toczeń rumieniowaty układowy – w okresach zaostrzenia lub w niektórych przypadkach jako leczenie podtrzymujące",
+    "Złuszczające zapalenie skóry",
+    "Opryszczkowe pęcherzowe zapalenie skóry",
+    "Ciężkie łojotokowe zapalenie skóry",
+    "Ciężkie zapalne choroby skóry",
+    "Ciężki rumień wielopostaciowy (zespół Stevensa-Johnsona)",
+    "Kontaktowe zapalenie skóry",
+    "Atopowe zapalenie skóry",
+    "Ziarniniak grzybiasty",
+    "Pęcherzyca",
+    "Ciężka łuszczyca",
+    "Wrzodziejące zapalenie okrężnicy – w okresach zaostrzenia (długotrwałe leczenie jest niewskazane)",
+    "Choroba Crohna-Leśniowskiego – w okresach zaostrzenia (długotrwałe leczenie jest niewskazane)",
+    "Niedokrwistość hemolityczna nabyta (autoimmunologiczna)",
+    "Niedokrwistość aplastyczna wrodzona",
+    "Niedokrwistość wskutek wybiórczej hipoplazji układu czerwonokrwinkowego",
+    "Małopłytkowość wtórna u dorosłych",
+    "Idiopatyczna plamica małopłytkowa (choroba Werlhofa) u dorosłych",
+    "Białaczki i chłoniaki u dorosłych – z równoczesnym leczeniem przeciwnowotworowym lub paliatywnym",
+    "Białaczka ostra lub przewlekła – z równoczesnym leczeniem przeciwnowotworowym lub paliatywnym",
+    "Zespół nerczycowy: wywołanie diurezy lub uzyskanie remisji białkomoczu w zespole nerczycowym idiopatycznym bez mocznicy lub poprawa czynności nerek u chorych z toczniem rumieniowatym",
+    "Stwardnienie rozsiane w okresach zaostrzenia",
+    "Zapalenie tęczówki",
+    "Zapalenie tęczówki i ciała rzęskowego",
+    "Zapalenie naczyniówki i siatkówki",
+    "Rozlane zapalenie błony naczyniowej tylnego odcinka oka",
+    "Zapalenie nerwu wzrokowego",
+    "Współczulne zapalenie naczyniówki",
+    "Zapalenie przedniego odcinka oka",
+    "Alergiczne zapalenie spojówek",
+    "Zapalenie rogówki (nie związane z zakażeniem wirusem opryszczki lub zakażeniem grzybiczym)",
+    "Alergiczne owrzodzenie brzeżne rogówki",
+    "Beryloza",
+    "Zespół Löfflera nie poddający się leczeniu innymi środkami",
+    "Zachłystowe zapalenie płuc",
+    "Objawowa sarkoidoza",
+    "Astma oskrzelowa",
+    "Piorunująca lub rozsiana gruźlica płuc (z jednoczesnym leczeniem przeciwprątkowym)",
+    "Zesztywniające zapalenie stawów kręgosłupa – jako leczenie wspomagające w stanach zaostrzenia",
+    "Łuszczycowe zapalenie stawów – jako leczenie wspomagające w stanach zaostrzenia",
+    "Reumatoidalne zapalenie stawów – jako leczenie wspomagające w stanach zaostrzenia",
+    "Młodzieńcze reumatoidalne zapalenie stawów (w przypadkach opornych na inne metody leczenia)",
+    "Ostre dnawe zapalenie stawów",
+    "Pourazowe zapalenie kości i stawów",
+    "Zapalenie błony maziowej u pacjentów z zapaleniem kości i stawów",
+    "Ostre i podostre zapalenie kaletki maziowej",
+    "Gruźlicze zapalenie opon mózgowo-rdzeniowych z blokiem podpajęczynówkowym (jednocześnie z leczeniem przeciwprątkowym)",
+    "Włośnica z zajęciem mięśnia sercowego lub układu nerwowego"
+   ],
+   "uwagi": [
+    "Zespół nadnerczowo-płciowy: leczenie stosuje się w celu zahamowania wirylizacji spowodowanej nadmiernym wytwarzaniem androgenów w nadnerczach; zaleca się podawanie sodu, u niektórych pacjentów może być konieczne także podawanie mineralokortykoidów.",
+    "W idiopatycznym zespole nerczycowym długotrwałe leczenie może być konieczne w celu zapobieżenia częstym nawrotom."
+   ],
+   "uzasadnienie": "Nagłówki grup doklejone do wskazań – lista odtworzona z pkt 4.1; warunki grup dopisane do wskazań."
+  },
+  "19260": {
+   "wskazania": [
+    "Pierwotna lub wtórna niedoczynność kory nadnerczy (hydrokortyzon lub kortyzon są lekami z wyboru; w razie konieczności syntetyczne analogi mogą być stosowane jednocześnie z mineralokortykosteroidami; u niemowląt i dzieci uzupełniające podawanie mineralokortykosteroidów jest szczególnie istotne)",
+    "Ostra niedoczynność kory nadnerczy (hydrokortyzon lub kortyzon są lekami z wyboru; leczenie uzupełniające mineralokortykosteroidami może być konieczne, szczególnie w przypadku stosowania syntetycznych analogów)",
+    "Wrodzony przerost nadnerczy",
+    "Hiperkalcemia w przebiegu choroby nowotworowej",
+    "Nieropne zapalenie tarczycy",
+    "Pourazowa choroba zwyrodnieniowa stawów – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Zapalenie nadkłykcia – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Zapalenie błony maziowej w przebiegu choroby zwyrodnieniowej stawów – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Ostre nieswoiste zapalenie pochewki ścięgna – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Reumatoidalne zapalenie stawów, w tym młodzieńcze reumatoidalne zapalenie stawów (w niektórych przypadkach może być wymagane podawanie małych dawek jako leczenie podtrzymujące) – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Łuszczycowe zapalenie stawów – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Ostre dnawe zapalenie stawów – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Zesztywniające zapalenie stawów kręgosłupa – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Ostre i podostre zapalenie kaletki maziowej – leczenie wspomagające do krótkotrwałego stosowania w czasie zaostrzenia lub pogorszenia stanu zdrowia",
+    "Toczeń rumieniowaty układowy – w okresie zaostrzenia lub jako leczenie podtrzymujące",
+    "Układowe zapalenie wielomięśniowe i zapalenie skórno-mięśniowe – w okresie zaostrzenia lub jako leczenie podtrzymujące",
+    "Ostre reumatyczne zapalenie mięśnia sercowego – w okresie zaostrzenia lub jako leczenie podtrzymujące",
+    "Pęcherzyca",
+    "Pęcherzowe opryszczkowate zapalenie skóry",
+    "Ciężka odmiana rumienia wielopostaciowego (zespół Stevensa-Johnsona)",
+    "Ciężka postać łojotokowego zapalenia skóry",
+    "Złuszczające zapalenie skóry",
+    "Ziarniniak grzybiasty",
+    "Ciężka postać łuszczycy",
+    "Astma oskrzelowa – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Reakcja nadwrażliwości na leki – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Wyprysk kontaktowy (kontaktowe zapalenie skóry) – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Reakcje pokrzywkowe po transfuzji – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Atopowe zapalenie skóry – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Ostry nietowarzyszący infekcji obrzęk krtani (lekiem pierwszego wyboru jest adrenalina) – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Choroba posurowicza – ciężkie lub uniemożliwiające normalne funkcjonowanie, gdy tradycyjne metody leczenia są nieskuteczne",
+    "Półpasiec oczny",
+    "Reakcja nadwrażliwości na leki obejmująca oko i jego przydatki",
+    "Zapalenie tęczówki, zapalenie tęczówki i ciała rzęskowego",
+    "Zapalenie w obrębie przedniego odcinka oka",
+    "Zapalenie naczyniówki i siatkówki",
+    "Alergiczne zapalenie spojówek",
+    "Rozlane zapalenie błony naczyniowej tylnego odcinka oka",
+    "Alergiczne brzeżne owrzodzenia rogówki",
+    "Zapalenie nerwu wzrokowego",
+    "Zapalenie rogówki",
+    "Wrzodziejące zapalenie jelita grubego – wspomagająco w ostrej fazie (leczenie układowe)",
+    "Choroba Leśniowskiego-Crohna – wspomagająco w ostrej fazie (leczenie układowe)",
+    "Piorunująca lub rozsiana gruźlica płuc, jednocześnie z odpowiednim chemioterapeutycznym leczeniem przeciwgruźliczym",
+    "Objawowa sarkoidoza płuc",
+    "Beryloza (pylica berylowa)",
+    "Zespół Loefflera niepoddający się leczeniu innymi produktami leczniczymi",
+    "Zachłystowe zapalenie płuc",
+    "Wtórna małopłytkowość u osób dorosłych",
+    "Niedobór erytroblastów w szpiku (erytroblastopenia)",
+    "Nabyta (autoimmunologiczna) niedokrwistość hemolityczna",
+    "Wrodzona niedokrwistość hipoplastyczna",
+    "Białaczki i chłoniaki u osób dorosłych – leczenie paliatywne",
+    "Ostra białaczka u dzieci – leczenie paliatywne",
+    "Zespół nerczycowy bez mocznicy, idiopatyczny lub w przebiegu tocznia rumieniowatego – w celu wywołania diurezy albo remisji białkomoczu",
+    "Gruźlicze zapalenie opon mózgowo-rdzeniowych przy obecności bloku podpajęczynówkowego lub w sytuacji zagrożenia blokiem podpajęczynówkowym z odpowiednim leczeniem przeciwgruźliczym",
+    "Włośnica z zajęciem układu nerwowego lub mięśnia sercowego"
+   ],
+   "uwagi": [
+    "Glikokortykosteroidy powinny być stosowane jedynie w leczeniu objawowym, oprócz przypadków zaburzeń endokrynologicznych, kiedy są stosowane w leczeniu substytucyjnym.",
+    "Podanie domięśniowe stosuje się, gdy leczenie doustne nie może być zastosowane. Wskazania do podania dostawowego i do kaletki – patrz pełna ChPL."
+   ],
+   "uzasadnienie": "Lista sklejona przez punktory „−” – odtworzona z pkt 4.1 (część A, podanie domięśniowe)."
+  }
+ }
+}

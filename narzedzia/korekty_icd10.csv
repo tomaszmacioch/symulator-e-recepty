@@ -2553,6 +2553,8 @@ We9267a1e8e;dodaj;E14.4;1;rozpoznanie;Typ cukrzycy niepodany → wszystkie typy 
 W0eda767737;usun;M35.9;;;"Tylko wymienione choroby; ogólne D89.9/M35.9 tylko bez wyliczenia";decyzja użytkownika 06.12.2026
 W713c824dd5;usun;M35.1;;;"Tylko wymienione choroby; ogólne D89.9/M35.9 tylko bez wyliczenia";decyzja użytkownika 06.12.2026
 W017b600191;usun;Z49.1;;;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
+W1245723ca4;dodaj;N18;1;rozpoznanie;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
+W1245723ca4;dodaj;Z99.2;0;;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
 Wd00f1f95e6;usun;Z49.1;;;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
 W012640bb82;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W012640bb82;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
@@ -2560,11 +2562,9 @@ W013056aad6;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użyt
 W013056aad6;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W02372a4f63;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W02372a4f63;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W08fce31f42;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W08fce31f42;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W0a548fe102;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W0a548fe102;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W1594a82dc5;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W1594a82dc5;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W1675bf9abe;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W1675bf9abe;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
@@ -2578,13 +2578,10 @@ W354ef82bc1;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użyt
 W354ef82bc1;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W3d1697ce09;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W3d1697ce09;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W464c56bb3b;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W464c56bb3b;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W5083b973ea;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W5083b973ea;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W57c2dba903;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W57c2dba903;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W64a2a1ff3e;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W64a2a1ff3e;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W6b507cf137;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W6b507cf137;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
@@ -2594,7 +2591,6 @@ W74685eb4b5;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użyt
 W74685eb4b5;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W78362813db;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W78362813db;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W7c2e7c2eac;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W7c2e7c2eac;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W9128c32eed;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W9128c32eed;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
@@ -2606,13 +2602,11 @@ W9890e3fc29;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użyt
 W9890e3fc29;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W990623850d;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W990623850d;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-W9b7688d29c;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W9b7688d29c;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wa371d5502d;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wa371d5502d;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wa593d9a6d6;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wa593d9a6d6;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wa8c9b1eac9;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wa8c9b1eac9;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wacae3bdaba;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wacae3bdaba;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
@@ -2620,9 +2614,7 @@ Wb4d39d5c59;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użyt
 Wb4d39d5c59;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wbe99d3847e;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wbe99d3847e;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wc35b6b59d7;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wc35b6b59d7;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wc41072318f;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wc41072318f;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wcd39281a2b;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wcd39281a2b;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
@@ -2634,19 +2626,15 @@ We761568ec5;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użyt
 We761568ec5;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 We87aa8d208;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 We87aa8d208;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Weafc1c85b6;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Weafc1c85b6;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Weecdc56dcb;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Weecdc56dcb;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wef2186a42e;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wef2186a42e;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wef9d08cd42;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wef9d08cd42;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wf2570d2f34;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wf2570d2f34;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
-Wfc8cea6534;usun;E11;;;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 Wfc8cea6534;dodaj;E11;1;rozpoznanie;Kontrola glikemii bez nazwy choroby → E11;decyzja użytkownika 06.12.2026
 W017b600191;usun;Z49.1;;;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
+W1245723ca4;dodaj;N18;1;rozpoznanie;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
+W1245723ca4;dodaj;Z99.2;0;;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
 Wd00f1f95e6;usun;Z49.1;;;Dializy → N18 + Z99.2, bez Z49;decyzja użytkownika 06.12.2026
 W12ddab89ed;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
 W50a2b4db06;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
@@ -2655,7 +2643,6 @@ W69ea42be50;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B
 W6de9b14c96;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
 W70b413d913;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
 W8eeb866893;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
-Wacf30156d3;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
 Wcc5882f9b5;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
 We21092ae52;usun;B37.7;;;"B37.7 tylko przy kandydemii; kandydoza inwazyjna → B37.8";decyzja użytkownika 06.12.2026
 W0d3374e736;dodaj;G40.0;0;;Napady ogniskowe → G40.0, G40.1, G40.2;decyzja użytkownika 06.12.2026
@@ -2680,11 +2667,6 @@ W47dfee13d5;dodaj;M07.0;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatko
 W47dfee13d5;dodaj;M07.1;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
 W47dfee13d5;dodaj;M07.2;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
 W47dfee13d5;dodaj;M07.3;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
-W4d7066f5f3;usun;M07;;;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
-W4d7066f5f3;dodaj;M07.0;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
-W4d7066f5f3;dodaj;M07.1;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
-W4d7066f5f3;dodaj;M07.2;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
-W4d7066f5f3;dodaj;M07.3;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
 W881a674b55;usun;M07;;;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
 W881a674b55;dodaj;M07.0;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
 W881a674b55;dodaj;M07.1;0;dodatkowy;ŁZS → L40.5 + M07.0–M07.3 (kody dodatkowe);decyzja użytkownika 06.12.2026
@@ -2712,18 +2694,10 @@ Wef243dae3d;dodaj;I80.3;1;rozpoznanie;"ZŻG → I80.1–I80.3, I80.8 (także ko�
 Wef243dae3d;dodaj;I80.8;1;rozpoznanie;"ZŻG → I80.1–I80.3, I80.8 (także kończyny górne), I82.8; bez żył powierzchownych";decyzja użytkownika 06.12.2026
 Wef243dae3d;usun;I82;;;"ZŻG → I80.1–I80.3, I80.8 (także kończyny górne), I82.8; bez żył powierzchownych";decyzja użytkownika 06.12.2026
 Wef243dae3d;dodaj;I82.8;1;rozpoznanie;"ZŻG → I80.1–I80.3, I80.8 (także kończyny górne), I82.8; bez żył powierzchownych";decyzja użytkownika 06.12.2026
-W1df51ac7d5;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W1df51ac7d5;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W1df51ac7d5;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W1df51ac7d5;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W39b68e9e93;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W39b68e9e93;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W39b68e9e93;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W39b68e9e93;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W5021ced05b;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W5021ced05b;dodaj;I69.3;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W5021ced05b;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W5021ced05b;dodaj;I69.4;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W677fd5abc0;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W677fd5abc0;dodaj;I69.3;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W677fd5abc0;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
@@ -2732,10 +2706,6 @@ W929480d08d;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decy
 W929480d08d;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W929480d08d;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 W929480d08d;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W9d1d259975;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W9d1d259975;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W9d1d259975;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-W9d1d259975;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 Wa52379a914;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 Wa52379a914;dodaj;I69.3;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 Wc7200c41ea;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
@@ -2746,19 +2716,3 @@ Wd9d69e05d6;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decy
 Wd9d69e05d6;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 Wd9d69e05d6;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
 Wd9d69e05d6;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-We9d30793ef;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-We9d30793ef;dodaj;I69.3;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-We9d30793ef;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-We9d30793ef;dodaj;I69.4;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Weadff800d6;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Weadff800d6;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Weadff800d6;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Weadff800d6;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wfe89ec9064;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wfe89ec9064;dodaj;I69.3;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wfe89ec9064;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wfe89ec9064;dodaj;I69.4;1;rozpoznanie;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wffca30096c;usun;I63;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wffca30096c;dodaj;I69.3;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wffca30096c;usun;I64;;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026
-Wffca30096c;dodaj;I69.4;0;;Udar w wywiadzie → I69.3/I69.4 (następstwa udaru);decyzja użytkownika 06.12.2026

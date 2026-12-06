@@ -224,6 +224,7 @@ function renderAnkietaWskazania(l, r, otwarta) {
   }).join('') + '</div>';
   if (ank.u && ank.u.length) h += '<div class="ank-uwaga" title="' + esc(ank.u.join('\n')) + '">⚠ ' + (ank.u[0].indexOf('P0') === 0 ? 'Ankieta niezweryfikowana – wynik automatyczny traktuj orientacyjnie (najedź, aby zobaczyć uwagi audytu).' : 'Definicja tej ankiety wymaga jeszcze weryfikacji merytorycznej (najedź, aby zobaczyć uwagi).') + '</div>';
   if (ank.l && (ank.q || []).length > 1) h += '<div class="ank-logika">Warunek kwalifikacji: <b>' + esc(logikaSlownie(ank.l)) + '</b></div>';
+  h += renderUwagiChpl(r.w);
   if (ank.c && ank.c.length) h += '<div class="ank-cel">Cel leczenia (zapobieganie): ' + ank.c.map(function (k) { return esc(k + ' ' + nazwaIcd(k)); }).join('; ') + '</div>';
   var q = ank.q || [];
   if (!q.length) h += '<div class="ank-bez">Brak dodatkowych warunków – wskazanie przysługuje po wyborze rozpoznania' + (auto.length ? ' i spełnieniu warunków powyżej' : '') + '.</div>';
@@ -272,11 +273,16 @@ function renderAutomatyczne(l) {
   return h;
 }
 /** Tryb Wskazanie: rozwijana lista warunków wskazania (tylko do wglądu). */
+function renderUwagiChpl(w) {
+  if (!w || !w.uw || !w.uw.length) return '';
+  return '<details class="uwagi-chpl"><summary>Uwagi z ChPL (' + w.uw.length + ')</summary><ul>' +
+    w.uw.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
+}
 function renderWarunkiWskazania(p, w) {
   var ank = ankietaWskazania(p, w);
-  if (!ank) return '';
+  if (!ank) return renderUwagiChpl(w);
   var auto = warunkiAuto(ank, w), q = ank.q || [];
-  if (!q.length && !auto.length && !(ank.r && ank.r.length)) return '';
+  if (!q.length && !auto.length && !(ank.r && ank.r.length)) return renderUwagiChpl(w);
   var h = '<details class="warunki-wsk"><summary>Rozpoznanie i warunki' + (q.length ? ' (' + q.length + ')' : '') + '</summary><ul>';
   if (ank.r && ank.r.length) h += '<li><b>ICD-10:</b> ' + ank.r.map(function (k) { return esc(k + ' ' + nazwaIcd(k)); }).join('; ') + '</li>';
   auto.forEach(function (x) { h += '<li>' + esc(x.tekst) + '</li>'; });
@@ -287,5 +293,5 @@ function renderWarunkiWskazania(p, w) {
     h += '<li>' + (gr[0] === 'zadne' ? 'Żaden z warunków:' : 'Co najmniej ' + (gr[1] || 1) + ' z warunków:') + '<ul>' +
       q.filter(function (x) { return x[3] === g; }).map(function (x) { return '<li>' + esc(x[0] + ': ' + x[1]) + '</li>'; }).join('') + '</ul></li>';
   });
-  return h + '</ul></details>';
+  return h + '</ul></details>' + renderUwagiChpl(w);
 }

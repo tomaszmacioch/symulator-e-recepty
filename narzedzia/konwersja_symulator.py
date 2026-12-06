@@ -93,7 +93,26 @@ def rozbij_wskazania(tekst):
     if re.search(r'<\d+>', t):
         czesci = [czysc(c).rstrip(';').strip() for c in re.split(r'<\d+>', t)]
         return [c for c in czesci if c]
-    return podziel_srednikami(czysc(t))
+    return scal_fragmenty(podziel_srednikami(czysc(t)))
+
+
+# Wyliczenie otwarte w poprzedniej pozycji („takim jak”, „z którąkolwiek z poniższych cech”, dwukropek) –
+# kolejne pozycje zaczynające się małą literą to jego elementy, nie osobne wskazania (audyt ankiet 06.12.2026:
+# czynniki ryzyka w AF, wyłączenia CAD/PAD, „pacjenci leczeni już statynami i ezetymibem”).
+OTWARTA_LISTA = re.compile(r'takim jak|takich jak|z którąkolwiek z poniższych|z poniższych cech', re.I)
+DALSZA_POPULACJA = re.compile(r'^(pacjenci|chorzy) ')   # „…złożonych: pacjenci A; pacjenci B” – druga populacja tego samego wskazania
+
+
+def scal_fragmenty(czesci, tekst=lambda x: x, polacz=None):
+    wynik, otwarta = [], False
+    for c in czesci:
+        t = tekst(c)
+        if wynik and ((otwarta and t[:1].islower()) or (DALSZA_POPULACJA.match(t) and ':' in tekst(wynik[-1]))):
+            wynik[-1] = polacz(wynik[-1], c) if polacz else wynik[-1] + '; ' + c
+            continue
+        wynik.append(c)
+        otwarta = bool(OTWARTA_LISTA.search(t))
+    return wynik
 
 
 def podziel_srednikami(t):
@@ -121,9 +140,9 @@ def porzadkuj(t):
 
 def wskazania(n, o):
     wynik = []
-    for t in [porzadkuj(x) for x in rozbij_wskazania(n)]:
+    for t in [porzadkuj(x) for x in rozbij_wskazania(n) if x.strip().lower() != 'x']:   # „x” = brak wskazania na tym poziomie
         wynik.append({'t': t, 'poza': False, 'wiek': wiek(t), 'icd': kody_icd(t)})
-    for t in [porzadkuj(x) for x in rozbij_wskazania(o)]:
+    for t in [porzadkuj(x) for x in rozbij_wskazania(o) if x.strip().lower() != 'x']:
         wynik.append({'t': t, 'poza': True, 'wiek': wiek(t), 'icd': kody_icd(t)})
     return wynik
 

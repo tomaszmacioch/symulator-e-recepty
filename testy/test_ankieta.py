@@ -82,7 +82,11 @@ with sync_playwright() as p:
     assert wyn == [None, False, True, True, False, None, True, 'nie P1 i (P2 lub P3)'], wyn
     # ankieta oznaczona do weryfikacji po audycie pokazuje ostrzeżenie
     n_uw = pg.evaluate("Object.values(stan.ankiety.t).filter(a => a.u && a.u.length).length")
-    print('ankiet z uwagami:', n_uw); assert n_uw > 200
+    n_p0 = pg.evaluate("Object.values(stan.ankiety.t).filter(a => a.u && a.u.length && a.u[0].indexOf('P0') === 0).length")
+    print('ankiet z uwagami:', n_uw, 'P0:', n_p0); assert n_uw > 100 and n_p0 == 0
+    # uwagi z ChPL (zdania niebędące wskazaniem) przypięte do wskazań produktu
+    n_uw_chpl = pg.evaluate("""stan.leki.filter(p => p.op.some(o => o.r && o.r.poz && o.r.poz.some(z => z.w.some(w => w.uw && w.uw.length)))).length""")
+    print('produktów z uwagami ChPL:', n_uw_chpl); assert n_uw_chpl > 20
     bledy = [e for e in bledy if 'favicon' not in e and '404' not in e]
     print('BŁĘDY KONSOLI:', bledy)
     assert not bledy

@@ -100,7 +100,7 @@ function zaladujDane(komunikat) {
   var icd = pobierzJson('symulator_icd10.json').catch(function () { return null; });
   return Promise.all([pobierzJson('symulator_leki.json'), pobierzJson('pacjenci.json'), surowce, chpl, ankiety, icd]).then(function (w) {
     przygotujLeki(w[0]);
-    rozwinWskazaniaChpl(w[3] && w[3].w);
+    rozwinWskazaniaChpl(w[3] && w[3].w, w[3] && w[3].u);
     stan.ankiety = w[4] || null;
     przygotujIcd(w[5]);
     stan.surowce = (w[2] && w[2].surowce) || [];
@@ -139,7 +139,8 @@ function porzadkujWskazanie(t) {
 /** „We wszystkich zarejestrowanych wskazaniach…” → wskazania z ChPL (pkt 4.1), każde z tym samym poziomem i ceną
  *  (jak w gabinecie). Gdy ChPL nie udało się odczytać, zostaje zdanie z obwieszczenia. */
 var WSZYSTKIE_ZAREJESTROWANE = /wszystkich\s+zarejestrowanych\s+wskazaniach/i;
-function rozwinWskazaniaChpl(mapa) {
+/** Uwagi z pkt 4.1 ChPL (ostrzeżenia, zalecenia, populacja produktu) trafiają do każdego wskazania produktu jako „uw”. */
+function rozwinWskazaniaChpl(mapa, uwagi) {
   if (!mapa || !stan.leki) return;
   var n = 0;
   stan.leki.forEach(function (p) {
@@ -152,7 +153,8 @@ function rozwinWskazaniaChpl(mapa) {
         var nowe = [];
         z.w.forEach(function (x) {
           if (!WSZYSTKIE_ZAREJESTROWANE.test(x.t)) { nowe.push(x); return; }
-          lista.forEach(function (c) { nowe.push({ t: c[0], t0: c[0], wiek: c[1] || '', poza: false, chpl: true }); });
+          var uw = (uwagi && uwagi[String(p.id)]) || [];
+          lista.forEach(function (c) { nowe.push({ t: c[0], t0: c[0], wiek: c[1] || '', poza: false, chpl: true, uw: uw }); });
           n++;
         });
         z.w = nowe;

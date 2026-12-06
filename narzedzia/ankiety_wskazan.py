@@ -398,6 +398,9 @@ uwagi = collections.defaultdict(list)
 for x in csv.DictReader(open(P('narzedzia/ankiety_do_weryfikacji.csv'), encoding='utf-8-sig'), delimiter=';'):
     uwagi[x['id_wskazania']].append({'priorytet': x['priorytet'], 'ustalenie': x['ustalenie'], 'zalecenie': x['zalecenie']})
 liczba = lambda v: int(v) if str(v).strip().isdigit() else None
+reczne = collections.defaultdict(list)
+for x in csv.DictReader(open(P('narzedzia/ankiety_reczne.csv'), encoding='utf-8-sig'), delimiter=';'):
+    reczne[x['id_wskazania']].append(x)
 # korekty własne po audycie: wiek w ukończonych latach z PESEL – „od 6 do 18 lat” w ChPL pediatrycznej = do 18. urodzin
 KOREKTY_PO_AUDYCIE = {'W54286890e1': {'wiek_max': 17}}
 for a in ankiety:
@@ -412,6 +415,20 @@ for a in ankiety:
         a['zrodlo_ankiety'] = 'audyt 06.12.2026'
         a['auto'].update(KOREKTY_PO_AUDYCIE.get(a['id'], {}))
     a['uwagi'] = uwagi.get(a['id'], [])
+    if a['id'] not in audyt and a['id'] not in reczne and (a['rozpoznanie'] or a['pytania']):
+        a['uwagi'] = [{'priorytet': 'P2', 'ustalenie': 'Nowe brzmienie wskazania po korekcie podziału (06.12.2026) – ankieta wygenerowana automatycznie, jeszcze nieaudytowana.',
+                       'zalecenie': 'Do kolejnej tury audytu (narzedzia/ankiety_nowe_do_audytu.csv).'}]
+        a['nowe'] = True
+    if a['id'] in reczne:                     # ankiety ręczne po weryfikacji uwag P0 (06.12.2026) – mają pierwszeństwo
+        w = reczne[a['id']]
+        a['pytania'] = [{'id': x['pytanie_id'], 'tresc': x['pytanie'], 'oczekiwana': 'TAK', 'fragment': '', 'grupa': ''} for x in w if x['pytanie_id']]
+        a['grupy'] = {}
+        a['logika'] = w[0]['logika'] if w[0]['logika'] != 'BEZ_ANKIETY' else '(bez pytań)'
+        a['auto'] = {'wiek_min': liczba(w[0]['wiek_min']), 'wiek_max': liczba(w[0]['wiek_max']), 'plec': w[0]['plec']}
+        a['zrodlo_ankiety'] = 'weryfikacja ręczna 06.12.2026'
+        a['uwagi'] = [u for u in a['uwagi'] if u['priorytet'] != 'P0']
+        if w[0]['logika'] == 'BEZ_ANKIETY':
+            a['rozpoznanie'], a['cel'] = [], []
     for p in a['pytania']:
         spec = wiek_auto(p['tresc'])
         if spec:
@@ -428,6 +445,16 @@ for a in ankiety:   # bez rozpoznania lub zdania pomocnicze z ChPL – bez ankie
 kontekst = collections.defaultdict(dict)
 for c in dane.get('kontekst_produktu', []):
     kontekst[c['produkt']][c['tekst']] = [x['kod'] for x in c['dopasowania']]
+
+with open(P('narzedzia/ankiety_nowe_do_audytu.csv'), 'w', encoding='utf-8-sig', newline='') as f:
+    nw = csv.writer(f, delimiter=';')
+    nw.writerow(['id_wskazania', 'zrodlo', 'rozpoznanie', 'cel_profilaktyki', 'wiek_min', 'wiek_max', 'plec', 'logika', 'pytanie_id', 'pytanie', 'tekst'])
+    for a in ankiety:
+        if a.get('nowe'):
+            for q in (a['pytania'] or [{'id': '', 'tresc': ''}]):
+                nw.writerow([a['id'], ','.join(a['zrodla']), ' '.join(x['kod'] for x in a['rozpoznanie']), ' '.join(x['kod'] for x in a['cel']),
+                             a['auto']['wiek_min'] if a['auto']['wiek_min'] is not None else '', a['auto']['wiek_max'] if a['auto']['wiek_max'] is not None else '',
+                             a['auto']['plec'], a['logika'], q['id'], q['tresc'], a['tekst']])
 
 stat = collections.Counter()
 for a in ankiety:

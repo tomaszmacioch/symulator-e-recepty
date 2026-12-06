@@ -18,6 +18,7 @@ Wznawianie: wpisy „ok” z istniejącego pliku wynikowego nie są pobierane po
 """
 import concurrent.futures as cf
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -164,6 +165,43 @@ def _koniec_zdania(t):
     return t.rstrip().endswith(('.', ':', ';'))
 
 
+def srednik_poza_nawiasem(t):
+    """Podział po średniku tylko poza nawiasami: „(w okresach zaostrzenia; długotrwałe leczenie…)” zostaje razem."""
+    czesci, glebokosc, start = [], 0, 0
+    for i, z in enumerate(t):
+        if z in '([':
+            glebokosc += 1
+        elif z in ')]':
+            glebokosc = max(0, glebokosc - 1)
+        elif z == ';' and glebokosc == 0:
+            czesci.append(t[start:i]); start = i + 1
+    czesci.append(t[start:])
+    return czesci
+
+
+WSTEP_Z_PACJENTOW = re.compile(r'(?:sercowo-naczyniow.*|w skojarzeniu)\s+z$')
+
+
+def scal_zawieszone(wynik):
+    """Audyt ankiet 06.12.2026: punkty listy „…u pacjentów z: – jawną chorobą miażdżycową … lub – cukrzycą …”
+    tracą wstęp i rozpadają się na dwie „choroby” w narzędniku. Pozycja kończąca się na „lub” łączy się z następną,
+    a wstęp zakończony na „z” (zapobieganie sercowo-naczyniowe) wraca do treści."""
+    out = []
+    for w in wynik:
+        if out and re.search(r'\b(lub|oraz)$', out[-1]['t']) and w.get('wstep') == out[-1].get('wstep'):
+            dalej = re.sub(r'^[ivxIVX]+\)\s*', '', w['t'])
+            out[-1]['t'] += ' ' + dalej[:1].lower() + dalej[1:]
+            continue
+        out.append(dict(w))
+    for w in out:
+        if w.get('wstep') and WSTEP_Z_PACJENTOW.search(w['wstep']):
+            pre = re.split(r'(?<=[.:])\s+', w['wstep'].strip())[-1]                # tylko ostatnie zdanie wstępu
+            t = pre + ' ' + w['t'][:1].lower() + w['t'][1:]
+            w['t'] = t[:1].upper() + t[1:]
+            w['wiek'] = wiek(w['t'])
+    return out
+
+
 def podziel(fragment):
     """Dzieli tekst 4.1 na wskazania.
     Linie łączone w bloki (zdania/punkty); nowy blok zaczyna punktor, pusta linia albo wielka litera po końcu zdania.
@@ -212,7 +250,7 @@ def podziel(fragment):
         if len(bez) >= 10:
             czysty = bez
         czysty = czysty[:1].upper() + czysty[1:]
-        czesci = [c.strip(' ;,.') for c in czysty.split(';')] if ';' in czysty else [czysty]
+        czesci = [c.strip(' ;,.') for c in srednik_poza_nawiasem(czysty)] if ';' in czysty else [czysty]
         if len(czesci) > 1 and any(len(c) < 4 for c in czesci):
             czesci = [czysty]
         for c in czesci:
@@ -221,11 +259,87 @@ def podziel(fragment):
             if punkt and wstep:
                 poz['wstep'] = wstep
             wynik.append(poz)
+    wynik = scal_zawieszone(wynik)
     if not wynik:                                                               # nic nie przeszło filtrów – pierwszy blok tekstu
         pierwszy = next((PUNKT.sub('', t).strip(' ;,.:') for t in teksty if re.search(r'[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3}', t)), '')
         if pierwszy:
             wynik.append({'t': pierwszy[:1].upper() + pierwszy[1:], 'wiek': wiek(pierwszy)})
     return wynik
+
+
+# ------------------------------------------------------------- korekty ręczne (audyt ankiet 06.12.2026)
+KOREKTY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wskazania_chpl_korekty.json')
+
+
+def idw(t):
+    return 'W' + hashlib.sha1(t.encode('utf-8')).hexdigest()[:10]
+
+
+# Zdania z pkt 4.1, które nie są wskazaniem, lecz zaleceniem/ostrzeżeniem – trafiają do uwag produktu (decyzja 06.12.2026)
+UWAGA_AUTO = re.compile(
+    r'^(?:Uwaga\b|UWAGA\b|Podejmując decyzję|Przy podejmowaniu decyzji|Leczenie można (?:rozpocząć|wdrożyć)|Jednak(?:że)?,? po ich otrzymaniu'
+    r'|Po uzyskaniu wyniku|Planując zastosowanie|Doświadczeni[ae] (?:dotyczące|w) |Brak jest szerszych doświadczeń'
+    r'|Leczenie (?:dzieci )?(?:powinni|należy prowadzić|powinno być prowadzone)'
+    r'|.{0,80}\bnie (?:jest|są) (?:lekiem odpowiednim|odpowiedni(?:e|m)? do|skuteczn[ya]? w|przeznaczon[ey] do)'
+    r'|.{0,80}należy (?:stosować|podawać) zgodnie z (?:oficjaln|lokaln)'
+    r'|.{0,60}\bnależy stosować wyłącznie w leczeniu ciężkich'
+    r'|U chorych (?:na zapalenie wsierdzia lub posocznicę|z posocznicą) zaleca się'
+    r'|Zastosowanie (?:produktu|klindamycyny) w postaci dożylnej)')
+
+
+def zastosuj_korekty(url, wskazania, korekty):
+    """Korekty podziału pkt 4.1 z pliku wskazania_chpl_korekty.json.
+    dokumenty[nr ChPL] – pełna lista wskazań i uwag (zastępuje podział automatyczny);
+    wskazania[id] – akcja dla jednego wskazania (wszędzie, gdzie występuje):
+      uwaga   – zdanie nie jest wskazaniem (ostrzeżenie, zalecenie) → uwagi produktu,
+      usun    – pominięcie (śmieć, duplikat),
+      zastap  – lista tekstów; tekst zaczynający się od „UWAGA: ” trafia do uwag,
+      dolacz  – dopisanie do poprzedniego wskazania (pole „lacznik”, domyślnie spacja),
+      prefiks – dopisanie początku zdania (np. „W dwuskładnikowej terapii doustnej w skojarzeniu z ”),
+      kontekst – nagłówek populacji („u dzieci w wieku powyżej 1 roku…”) dopisywany do kolejnych wskazań dokumentu;
+                 w „zastap” pozycja „KONTEKST: …” ustawia go w środku listy, „@” = tekst oryginalny,
+      zostaw  – bez zmian (uwaga audytu rozstrzygnięta w ankiecie).
+    Zwraca (wskazania, uwagi)."""
+    nr = url.rstrip('/').split('/')[-2] if url.rstrip('/').endswith('characteristic') else url
+    dok = korekty.get('dokumenty', {}).get(nr)
+    if dok:
+        return [{'t': t, 'wiek': wiek(t)} for t in dok['wskazania']], list(dok.get('uwagi', []))
+    out, uwagi, kontekst = [], [], ''
+
+    def dodaj(t):
+        t = re.sub(r'^[−–\-\u00ad]\s+', '', t.strip())                         # punktor „− ” na początku
+        t = t[:1].upper() + t[1:]
+        if kontekst:
+            t += ' – ' + kontekst
+        out.append({'t': t, 'wiek': wiek(t)})
+
+    for w in wskazania:
+        k = korekty.get('wskazania', {}).get(idw(w['t']))
+        akcja = k['akcja'] if k else ('uwaga' if UWAGA_AUTO.match(w['t']) else '')
+        k = k or {}
+        if akcja == 'uwaga':
+            uwagi.append(k.get('tekst') or w['t'])
+        elif akcja == 'usun':
+            continue
+        elif akcja == 'kontekst':                        # nagłówek populacji: dopisywany do kolejnych wskazań
+            kontekst = k.get('tekst', '')
+        elif akcja == 'zastap':
+            for t in k['tekst']:
+                if t.startswith('UWAGA: '):
+                    uwagi.append(t[7:])
+                elif t.startswith('KONTEKST:'):
+                    kontekst = t[9:].strip()
+                else:
+                    dodaj(w['t'] if t == '@' else t)
+        elif akcja == 'prefiks':
+            dodaj(k['tekst'] + w['t'][:1].lower() + w['t'][1:])
+        elif akcja == 'dolacz' and out:
+            t = w['t']
+            out[-1]['t'] += k.get('lacznik', ' ') + t[:1].lower() + t[1:]
+            out[-1]['wiek'] = wiek(out[-1]['t'])
+        else:
+            dodaj(w['t'])
+    return out, uwagi
 
 
 def przetworz(url):
@@ -250,13 +364,15 @@ def przetworz(url):
 
 def plik_symulatora(dane, cel):
     """Wersja dla programu (bez surowego tekstu): {id produktu: [[wskazanie, wiek], ...]} – tylko udane ekstrakcje."""
-    w = {}
+    w, u = {}, {}
     for pid, url in dane['produkty'].items():
         c = dane['chpl'].get(url, {})
         if c.get('status') == 'ok' and c.get('wskazania'):
             w[pid] = [[x['t'], x.get('wiek', '')] for x in c['wskazania']]
+            if c.get('uwagi'):
+                u[pid] = c['uwagi']
     wynik = {'meta': {'schemat': 'symulator-wskazania-chpl-min/1', 'utworzono': dane['meta'].get('utworzono', ''),
-                      'produkty': len(w), 'zrodlo': 'ChPL pkt 4.1 (RPL/EMA)'}, 'w': w}
+                      'produkty': len(w), 'zrodlo': 'ChPL pkt 4.1 (RPL/EMA)'}, 'w': w, 'u': u}
     with open(cel, 'w', encoding='utf-8') as f:
         json.dump(wynik, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
@@ -267,10 +383,13 @@ def main():
     if '--przelicz' in sys.argv:                 # bez pobierania: ponowny podział zapisanych tekstów pkt 4.1
         with open('wskazania_chpl.json', encoding='utf-8') as f:
             dane = json.load(f)
-        for c in dane['chpl'].values():
+        korekty = json.load(open(KOREKTY, encoding='utf-8')) if os.path.exists(KOREKTY) else {}
+        for url, c in dane['chpl'].items():
             if c.get('status') == 'ok':
                 st = STOP.search(c['tekst'])
-                c['wskazania'] = podziel(c['tekst'][:st.start()] if st else c['tekst'])
+                c['wskazania'], c['uwagi'] = zastosuj_korekty(url, podziel(c['tekst'][:st.start()] if st else c['tekst']), korekty)
+                if not c['uwagi']:
+                    del c['uwagi']
         with open('wskazania_chpl.json', 'w', encoding='utf-8') as f:
             json.dump(dane, f, ensure_ascii=False, separators=(',', ':'))
             f.write('\n')
@@ -304,6 +423,14 @@ def main():
             wynik[url] = w
             if i % 50 == 0 or w['status'] != 'ok':
                 print(f'[{i}/{len(do_pobrania)}] {w["status"]} {url} {w.get("blad", "")}', flush=True)
+    korekty = json.load(open(KOREKTY, encoding='utf-8')) if os.path.exists(KOREKTY) else {}
+    for url, c in wynik.items():                 # korekty ręczne także po pobraniu (nowe ChPL zostają bez zmian)
+        if c.get('status') == 'ok':
+            st = STOP.search(c['tekst'])
+            c['wskazania'], uw = zastosuj_korekty(url, podziel(c['tekst'][:st.start()] if st else c['tekst']), korekty)
+            c.pop('uwagi', None)
+            if uw:
+                c['uwagi'] = uw
     statusy = {}
     for w in wynik.values():
         statusy[w['status']] = statusy.get(w['status'], 0) + 1
